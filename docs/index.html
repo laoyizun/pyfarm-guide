@@ -19,7 +19,7 @@
       <ol>
         <li>按 <strong>S1 → S7</strong> 顺序学：每一关的"农场订单"会逼你用上该阶段的语法；不用就过不去。<strong>S5/S6 还吃力可以先跳过 S7</strong>——S7 主要是给学有余力的同学练"任务切分"。</li>
         <li>学完 S7 可以进 <strong>⛏️ 编程矿场 DLC</strong> 四个订单（<strong>需要《The Miner Was Replaced》DLC</strong>）：地下采矿 → 递归与泛洪 → 藏宝图与蘑菇 → 自动解锁树。</li>
-        <li><strong>🎯 特殊订单 4 · 恐龙帽</strong>是<strong>本体玩法</strong>（不需要矿场 DLC）——它考的是"<strong>动作会失败</strong>"：<code>move()</code> 第一次可能撞上你自己。</li>
+        <li><strong>🎯 特殊订单 4 · 恐龙帽</strong>是<strong>本体玩法</strong>（不需要矿场 DLC）——它考的是三件事合流：<code>move()</code> 第一次可能撞上自己、<strong>身体就是 visited 集合</strong>、<strong>多目标冲突</strong>（吃苹果换速度但也长尾巴）。</li>
         <li>每个阶段页底有 <strong>自查门</strong>——打勾要老实，打完才能进下一关。</li>
         <li>知识点的「已会」勾和订单的自查勾都<strong>存在本机浏览器</strong>，换设备不保留。</li>
         <li>API 名字（<code>Entities.</code> / <code>Items.</code> / <code>Grounds.</code>）<strong>以游戏内文档为准</strong>，不同版本有差异。</li>
@@ -219,8 +219,8 @@
           <div class="toc-num">🎯4</div>
           <div class="toc-text">
             <div class="toc-h">恐龙帽</div>
-            <div class="toc-d">一条会挡住自己的尾巴</div>
-            <div class="toc-meta">🎮 本体玩法 · 🐍 move() 返回值 + 平方</div>
+            <div class="toc-d">吃苹果长一节，撞尾巴会失败</div>
+            <div class="toc-meta">🎮 本体玩法 · 🐍 队列尾巴 / move() 返回值 / 多目标冲突</div>
             <span class="toc-prog" style="font-size:12px;color:var(--ink-mute);">6 个知识点</span>
           </div>
           <span class="toc-arrow">→</span>
@@ -262,7 +262,7 @@
           <tr><td style="padding:10px 12px; border-bottom:1px solid var(--line);">矿场 2</td><td style="padding:10px 12px; border-bottom:1px solid var(--line);">煤 / 铁 / 炸药（Dynamite）</td><td style="padding:10px 12px; border-bottom:1px solid var(--line);">递归、泛洪填充、visited 字典</td></tr>
           <tr><td style="padding:10px 12px; border-bottom:1px solid var(--line);">矿场 3</td><td style="padding:10px 12px; border-bottom:1px solid var(--line);">宝藏图 / 蘑菇</td><td style="padding:10px 12px; border-bottom:1px solid var(--line);">字符串迭代、push() 推方块</td></tr>
           <tr><td style="padding:10px 12px; border-bottom:1px solid var(--line);">矿场 4</td><td style="padding:10px 12px; border-bottom:1px solid var(--line);">自动解锁（Auto_Unlock）</td><td style="padding:10px 12px; border-bottom:1px solid var(--line);">字典当购物清单、unlock() 自己点科技树</td></tr>
-          <tr><td style="padding:10px 12px; border-bottom:1px solid var(--line);">特殊 4</td><td style="padding:10px 12px; border-bottom:1px solid var(--line);">恐龙帽（Dinosaurs）· <strong>本体</strong></td><td style="padding:10px 12px; border-bottom:1px solid var(--line);">move() 会失败、平方收益</td></tr>
+          <tr><td style="padding:10px 12px; border-bottom:1px solid var(--line);">特殊 4</td><td style="padding:10px 12px; border-bottom:1px solid var(--line);">恐龙帽（Dinosaurs）· <strong>本体</strong></td><td style="padding:10px 12px; border-bottom:1px solid var(--line);">move() 会失败 / 队列尾巴 / tick 经济学 / 多目标冲突</td></tr>
         </tbody>
       </table>
     </div>
