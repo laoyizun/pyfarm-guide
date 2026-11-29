@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
-  <title>恐龙帽 · 一条会挡住自己的尾巴 · 编程农场</title>
+  <title>特殊订单 4 · 恐龙帽 · 编程农场</title>
   <link rel="stylesheet" href="css/farm.css">
 </head>
 <body>
@@ -11,21 +11,21 @@
   <nav class="site-nav">
     <div class="site-nav-inner">
       <a href="index.html" class="site-nav-brand">编程农场 · 学生自学</a>
-      <span class="site-nav-stage">恐龙帽</span>
+      <span class="site-nav-stage">特殊订单 4</span>
       <a href="index.html" class="site-nav-back">← 路线首页</a>
     </div>
   </nav>
 
   <header class="ch-head">
-    <div class="ch-num">🦖</div>
+    <div class="ch-num">🎯</div>
     <div class="ch-text">
-      <div class="ch-eyebrow">本体进阶挑战 · 恐龙帽</div>
+      <div class="ch-eyebrow">特殊订单 4 · 动作会失败的游戏</div>
       <h1 class="ch-h">恐龙帽：一条会挡住自己的尾巴</h1>
-      <p class="ch-d">恐龙没了，帽子还在。戴上它，无人机身后会拖一条<strong>会变长的尾巴</strong>——<strong>而这条尾巴会挡住它自己</strong>。这一章的核心不是"怎么走得远"，而是<strong>"怎么不被自己绊倒"</strong>。</p>
+      <p class="ch-d">恐龙没了，帽子还在。戴上它，无人机身后会拖一条<strong>会变长的尾巴</strong>——<strong>而这条尾巴会挡住它自己</strong>。这一单的核心不是"怎么走得远"，而是<strong>"怎么不被自己绊倒"</strong>。</p>
     </div>
   </header>
 
-  <div class="ch-top" data-stage-top="dino1" data-key-prefix="farm_dino1" data-total="6">
+  <div class="ch-top" data-stage-top="sp4" data-key-prefix="farm_sp" data-key-start="11" data-total="6">
     <div class="ch-top-bar">
       <div class="ch-top-track"><div class="ch-top-fill" style="width: 0%"></div></div>
       <span class="ch-top-text">已会 0 / 6 个知识点</span>
@@ -35,16 +35,23 @@
   <article class="ch-body">
 
     <div class="warn">
-      <p><span class="warn-label">📌 课前准备</span>这一章是<strong>本体的玩法</strong>，不需要矿场 DLC——但需要：<br>
+      <p><span class="warn-label">📌 课前准备</span>这一单是<strong>本体玩法</strong>，不需要矿场 DLC——但需要：<br>
       ① 在科技树里解锁 <strong>「恐龙」(Dinosaurs)</strong>，拿到 <strong>恐龙帽</strong>；<br>
       ② 攒一些 <strong>仙人掌</strong>——<strong>苹果是用仙人掌买的</strong>，<strong>没有仙人掌就长不出尾巴</strong>；<br>
       ③ 留一块<strong>够大的田</strong>（<code>set_world_size(10)</code> 以上）——尾巴要能铺开才有意思。</p>
     </div>
 
+    <div class="callout">
+      <p><span class="callout-label">💡 为什么放在特殊订单里</span>
+      恐龙帽<strong>不教任何新语法</strong>——它考的是<strong>"能不能把学过的拼起来"</strong>：<br>
+      <code>for</code> 循环（之字形扫描）、<code>while</code>（追苹果）、<code>if</code>（判断碰撞）、<code>//</code>（取整）、累加器（计数）。<br>
+      但它有<strong>一个前面七关都没有的东西</strong>——<strong>动作会失败</strong>。所以这是<strong>最该放在最后做的一单</strong>。</p>
+    </div>
+
     <h2>📖 知识卡 · 6 张</h2>
 
     <h3>① 戴帽：change_hat()</h3>
-    <p>换帽子的命令，矿场和本体都有——<strong>但恐龙帽是本体的</strong>，玩它不需要矿场 DLC。</p>
+    <p>换帽子的命令，本体里就有。</p>
     <div class="code-wrap"><pre><code>change_hat(Hats.Dinosaur_Hat)   # 戴上恐龙帽</code></pre></div>
     <p class="tip"><strong>只有一顶恐龙帽</strong>——同一时刻只能一架无人机戴。戴上去之后，<strong>拖尾就开始了</strong>。</p>
 
@@ -121,11 +128,11 @@ for i in range(100):
     </div>
 
     <figure class="order-fig">
-      <img src="images/mine-dinosaur.svg" alt="恐龙帽示意图：左边是 6×6 的田，橙色折线表示无人机的蛇形走位路线，红色圆点表示拖在身后的尾巴格子，右边标注走一步长一节、撞到尾巴会失败" loading="lazy">
+      <img src="images/sp-dinosaur.svg" alt="恐龙帽示意图：左边是 6×6 的田，橙色折线表示无人机的蛇形走位路线，红色圆点表示拖在身后的尾巴格子，右边标注走一步长一节、撞到尾巴会失败" loading="lazy">
       <figcaption>图：<strong>一条会挡住自己的路</strong>。橙色是走过的路，红色是拖在身后的尾巴——<strong>下一次想走回红格子就会失败</strong>。</figcaption>
     </figure>
 
-    <h2>🚜 矿场订单</h2>
+    <h2>🚜 农场订单</h2>
 
     <div class="order-card">
       <div class="order-card-head">
@@ -143,7 +150,7 @@ for i in range(100):
       </div>
 
       <figure class="order-fig">
-        <img src="images/mine-dinosaur.svg" alt="之字形扫描示意图：田里用橙色折线画出逐行往复的蛇形路线，每一行结束后向下挪一格折返" loading="lazy">
+        <img src="images/sp-dinosaur.svg" alt="之字形扫描示意图：田里用橙色折线画出逐行往复的蛇形路线，每一行结束后向下挪一格折返" loading="lazy">
         <figcaption>图：<strong>之字形（蛇形）走法</strong>。这是唯一能在不撞到自己尾巴的前提下填满整块田的走法。</figcaption>
       </figure>
 
@@ -331,7 +338,7 @@ while apples &lt; 10:
     <div class="order-card">
       <div class="order-card-head">
         <span class="order-tag">方案丁 · 综合单</span>
-        <h3>矿场老板：走完、吃够、算清账</h3>
+        <h3>老板出题：走完、吃够、算清账</h3>
       </div>
       <div class="order-req">
         <b>📋 客户要求</b>
@@ -379,12 +386,12 @@ total_ticks = 0   # 总步耗
     <div class="gate">
       <span class="gate-label">✓ 6 个知识点 · 真的会了才勾</span>
       <ul>
-        <li><label><input type="checkbox" data-key="farm_dino1_k1"> 我能说出<strong>尾巴的三条规则</strong>（挡路 / 尾尖会让开 / 铺满就动不了）</label></li>
-        <li><label><input type="checkbox" data-key="farm_dino1_k2"> 我知道戴帽后<strong>不能越过农场边界</strong>，这会怎么影响走位策略</label></li>
-        <li><label><input type="checkbox" data-key="farm_dino1_k3"> 我能解释<strong>为什么必须检查 <code>move()</code> 的返回值</strong>，以及不检查会怎样</label></li>
-        <li><label><input type="checkbox" data-key="farm_dino1_k4"> 我能用 <code>measure()</code> 拿到下一个苹果的坐标，并知道它<strong>必须在苹果上才有效</strong></label></li>
-        <li><label><input type="checkbox" data-key="farm_dino1_k5"> 我能算出<strong>尾巴长度 n 对应 n² 根骨头</strong>，并解释为什么平方很重要</label></li>
-        <li><label><input type="checkbox" data-key="farm_dino1_k6"> 我能用 <code>//</code> 算出"每吃一个苹果步耗降 3%"，并知道这是<strong>连乘</strong>不是一次减</label></li>
+        <li><label><input type="checkbox" data-key="farm_sp_k11"> 我能说出<strong>尾巴的三条规则</strong>（挡路 / 尾尖会让开 / 铺满就动不了）</label></li>
+        <li><label><input type="checkbox" data-key="farm_sp_k12"> 我知道戴帽后<strong>不能越过农场边界</strong>，这会怎么影响走位策略</label></li>
+        <li><label><input type="checkbox" data-key="farm_sp_k13"> 我能解释<strong>为什么必须检查 <code>move()</code> 的返回值</strong>，以及不检查会怎样</label></li>
+        <li><label><input type="checkbox" data-key="farm_sp_k14"> 我能用 <code>measure()</code> 拿到下一个苹果的坐标，并知道它<strong>必须在苹果上才有效</strong></label></li>
+        <li><label><input type="checkbox" data-key="farm_sp_k15"> 我能算出<strong>尾巴长度 n 对应 n² 根骨头</strong>，并解释为什么平方很重要</label></li>
+        <li><label><input type="checkbox" data-key="farm_sp_k16"> 我能用 <code>//</code> 算出"每吃一个苹果步耗降 3%"，并知道这是<strong>连乘</strong>不是一次减</label></li>
       </ul>
     </div>
 
@@ -402,12 +409,12 @@ total_ticks = 0   # 总步耗
     </details>
 
     <div class="callout">
-      <p><span class="callout-label">📌 老师注记</span>恐龙帽是<strong>本体里唯一一个"动作会失败"的游戏</strong>——前面七个阶段，<code>move()</code> 从来不会失败。<strong>检查返回值</strong>这个习惯，是这一章真正的产出。<br>
+      <p><span class="callout-label">📌 老师注记</span>恐龙帽是<strong>本体里唯一一个"动作会失败"的游戏</strong>——前面七个阶段，<code>move()</code> 从来不会失败。<strong>检查返回值</strong>这个习惯，是这一单真正的产出。<br>
       <strong>它天然教的是"回溯与自限"</strong>：你的每一个动作都会<strong>改变下一步能走的地方</strong>。这和递归里"记账"是同一个思想——<strong>身体就是那个 visited 集合</strong>。<br>
       <strong>讲法建议</strong>：<strong>让学生先写出"会死循环"的版本</strong>，亲眼看它卡住，再让他们自己发现是 <code>move()</code> 失败了。<strong>卡过一次就永远记得</strong>。<br>
       <strong>方案丙（tick 经济学）是"算术题"</strong>，但<strong>价值很高</strong>——它让学生看懂"吃苹果"不是白吃的，而是<strong>用长度换速度</strong>。<strong>这解释了玩法的核心矛盾</strong>，比直接告诉他们强。<br>
       <strong>方案丁不要强求全对</strong>——"吃苹果"和"铺满田"<strong>本来就冲突</strong>。<strong>判分看学生能不能说清自己的取舍</strong>，而不是看数字。<br>
-      <strong>难度提醒</strong>：这一章<strong>不需要矿场 DLC</strong>，只要本体的恐龙科技和仙人掌。<strong>已经解锁了《编程矿场》的同学可以直接玩</strong>，没解锁的先解锁也行。</p>
+      <strong>难度提醒</strong>：这一单<strong>不需要矿场 DLC</strong>，只要本体的恐龙科技和仙人掌。<strong>已经解锁了《编程矿场》的同学可以直接玩</strong>，没解锁的先解锁也行。</p>
     </div>
 
   </article>
@@ -415,7 +422,7 @@ total_ticks = 0   # 总步耗
   <nav class="ch-nav">
     <a href="special-maze.html" class="prev"><span class="arrow">←</span><span class="text">特殊订单 3 · DFS 与 BFS</span></a>
     <a href="index.html" class="mid"><span class="arrow">⌂</span><span class="text">路线首页</span></a>
-    <a href="mine-3.html" class="next"><span class="text">矿场 3 · 宝藏图与蘑菇</span><span class="arrow">→</span></a>
+    <a href="index.html" class="next"><span class="text">回路线首页</span><span class="arrow">→</span></a>
   </nav>
 
   <div class="footer">
