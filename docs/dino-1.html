@@ -1,0 +1,429 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>恐龙帽 · 一条会挡住自己的尾巴 · 编程农场</title>
+  <link rel="stylesheet" href="css/farm.css">
+</head>
+<body>
+
+  <nav class="site-nav">
+    <div class="site-nav-inner">
+      <a href="index.html" class="site-nav-brand">编程农场 · 学生自学</a>
+      <span class="site-nav-stage">恐龙帽</span>
+      <a href="index.html" class="site-nav-back">← 路线首页</a>
+    </div>
+  </nav>
+
+  <header class="ch-head">
+    <div class="ch-num">🦖</div>
+    <div class="ch-text">
+      <div class="ch-eyebrow">本体进阶挑战 · 恐龙帽</div>
+      <h1 class="ch-h">恐龙帽：一条会挡住自己的尾巴</h1>
+      <p class="ch-d">恐龙没了，帽子还在。戴上它，无人机身后会拖一条<strong>会变长的尾巴</strong>——<strong>而这条尾巴会挡住它自己</strong>。这一章的核心不是"怎么走得远"，而是<strong>"怎么不被自己绊倒"</strong>。</p>
+    </div>
+  </header>
+
+  <div class="ch-top" data-stage-top="dino1" data-key-prefix="farm_dino1" data-total="6">
+    <div class="ch-top-bar">
+      <div class="ch-top-track"><div class="ch-top-fill" style="width: 0%"></div></div>
+      <span class="ch-top-text">已会 0 / 6 个知识点</span>
+    </div>
+  </div>
+
+  <article class="ch-body">
+
+    <div class="warn">
+      <p><span class="warn-label">📌 课前准备</span>这一章是<strong>本体的玩法</strong>，不需要矿场 DLC——但需要：<br>
+      ① 在科技树里解锁 <strong>「恐龙」(Dinosaurs)</strong>，拿到 <strong>恐龙帽</strong>；<br>
+      ② 攒一些 <strong>仙人掌</strong>——<strong>苹果是用仙人掌买的</strong>，<strong>没有仙人掌就长不出尾巴</strong>；<br>
+      ③ 留一块<strong>够大的田</strong>（<code>set_world_size(10)</code> 以上）——尾巴要能铺开才有意思。</p>
+    </div>
+
+    <h2>📖 知识卡 · 6 张</h2>
+
+    <h3>① 戴帽：change_hat()</h3>
+    <p>换帽子的命令，矿场和本体都有——<strong>但恐龙帽是本体的</strong>，玩它不需要矿场 DLC。</p>
+    <div class="code-wrap"><pre><code>change_hat(Hats.Dinosaur_Hat)   # 戴上恐龙帽</code></pre></div>
+    <p class="tip"><strong>只有一顶恐龙帽</strong>——同一时刻只能一架无人机戴。戴上去之后，<strong>拖尾就开始了</strong>。</p>
+
+    <h3>② 尾巴：会挡住自己的路</h3>
+    <p>这是整个玩法<strong>唯一但也是全部</strong>的规则。</p>
+    <div class="code-wrap"><pre><code>move(East)      # 走一步，尾巴就往身后拖一格
+
+# 但如果你想走回刚才走过的地方：
+move(West)      # ← 这一步会【失败】！</code></pre></div>
+    <div class="warn">
+      <p><span class="warn-label">⚠️ 三个必须知道的细节</span>
+      ① <strong>移动到尾巴上会失败</strong>——<code>move()</code> 返回 <code>False</code>，<strong>而且无人机不会移动</strong>。<br>
+      ② <strong>只有尾巴的最后一节会"让开"</strong>——所以<strong>你可以踏上自己刚刚站过的那一格</strong>（因为它正在变成新的尾尖）。<br>
+      ③ <strong>尾巴铺满整个农场 → 你再也动不了了</strong>。官方原话："if the snake fills the entire farm, you will no longer be able to move"。<br>
+      <strong>所以你可以用"还能不能动"来测试尾巴长满了没有</strong>——这是个很妙的自检方法。</p>
+    </div>
+    <div class="warn">
+      <p><span class="warn-label">⚠️ 戴帽时不能越界</span>戴着恐龙帽<strong>无法越过农场边界</strong>绕到另一边。<br>
+      本体里世界是环形的（走到最右边会出现在最左边），<strong>但戴帽后这条路被封了</strong>。<br>
+      这对走位策略影响很大——<strong>你不能靠"绕出去"来甩掉尾巴</strong>。</p>
+    </div>
+
+    <h3>③ move() 的返回值：游戏里第一个会失败的命令</h3>
+    <p>从 S1 到 S7，你写的所有 <code>move()</code> 都<strong>从来不会失败</strong>。恐龙帽是<strong>第一次</strong>让你必须检查它的返回值。</p>
+    <div class="code-wrap"><pre><code>if not move(East):
+    # 撞到自己尾巴了！没动成
+    quick_print("撞尾巴了")
+    break          # ← 不 break 就会死循环</code></pre></div>
+    <div class="warn">
+      <p><span class="warn-label">⚠️ 这是最容易写出死循环的地方</span>
+      写成 <code>while get_pos_x() != 5: move(East)</code> 是<strong>错的</strong>——<br>
+      撞到尾巴时 <code>move()</code> 失败、<strong>位置没变</strong>，<code>while</code> 条件<strong>永远成立</strong> → <strong>卡死</strong>。<br>
+      <strong>正确写法</strong>：<code>while get_pos_x() != 5: if not move(East): break</code>。<br>
+      <strong>教学建议</strong>：让学生<strong>先写出错的版本</strong>，跑一次看它卡住，再自己发现原因。<strong>卡过一次就记住了</strong>。</p>
+    </div>
+
+    <h3>④ 苹果：measure() 给你下一个苹果在哪</h3>
+    <p>有足够仙人掌时，游戏会自动买一颗苹果放在无人机脚下。你<strong>站在苹果上再移动一次</strong>，就把它吃了，尾巴<strong>长一节</strong>。</p>
+    <div class="code-wrap"><pre><code># 站在苹果上，问下一个苹果在哪
+next_x, next_y = measure()    # ← 坐标元组，解包
+# 走过去吃掉它
+while get_pos_x() != next_x:
+    move(East)
+while get_pos_y() != next_y:
+    move(North)</code></pre></div>
+    <p class="tip"><strong>三个坑</strong>：<br>
+    ① <code>measure()</code> 必须<strong>站在苹果上</strong>才有意义——它返回的是<strong>下一个</strong>苹果的位置，<strong>不是当前这个</strong>。<br>
+    ② 苹果<strong>随机出现在空着的格子</strong>——那个位置已经种了东西就<strong>不会生成</strong>。<br>
+    ③ 吃苹果会<strong>让尾巴变长</strong>——<strong>尾巴越长越容易撞到自己</strong>。所以"吃苹果"和"不撞尾巴"是<strong>一对矛盾</strong>，这正是这个玩法的乐趣所在。</p>
+
+    <h3>⑤ 收获：骨头 = 尾巴长度的平方</h3>
+    <p>换掉帽子（<code>change_hat(Hats.Straw_Hat)</code>）时，尾巴会被收起来，换成骨头。</p>
+    <div class="code-wrap"><pre><code>change_hat(Hats.Straw_Hat)   # 摘掉恐龙帽 → 收获骨头</code></pre></div>
+    <div class="code-wrap"><pre><code>尾巴长度 n  →  骨头 n²
+n = 1   →   1 根
+n = 4   →  16 根
+n = 16  →  256 根
+n = 100 →  10000 根</code></pre></div>
+    <p class="tip"><strong>平方很关键</strong>：长度<strong>翻倍</strong>，骨头就是 <strong>4 倍</strong>。<br>
+    所以<strong>多绕两格</strong>可能比<strong>多绕二十格</strong>更划算——<strong>路线设计</strong>比<strong>蛮力</strong>更重要。<br>
+    <strong>⚠️ 注意</strong>：骨头数还受<strong>「恐龙」科技的升级等级</strong>影响（游戏里会乘一个系数），所以<strong>实际拿到的可能比 n² 多</strong>。</p>
+
+    <h3>⑥ 速度惩罚：尾巴越长走得越快</h3>
+    <p>恐龙帽很重——戴上后 <code>move()</code> 从 200 ticks 变成 <strong>400 ticks</strong>。但每吃一个苹果，<strong>会减少 3%</strong>（<strong>向下取整</strong>）。</p>
+    <div class="code-wrap"><pre><code>ticks = 400
+for i in range(100):
+    quick_print("ticks after ", i, " apples: ", ticks)
+    ticks -= ticks * 0.03 // 1     # ← // 是向下取整</code></pre></div>
+    <div class="warn">
+      <p><span class="warn-label">⚠️ 三个必须记住的点</span>
+      ① <strong>只能用 <code>//</code> 做"取整数"</strong>——这个游戏<strong>没有 <code>int()</code> 之外更方便的取整方式</strong>，也<strong>没有 <code>math.floor()</code></strong>。<br>
+      ② <strong>每一步都要重新算</strong>：<code>ticks -= ticks * 0.03 // 1</code> 里的 <code>ticks</code> 是<strong>上一步的 ticks</strong>，所以是<strong>连乘递减</strong>，不是"一开始就减 3%"。<br>
+      ③ <strong>算得慢</strong>：<code>ticks * 0.03</code> 是小数，<code>// 1</code> 把它<strong>向下取整</strong>。<strong>先乘后除的顺序不能换</strong>。</p>
+    </div>
+
+    <figure class="order-fig">
+      <img src="images/mine-dinosaur.svg" alt="恐龙帽示意图：左边是 6×6 的田，橙色折线表示无人机的蛇形走位路线，红色圆点表示拖在身后的尾巴格子，右边标注走一步长一节、撞到尾巴会失败" loading="lazy">
+      <figcaption>图：<strong>一条会挡住自己的路</strong>。橙色是走过的路，红色是拖在身后的尾巴——<strong>下一次想走回红格子就会失败</strong>。</figcaption>
+    </figure>
+
+    <h2>🚜 矿场订单</h2>
+
+    <div class="order-card">
+      <div class="order-card-head">
+        <span class="order-tag">方案甲 · 主单</span>
+        <h3>之字形扫描：把整块田铺满</h3>
+      </div>
+      <div class="order-req">
+        <b>📋 客户要求</b>
+        客户要你<strong>用一条不重复的路径走遍整块田</strong>，让尾巴<strong>铺满每一格</strong>。<br>
+        具体：<br>
+        <strong>① 走出一个"之"字形</strong>——第一行从左走到右，第二行从右走回左，<strong>一行一行往下</strong>；<br>
+        <strong>② 每一行走到头就往下挪一格再折返</strong>；<br>
+        <strong>③ 走完一整圈再往下挪一格</strong>，重复直到把整块田铺满；<br>
+        <strong>④ 报告尾巴长度</strong>，并<strong>算出能拿到多少骨头</strong>（<code>n²</code>）。
+      </div>
+
+      <figure class="order-fig">
+        <img src="images/mine-dinosaur.svg" alt="之字形扫描示意图：田里用橙色折线画出逐行往复的蛇形路线，每一行结束后向下挪一格折返" loading="lazy">
+        <figcaption>图：<strong>之字形（蛇形）走法</strong>。这是唯一能在不撞到自己尾巴的前提下填满整块田的走法。</figcaption>
+      </figure>
+
+      <div class="order-must">
+        <span class="order-must-chip">必须用 move() 返回值判断</span>
+        <span class="order-must-chip">必须用嵌套 for 逐行扫描</span>
+        <span class="order-must-chip">必须处理"行末折返"</span>
+        <span class="order-must-chip">必须报出尾巴长度</span>
+        <span class="order-must-chip">必须算出 n² 的骨头数</span>
+      </div>
+
+      <details class="fold">
+        <summary>🧩 起步骨架（点开前先自己想）</summary>
+        <div class="fold-body">
+          <p><strong>只有下划线空位是要你填的</strong>。走位、报告这些<strong>老套路</strong>已经写好；真正要想清楚的是<strong>"每走到行尾怎么折返"</strong>和<strong>"怎么保证不撞尾巴"</strong>。</p>
+          <div class="scaffold">
+            <span class="scaffold-label">从这段改起</span>
+<pre># ① 戴上帽子，尾巴开始拖
+change_hat(Hats.Dinosaur_Hat)
+
+size = get_world_size()
+length = 0
+
+# ② 一行一行地扫
+for row in range(size):
+    # ③ 这一行往右走
+    for col in range(size):
+        # ④ 走一步 + 尾巴长一节
+        #    （提示：move() 可能失败，撞到尾巴就不会动）
+        if <span class="blank">____________</span>:
+            length = length + 1
+        else:
+            break        # 撞尾巴了，这一行到此为止
+
+    # ⑤ 走到行尾后，往北挪一格，准备折返
+    #    （提示：最后一格要走两次才能折返）
+    if row &lt; size - 1:
+        move(North)
+
+# ⑥ 报告
+quick_print("尾巴长度", length)
+quick_print("能拿到的骨头", length * <span class="blank">____________</span>)</pre>
+          </div>
+          <p class="tip"><strong>填空提示</strong>：<br>
+          ④ 那个空是<strong>移动命令</strong>——但<strong>不能直接写 <code>move(East)</code></strong>，因为<strong>它返回的是"成功了吗"，不是"移动了几格"</strong>。<br>
+          ⑤ <strong>行末折返是这一题真正的难点</strong>：走到最右边时，<strong>得先往北挪一格，再往左走</strong>——所以<strong>每一行的第一步和最后一步</strong>都要特殊处理。<br>
+          ⑥ 那个空是<strong>尾巴长度</strong>——骨头数是长度的<strong>平方</strong>（<code>n²</code>）。</p>
+          <p class="tip"><strong>⚠️ 这个骨架跑不出"完美满田"</strong>——<strong>故意留的</strong>。<br>
+          学生会发现：<strong>尾巴没能铺满整块田</strong>，因为<strong>行末折返那一步被漏掉了</strong>。<br>
+          <strong>这就是本题要学生自己发现的东西</strong>：<strong>"走满一整行"不等于"位置到了行尾"</strong>——你得<strong>特意去站到行尾那一格</strong>，才能往下拐弯。<br>
+          <strong>提示话术</strong>："你明明走了 size 步，为什么尾巴只有 size-1 节？"</p>
+        </div>
+      </details>
+
+      <details class="fold">
+        <summary>🔧 常见报错 · 卡住了先看这里</summary>
+        <div class="fold-body">
+          <p><b>卡死不动了</b> → <strong>没检查 <code>move()</code> 的返回值</strong>。撞到尾巴时它失败、位置不变，<code>while</code> 条件永远成立。<strong>写成 <code>if not move(East): break</code></strong>。</p>
+          <p><b>尾巴长度比田格子数少一点</b> → <strong>行末折返漏了一步</strong>。走到行尾时<strong>要额外往北挪一格</strong>，那一格也要算进尾巴。</p>
+          <p><b>走到一半跑到田的另一侧了</b> → 忘了戴帽<strong>不能越界</strong>。<strong>自己算坐标时要拦边界</strong>（<code>0 &lt;= x &lt; size</code>）。</p>
+          <p><b>骨头数算出来是负数 / 奇怪的值</b> → 平方写成 <code>length * length</code>。<strong>游戏里没有 <code>**</code> 运算符？</strong>不，有——<code>length ** 2</code> 和 <code>length * length</code> 都行。</p>
+          <p><b>苹果一直没出现</b> → <strong>仙人掌不够</strong>。<strong>苹果是用仙人掌买的</strong>，没有仙人掌就长不出尾巴。</p>
+          <p><b>摘帽子没拿到骨头</b> → <strong>得先换一顶别的帽子</strong>。<code>change_hat(Hats.Straw_Hat)</code> 才会收获尾巴。</p>
+        </div>
+      </details>
+    </div>
+
+    <div class="order-card">
+      <div class="order-card-head">
+        <span class="order-tag">方案丙 · 附加题</span>
+        <h3>tick 经济学：算清楚这一步值多少</h3>
+      </div>
+      <div class="order-req">
+        <b>📋 客户要求</b>
+        这一单<strong>不用真的去玩</strong>，全是算术——但它能解释清楚<strong>"为什么游戏要你吃苹果"</strong>。<br>
+        具体三件事：<br>
+        <strong>① 算步耗</strong>：戴帽后 <code>move()</code> 要 400 ticks，每吃一个苹果减 3%（<strong>向下取整</strong>）。<strong>算出吃 0、1、2、… 个苹果后各是多少 ticks</strong>；<br>
+        <strong>② 找拐点</strong>：<strong>吃到第几个苹果时，move() 的 ticks 会降到 200 以下</strong>？（<strong>也就是恢复到没戴帽时的速度</strong>）<br>
+        <strong>③ 算总账</strong>：假设你走 <strong>100 步</strong>，中途吃了 <strong>10 个苹果</strong>，<strong>总共花多少 ticks</strong>？
+      </div>
+
+      <div class="order-must">
+        <span class="order-must-chip">必须用 // 向下取整</span>
+        <span class="order-must-chip">必须逐次累乘（不是一次减 3%）</span>
+        <span class="order-must-chip">必须用 for 循环</span>
+        <span class="order-must-chip">必须用累加器算总账</span>
+        <span class="order-must-chip">必须用 quick_print 输出</span>
+      </div>
+
+      <details class="fold">
+        <summary>🧩 起步骨架（点开前先自己想）</summary>
+        <div class="fold-body">
+          <p>这一单<strong>几乎没有陷阱</strong>——它练的是<strong>"照着规则模拟一遍"</strong>，以及<strong>看清"连乘"和"一次减"的区别</strong>。</p>
+          <div class="scaffold">
+            <span class="scaffold-label">从这段改起</span>
+<pre>ticks = <span class="blank">____________</span>      # ① 戴帽后的初始步耗
+total = 0              # 累计花了多少 ticks
+
+for i in range(100):
+    # ② 走这一步，花掉当前的 ticks
+    total = total + ticks
+
+    # ③ 每走一步就有机会吃一个苹果
+    #    吃苹果之后步耗会降 —— 降多少？怎么算？
+    ticks -= ticks * <span class="blank">____________</span> // <span class="blank">____________</span>
+
+# ④ 报告
+quick_print("100 步总共花了", total, "ticks")</pre>
+          </div>
+          <p class="tip"><strong>填空提示</strong>：<br>
+          ① 那个空是<strong>戴帽后的初始步耗</strong>（戴帽前是 200，戴帽后<strong>翻倍</strong>）。<br>
+          ③ 第一个空是<strong>每苹果减少的比例</strong>（官方文档写的是 3%，<strong>注意是 0.03 不是 3</strong>）；第二个空是<strong>除以几</strong>——<strong>向下取整要靠 <code>//</code></strong>，所以是 <code>// 1</code>。</p>
+          <p class="tip"><strong>② 题的答案</strong>（算给学生看）：<br>
+          400 → 388 → 376 → 365 → 354 → 343 → 332 → 322 → 312 → 302 → 293 ……<br>
+          <strong>要到 200 以下，需要吃 20 个苹果左右</strong>（400 × 0.97²⁰ ≈ 195）。<br>
+          <strong>教学价值</strong>：<strong>吃苹果不是白吃的</strong>——它是<strong>用"尾巴变长"换"走得更快"</strong>，<strong>而尾巴变长会让路更难走</strong>。这正是<strong>这个玩法的核心矛盾</strong>。</p>
+        </div>
+      </details>
+    </div>
+
+    <div class="order-card">
+      <div class="order-card-head">
+        <span class="order-tag">方案乙 · 挑战题</span>
+        <h3>苹果追逐：追着苹果跑</h3>
+      </div>
+      <div class="order-req">
+        <b>📋 客户要求</b>
+        站在苹果上 <code>measure()</code> 能拿到<strong>下一个苹果的坐标</strong>。客户要你<strong>一直追着苹果跑</strong>，<strong>吃到 10 个苹果</strong>为止。<br>
+        <strong>难点</strong>：苹果<strong>随机出现在空格子</strong>，<strong>不一定挨着你</strong>；而且<strong>你越吃越长</strong>，<strong>尾巴会挡住你</strong>——<strong>追苹果的路可能正好被你自己的身体堵住</strong>。
+      </div>
+
+      <div class="order-must">
+        <span class="order-must-chip">必须用 measure() 取坐标</span>
+        <span class="order-must-chip">必须用元组解包</span>
+        <span class="order-must-chip">必须检查 move() 返回值</span>
+        <span class="order-must-chip">必须用累加器计苹果数</span>
+        <span class="order-must-chip">撞到尾巴要有应对方案</span>
+      </div>
+
+      <details class="fold">
+        <summary>🧩 起步骨架（点开前先自己做）</summary>
+        <div class="fold-body">
+          <p>这一单<strong>故意不给完整骨架</strong>——因为它的难点<strong>不是填空</strong>，是<strong>"撞到尾巴怎么办"</strong>。<br>
+          先自己想想，再来看提示。</p>
+          <div class="scaffold">
+            <span class="scaffold-label">提示（不是答案）</span>
+<pre>apples = 0
+
+while apples &lt; 10:
+    # ① 站在苹果上，问下一个苹果在哪
+    #    （提示：坐标是一个元组，要解包）
+    next_x, next_y = measure()
+
+    # ② 走过去。注意：中途可能被尾巴挡住
+    while get_pos_x() != next_x:
+        # ③ 这一步要处理失败的情况
+        #    （提示：失败了要 break，不能死循环）
+        ...
+
+    while get_pos_y() != next_y:
+        ...
+
+    # ④ 走到了。苹果在脚下——移动一次就会吃掉它
+    move(East)
+    apples = apples + 1</pre>
+          </div>
+          <p class="tip"><strong>三个要自己想清楚的地方</strong>：<br>
+          ① <strong>横着走还是竖着走？</strong>先横后竖（就像特殊订单 2 的 <code>goto</code>）能<strong>少撞尾巴</strong>——<strong>但也少绕路</strong>。<br>
+          ② <strong>撞到尾巴怎么办？</strong>三条路：<strong>放弃这个苹果</strong>（break 出去重来）、<strong>绕路</strong>（先往另一个方向走）、或者<strong>认输退出</strong>。<br>
+          ③ <strong>怎么知道"我站在苹果上"？</strong>提示：<code>measure()</code> <strong>只有在苹果上才返回坐标</strong>，<strong>在普通地上返回 <code>None</code></strong>。</p>
+        </div>
+      </details>
+
+      <details class="fold">
+        <summary>🔧 常见报错 · 卡住了先看这里</summary>
+        <div class="fold-body">
+          <p><b>measure() 返回 None</b> → <strong>你不在苹果上</strong>（或者苹果已经吃掉了）。<strong>先判断 <code>== None</code></strong>。</p>
+          <p><b>追着追着卡死</b> → 撞尾巴了没处理。<strong>每次 move 都要看返回值</strong>。</p>
+          <p><b>苹果一直吃不到</b> → <strong>没移动就不会吃</strong>。苹果是"<strong>站在上面再移动一次</strong>"才被吃掉——<strong>你必须真的动一下</strong>。</p>
+          <p><b>吃到的苹果比预期多</b> → <strong>每次移动都会长尾巴</strong>，不一定非要站在苹果上——<strong>但只有站在苹果上移动才会触发新苹果生成</strong>。</p>
+        </div>
+      </details>
+    </div>
+
+    <div class="order-card">
+      <div class="order-card-head">
+        <span class="order-tag">方案丁 · 综合单</span>
+        <h3>矿场老板：走完、吃够、算清账</h3>
+      </div>
+      <div class="order-req">
+        <b>📋 客户要求</b>
+        前面三单合起来。<strong>老板要一份完整报告</strong>：<br>
+        <strong>① 走</strong>：用之字形把整块田铺满（方案甲）；<br>
+        <strong>② 吃</strong>：途中<strong>顺手吃苹果</strong>，每到一个新行就问一次下一个苹果在哪（方案乙）；<br>
+        <strong>③ 算</strong>：报出<strong>尾巴长度</strong>、<strong>吃到的苹果数</strong>、<strong>骨头总数</strong>（n²）、<strong>总步耗</strong>（方案丙）。
+      </div>
+
+      <div class="order-must">
+        <span class="order-must-chip">必须三单都用到</span>
+        <span class="order-must-chip">必须用 move() 返回值</span>
+        <span class="order-must-chip">必须用 measure() 追苹果</span>
+        <span class="order-must-chip">必须用 // 算步耗</span>
+        <span class="order-must-chip">必须用 quick_print 报四项数据</span>
+      </div>
+
+      <details class="fold">
+        <summary>🧩 起步骨架（点开前先自己想）</summary>
+        <div class="fold-body">
+          <p>这一单<strong>不给完整骨架</strong>——它是<strong>把前面三个骨架缝起来</strong>，<strong>缝的方式你自己定</strong>。</p>
+          <div class="scaffold">
+            <span class="scaffold-label">给你一个起手式</span>
+<pre>change_hat(Hats.Dinosaur_Hat)
+
+size = get_world_size()
+length = 0        # 尾巴长度
+apples = 0        # 吃到几个苹果
+ticks = 400       # 当前步耗（方案丙的起点）
+total_ticks = 0   # 总步耗
+
+# 👉 下面你自己写：怎么把「之字形走位」「追苹果」「算步耗」缝在一起？
+
+# 最后用 quick_print 报出这四项</pre>
+          </div>
+          <p class="tip"><strong>缝的时候要想清楚的一件事</strong>：<strong>"吃苹果"和"铺满田"是冲突的</strong>。<br>
+          吃苹果会让你<strong>偏离之字形路线</strong>，可能<strong>踩到自己尾巴</strong>，也可能<strong>漏掉某些格子</strong>。<br>
+          <strong>所以你要做一个决策</strong>：<strong>是优先铺满田，还是优先吃苹果？</strong><br>
+          <strong>这个问题没有标准答案</strong>——<strong>能说清你的取舍理由就算过</strong>。</p>
+        </div>
+      </details>
+    </div>
+
+    <h2>🚪 自查门</h2>
+    <div class="gate">
+      <span class="gate-label">✓ 6 个知识点 · 真的会了才勾</span>
+      <ul>
+        <li><label><input type="checkbox" data-key="farm_dino1_k1"> 我能说出<strong>尾巴的三条规则</strong>（挡路 / 尾尖会让开 / 铺满就动不了）</label></li>
+        <li><label><input type="checkbox" data-key="farm_dino1_k2"> 我知道戴帽后<strong>不能越过农场边界</strong>，这会怎么影响走位策略</label></li>
+        <li><label><input type="checkbox" data-key="farm_dino1_k3"> 我能解释<strong>为什么必须检查 <code>move()</code> 的返回值</strong>，以及不检查会怎样</label></li>
+        <li><label><input type="checkbox" data-key="farm_dino1_k4"> 我能用 <code>measure()</code> 拿到下一个苹果的坐标，并知道它<strong>必须在苹果上才有效</strong></label></li>
+        <li><label><input type="checkbox" data-key="farm_dino1_k5"> 我能算出<strong>尾巴长度 n 对应 n² 根骨头</strong>，并解释为什么平方很重要</label></li>
+        <li><label><input type="checkbox" data-key="farm_dino1_k6"> 我能用 <code>//</code> 算出"每吃一个苹果步耗降 3%"，并知道这是<strong>连乘</strong>不是一次减</label></li>
+      </ul>
+    </div>
+
+    <details class="fold">
+      <summary>🧠 换需求测试 · 真会了才过</summary>
+      <div class="fold-body">
+        <ul>
+          <li><strong>换田大小</strong>：田从 6×6 变成 10×10——<strong>骨头数变成几倍</strong>？（提示：n 变了，n² 变的倍数<strong>不是</strong> n 的倍数）</li>
+          <li><strong>换算法</strong>：之字形之外，<strong>能不能用"一圈一圈绕"的方式</strong>？各有什么优缺点？</li>
+          <li><strong>换判断</strong>：不用 <code>break</code>，能不能用 <code>can_move()</code> <strong>提前判断</strong>再决定走不走？</li>
+          <li><strong>换目标</strong>：如果只要<strong>尽量多的苹果</strong>（不要骨头），<strong>路线该怎么改</strong>？</li>
+          <li><strong>口述题</strong>：为什么游戏要设计"吃苹果变快"这个机制？<strong>如果不快，尾巴还有什么用？</strong></li>
+        </ul>
+      </div>
+    </details>
+
+    <div class="callout">
+      <p><span class="callout-label">📌 老师注记</span>恐龙帽是<strong>本体里唯一一个"动作会失败"的游戏</strong>——前面七个阶段，<code>move()</code> 从来不会失败。<strong>检查返回值</strong>这个习惯，是这一章真正的产出。<br>
+      <strong>它天然教的是"回溯与自限"</strong>：你的每一个动作都会<strong>改变下一步能走的地方</strong>。这和递归里"记账"是同一个思想——<strong>身体就是那个 visited 集合</strong>。<br>
+      <strong>讲法建议</strong>：<strong>让学生先写出"会死循环"的版本</strong>，亲眼看它卡住，再让他们自己发现是 <code>move()</code> 失败了。<strong>卡过一次就永远记得</strong>。<br>
+      <strong>方案丙（tick 经济学）是"算术题"</strong>，但<strong>价值很高</strong>——它让学生看懂"吃苹果"不是白吃的，而是<strong>用长度换速度</strong>。<strong>这解释了玩法的核心矛盾</strong>，比直接告诉他们强。<br>
+      <strong>方案丁不要强求全对</strong>——"吃苹果"和"铺满田"<strong>本来就冲突</strong>。<strong>判分看学生能不能说清自己的取舍</strong>，而不是看数字。<br>
+      <strong>难度提醒</strong>：这一章<strong>不需要矿场 DLC</strong>，只要本体的恐龙科技和仙人掌。<strong>已经解锁了《编程矿场》的同学可以直接玩</strong>，没解锁的先解锁也行。</p>
+    </div>
+
+  </article>
+
+  <nav class="ch-nav">
+    <a href="special-maze.html" class="prev"><span class="arrow">←</span><span class="text">特殊订单 3 · DFS 与 BFS</span></a>
+    <a href="index.html" class="mid"><span class="arrow">⌂</span><span class="text">路线首页</span></a>
+    <a href="mine-3.html" class="next"><span class="text">矿场 3 · 宝藏图与蘑菇</span><span class="arrow">→</span></a>
+  </nav>
+
+  <div class="footer">
+    尾巴会挡住自己 · move() 第一次会失败 · 骨头是尾巴长度的平方<br>
+    吃苹果用长度换速度 —— 这就是这个玩法的核心矛盾<br>
+    由 GitHub Pages 提供服务 · 进度存本机浏览器（换设备不保留）
+  </div>
+
+  <script src="js/main.js"></script>
+</body>
+</html>
