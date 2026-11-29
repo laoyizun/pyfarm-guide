@@ -18,7 +18,7 @@
       <h3>📌 这份路线怎么用</h3>
       <ol>
         <li>按 <strong>S1 → S7</strong> 顺序学：每一关的"农场订单"会逼你用上该阶段的语法；不用就过不去。<strong>S5/S6 还吃力可以先跳过 S7</strong>——S7 主要是给学有余力的同学练"任务切分"。</li>
-        <li>学完 S7 可以进 <strong>⛏️ 编程矿场 DLC</strong> 三章（<strong>需要《The Miner Was Replaced》DLC</strong>）：往下挖 → 递归与泛洪 → 宝藏图与蘑菇。</li>
+        <li>学完 S7 可以进 <strong>⛏️ 编程矿场 DLC</strong> 四个订单（<strong>需要《The Miner Was Replaced》DLC</strong>）：地下采矿 → 递归与泛洪 → 藏宝图与蘑菇 → 自动解锁树。</li>
         <li><strong>🦖 恐龙帽</strong>是<strong>本体玩法</strong>（不需要矿场 DLC）——它教的是<strong>"动作会失败"</strong>：<code>move()</code> 第一次可能撞上你自己。</li>
         <li>每个阶段页底有 <strong>自查门</strong>——打勾要老实，打完才能进下一关。</li>
         <li>知识点的「已会」勾和订单的自查勾都<strong>存在本机浏览器</strong>，换设备不保留。</li>
@@ -130,15 +130,15 @@
 
     <!-- 编程矿场 DLC（独立栏目，需要 DLC 才能玩） -->
     <div class="toc-block">
-      <div class="toc-title">⛏️ 编程矿场 DLC · 进阶三章（需要《The Miner Was Replaced》）</div>
+      <div class="toc-title">⛏️ 编程矿场 DLC · 四个矿场订单（需要《The Miner Was Replaced》）</div>
       <div class="toc-list">
-        <a href="mine-1.html" class="toc-item" data-stage-card="mine1" data-key-prefix="farm_mine1" data-total="5">
+        <a href="mine-1.html" class="toc-item" data-stage-card="mine1" data-key-prefix="farm_mine1" data-total="6">
           <div class="toc-num">⛏️1</div>
           <div class="toc-text">
-            <div class="toc-h">往下挖</div>
+            <div class="toc-h">地下采矿</div>
             <div class="toc-d">dig() / 负数 z 坐标 / 塌方</div>
             <div class="toc-meta">🔶 矿场 Mining · 🐍 while + 地面判断</div>
-            <span class="toc-prog" style="font-size:12px;color:var(--ink-mute);">5 个知识点</span>
+            <span class="toc-prog" style="font-size:12px;color:var(--ink-mute);">6 个知识点</span>
           </div>
           <span class="toc-arrow">→</span>
         </a>
@@ -157,10 +157,21 @@
         <a href="mine-3.html" class="toc-item" data-stage-card="mine3" data-key-prefix="farm_mine3" data-total="6">
           <div class="toc-num">⛏️3</div>
           <div class="toc-text">
-            <div class="toc-h">宝藏图与蘑菇</div>
+            <div class="toc-h">藏宝图与蘑菇</div>
             <div class="toc-d">读一串指令，走到宝箱</div>
             <div class="toc-meta">🔶 宝藏图 + 蘑菇 · 🐍 字符串迭代 + push()</div>
             <span class="toc-prog" style="font-size:12px;color:var(--ink-mute);">6 个知识点</span>
+          </div>
+          <span class="toc-arrow">→</span>
+        </a>
+
+        <a href="mine-4.html" class="toc-item" data-stage-card="mine4" data-key-prefix="farm_mine4" data-total="5">
+          <div class="toc-num">⛏️4</div>
+          <div class="toc-text">
+            <div class="toc-h">自动解锁树</div>
+            <div class="toc-d">让程序自己点科技树</div>
+            <div class="toc-meta">🔶 Auto_Unlock · 🐍 字典 + 购物循环</div>
+            <span class="toc-prog" style="font-size:12px;color:var(--ink-mute);">5 个知识点</span>
           </div>
           <span class="toc-arrow">→</span>
         </a>
@@ -256,6 +267,7 @@
           <tr><td style="padding:10px 12px; border-bottom:1px solid var(--line);">矿场 1</td><td style="padding:10px 12px; border-bottom:1px solid var(--line);">挖掘（Mining）</td><td style="padding:10px 12px; border-bottom:1px solid var(--line);">负数 z 坐标、硬度与塌方</td></tr>
           <tr><td style="padding:10px 12px; border-bottom:1px solid var(--line);">矿场 2</td><td style="padding:10px 12px; border-bottom:1px solid var(--line);">煤 / 铁 / 炸药（Dynamite）</td><td style="padding:10px 12px; border-bottom:1px solid var(--line);">递归、泛洪填充、visited 字典</td></tr>
           <tr><td style="padding:10px 12px; border-bottom:1px solid var(--line);">矿场 3</td><td style="padding:10px 12px; border-bottom:1px solid var(--line);">宝藏图 / 蘑菇</td><td style="padding:10px 12px; border-bottom:1px solid var(--line);">字符串迭代、push() 推方块</td></tr>
+          <tr><td style="padding:10px 12px; border-bottom:1px solid var(--line);">矿场 4</td><td style="padding:10px 12px; border-bottom:1px solid var(--line);">自动解锁（Auto_Unlock）</td><td style="padding:10px 12px; border-bottom:1px solid var(--line);">字典当购物清单、unlock() 自己点科技树</td></tr>
           <tr><td style="padding:10px 12px; border-bottom:1px solid var(--line);">恐龙帽</td><td style="padding:10px 12px; border-bottom:1px solid var(--line);">恐龙（Dinosaurs）· <strong>本体</strong></td><td style="padding:10px 12px; border-bottom:1px solid var(--line);">move() 会失败、平方收益</td></tr>
         </tbody>
       </table>

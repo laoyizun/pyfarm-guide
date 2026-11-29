@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
-  <title>矿场 2 · 递归与泛洪 · 编程农场</title>
+  <title>矿场订单 2 · 递归与炸药扫雷 · 编程农场</title>
   <link rel="stylesheet" href="css/farm.css">
 </head>
 <body>
@@ -11,7 +11,7 @@
   <nav class="site-nav">
     <div class="site-nav-inner">
       <a href="index.html" class="site-nav-brand">编程农场 · 学生自学</a>
-      <span class="site-nav-stage">矿场 2</span>
+      <span class="site-nav-stage">矿场订单 2</span>
       <a href="index.html" class="site-nav-back">← 路线首页</a>
     </div>
   </nav>
@@ -19,9 +19,9 @@
   <header class="ch-head">
     <div class="ch-num">⛏️</div>
     <div class="ch-text">
-      <div class="ch-eyebrow">编程矿场 DLC · 第 2 章</div>
+      <div class="ch-eyebrow">编程矿场 DLC · 矿场订单 2</div>
       <h1 class="ch-h">递归与泛洪：把一整片矿脉连根拔起</h1>
-      <p class="ch-d">矿脉是<strong>连成一片</strong>的——挖掉一块，它的邻居还在。<strong>怎么把一整片都挖出来？</strong>这就是<strong>泛洪填充</strong>：从种子出发，把能到的格子全部走一遍。这一章用它来讲<strong>递归</strong>。</p>
+      <p class="ch-d">矿脉是<strong>连成一片</strong>的——挖掉一块，它的邻居还在。<strong>怎么把一整片都挖出来？</strong>这就是<strong>泛洪填充</strong>：从种子出发，把能到的格子全部走一遍。这一单用它来讲<strong>递归</strong>。</p>
     </div>
   </header>
 
@@ -35,15 +35,16 @@
   <article class="ch-body">
 
     <div class="warn">
-      <p><span class="warn-label">📌 建议先做</span>这一章要能挖矿、能判断地面类型。<strong>先做完 <a href="mine-1.html">矿场 1</a></strong>（dig / z 坐标 / 塌方）。<br>
+      <p><span class="warn-label">📌 建议先做</span>这一单要能挖矿、能判断地面类型。<strong>先做完 <a href="mine-1.html">矿场订单 1</a></strong>（dig / z 坐标 / 塌方）。<br>
       它还需要你在技术树里解锁：<strong>「煤」(Coal)</strong>、<strong>「地下感知」(Underground_Senses)</strong>，以及<strong>「函数」(Functions)</strong>——最后这个是<strong>递归</strong>的地基。</p>
     </div>
 
     <div class="callout">
-      <p><span class="callout-label">🧠 这一章要用到的两个工具</span>
+      <p><span class="callout-label">🧠 这一单要用到的两个工具</span>
       <strong>递归</strong>：函数自己调用自己。<br>
       <strong>字典</strong>（S4 学过）：记录"哪一格已经访问过了"——<strong>它是泛洪填充的记号笔</strong>。<br>
-      下面两种写法都能用：<strong>用列表记"待访问的格子"</strong>（显式栈），或者<strong>直接递归</strong>（隐式栈）。<strong>做的是同一件事。</strong></p>
+      下面两种写法都能用：<strong>用列表记"待访问的格子"</strong>（显式栈），或者<strong>直接递归</strong>（隐式栈）。<strong>做的是同一件事。</strong><br>
+      <strong>这一单也是 <a href="special-maze.html">特殊订单 3（DFS 与 BFS）</a>的孪生兄弟</strong>——那边的 <code>visited</code> 和这边的 <code>visited</code> <strong>是同一个东西</strong>。</p>
     </div>
 
     <h2>📖 知识卡 · 5 张</h2>
@@ -132,7 +133,7 @@ while len(stack) > 0:
 
     <div class="order-card">
       <div class="order-card-head">
-        <span class="order-tag">矿场订单 3</span>
+        <span class="order-tag">订单 1</span>
         <h3>连根拔起一整片煤脉（泛洪填充）</h3>
       </div>
       <div class="order-req">
@@ -235,7 +236,7 @@ quick_print("这块煤脉一共", total, "块")</pre>
 
     <div class="order-card">
       <div class="order-card-head">
-        <span class="order-tag">矿场订单 4</span>
+        <span class="order-tag">订单 2</span>
         <h3>炸药扫雷：靠数字推理找出哑弹</h3>
       </div>
       <div class="order-req">
@@ -325,9 +326,9 @@ def dig_dynamite():
     </details>
 
     <div class="callout">
-      <p><span class="callout-label">📌 老师注记</span>这一章是<strong>整条路线里第一次把递归放进"真实场景"</strong>——之前 S8 被撤掉，是因为"伴生链"那个场景编得勉强。<strong>泛洪填充是真的</strong>：它就是矿脉的实际形状，也正是水漫过石头缝的算法。<br>
+      <p><span class="callout-label">📌 老师注记</span>这一单是<strong>整条路线里第一次把递归放进"真实场景"</strong>——之前 S8 被撤掉，是因为"伴生链"那个场景编得勉强。<strong>泛洪填充是真的</strong>：它就是矿脉的实际形状，也正是水漫过石头缝的算法。<br>
       <strong>关键教学点</strong>：<strong>递归不会自动避免重复访问</strong>。这个概念在 <a href="special-maze.html">特殊订单 3（DFS 与 BFS）</a>里也出现过——<strong>让学生把两边对上</strong>：那边的 <code>visited</code> 和这边的 <code>visited</code> <strong>是同一个东西</strong>。<br>
-      <strong>建议顺序</strong>：<strong>先做特殊订单 3（DFS），再做这一章</strong>。DFS 已经让他们见过"用字典记 visited"，这里只是把同一套东西<strong>搬到另一个场景</strong>，会轻松很多。反过来做也行，但要先讲清 visited 的作用。<br>
+      <strong>建议顺序</strong>：<strong>先做特殊订单 3（DFS），再做这一单</strong>。DFS 已经让他们见过"用字典记 visited"，这里只是把同一套东西<strong>搬到另一个场景</strong>，会轻松很多。反过来做也行，但要先讲清 visited 的作用。<br>
       <strong>炸药扫雷别要求太高</strong>：官方解法本身就是"找 0 点然后漫延"，<strong>不是</strong>真正的约束求解（"0-8 数字反推哪些格是活弹"那种）。<strong>教学目标就是理解"局部确定 → 全局确定"</strong>，别指望学生自己发明约束传播。<br>
       <strong>斜方向那个坑一定要留</strong>——让学生先跑一遍、漏几块、再自己发现，<strong>比直接告诉他们要值钱得多</strong>。</p>
     </div>
@@ -335,9 +336,9 @@ def dig_dynamite():
   </article>
 
   <nav class="ch-nav">
-    <a href="mine-1.html" class="prev"><span class="arrow">←</span><span class="text">矿场 1 · 往下挖</span></a>
+    <a href="mine-1.html" class="prev"><span class="arrow">←</span><span class="text">矿场订单 1 · 地下采矿</span></a>
     <a href="index.html" class="mid"><span class="arrow">⌂</span><span class="text">路线首页</span></a>
-    <a href="mine-3.html" class="next"><span class="text">矿场 3 · 恐龙帽</span><span class="arrow">→</span></a>
+    <a href="mine-3.html" class="next"><span class="text">矿场订单 3 · 推蘑菇</span><span class="arrow">→</span></a>
   </nav>
 
   <div class="footer">

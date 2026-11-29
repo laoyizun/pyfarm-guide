@@ -1,0 +1,313 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>矿场订单 4 · 自动解锁树 · 编程农场</title>
+  <link rel="stylesheet" href="css/farm.css">
+</head>
+<body>
+
+  <nav class="site-nav">
+    <div class="site-nav-inner">
+      <a href="index.html" class="site-nav-brand">编程农场 · 学生自学</a>
+      <span class="site-nav-stage">矿场订单 4</span>
+      <a href="index.html" class="site-nav-back">← 路线首页</a>
+    </div>
+  </nav>
+
+  <header class="ch-head">
+    <div class="ch-num">⛏️</div>
+    <div class="ch-text">
+      <div class="ch-eyebrow">编程矿场 DLC · 矿场订单 4</div>
+      <h1 class="ch-h">自动解锁树：让程序自己点科技树</h1>
+      <p class="ch-d">以前解锁科技都要<strong>手点</strong>。现在游戏给了你 <code>unlock()</code>——<strong>程序可以自己解锁</strong>。这一单要用<strong>字典</strong>读出价格、用<strong>循环</strong>把材料凑齐，<strong>自己走完一棵科技树</strong>。</p>
+    </div>
+  </header>
+
+  <div class="ch-top" data-stage-top="mine4" data-key-prefix="farm_mine4" data-total="5">
+    <div class="ch-top-bar">
+      <div class="ch-top-track"><div class="ch-top-fill" style="width: 0%"></div></div>
+      <span class="ch-top-text">已会 0 / 5 个知识点</span>
+    </div>
+  </div>
+
+  <article class="ch-body">
+
+    <div class="warn">
+      <p><span class="warn-label">📌 课前准备</span>这一单需要 <strong>《编程矿场》DLC</strong>，以及：<br>
+      ① 解锁 <strong>「自动解锁」(Auto_Unlock)</strong>——它给你 <code>unlock()</code> 这个命令；<br>
+      ② 解锁 <strong>「成本」(Costs)</strong>——它给你 <code>get_cost()</code>；<br>
+      ③ 想清楚一件事：<strong>你得先有材料，才能解锁下一个</strong>——所以这一单的核心是<strong>"循环 + 判断"</strong>。<br>
+      <strong>⚠️ 强烈建议先把矿场缩到 4×4</strong>，不然成本会高到跑不动。</p>
+    </div>
+
+    <h2>📖 知识卡 · 5 张</h2>
+
+    <h3>① get_cost()：解锁要花什么，返回一个字典</h3>
+    <p>想知道解锁某样东西要花多少材料，问 <code>get_cost()</code>。</p>
+    <div class="code-wrap"><pre><code>cost = get_cost(Unlocks.Speed)
+# cost 是个字典：{Items.Hay: 50, Items.Wood: 20}
+# 键 = 材料，值 = 数量</code></pre></div>
+    <p class="tip"><strong>这是个 S4 学的字典！</strong>键是"要什么材料"，值是"要多少"——<strong>和 S4 混种的字典一模一样的用法</strong>。<br>
+    <strong>⚠️ 已满级时返回空字典 <code>{}</code></strong>（<strong>不是 <code>None</code></strong>）。</p>
+
+    <h3>② num_items()：我手里有多少材料</h3>
+    <p>有了价格，还要知道自己有没有货。</p>
+    <div class="code-wrap"><pre><code>num_items(Items.Hay)    # 手里有多少干草</code></pre></div>
+    <p class="tip"><strong>注意</strong>：<code>get_cost()</code> 的<strong>键</strong>是 <code>Items.XXX</code>（材料），<strong>不是</strong> <code>Items.XXX_Seed</code> 这种种子。<br>
+    <strong>配对方式</strong>：<code>cost</code> 里的键<strong>直接就能传给</strong> <code>num_items()</code>。</p>
+
+    <h3>③ unlock()：程序自己解锁</h3>
+    <p>相当于你自己点科技树按钮。</p>
+    <div class="code-wrap"><pre><code>unlock(Unlocks.Speed)     # 解锁速度升级</code></pre></div>
+    <div class="warn">
+      <p><span class="warn-label">⚠️ 两个关键点</span>
+      ① <strong>它不管科技树的依赖关系</strong>——官方原话："<code>unlock()</code> does not care about tech tree dependencies. For example, it is possible to unlock <code>Unlocks.Fertilizer</code> before <code>Unlocks.Water</code>."<br>
+      <strong>这既是自由，也是陷阱</strong>——你可以乱解锁，但<strong>顺序选错了就解锁不了</strong>（比如没材料）。<br>
+      ② <strong>解锁需要材料</strong>。<strong>材料不够时会失败</strong>，所以<strong>解锁前必须先检查</strong>。</p>
+    </div>
+
+    <h3>④ 先检查，再解锁：把字典当购物清单</h3>
+    <p>这是这一单的核心套路——<strong>遍历价格字典，检查每一样材料够不够</strong>。</p>
+    <div class="code-wrap"><pre><code>cost = get_cost(Unlocks.Speed)
+
+# 遍历字典的【键】（材料）
+for item in cost:
+    need = cost[item]        # 这一样要几个
+    have = num_items(item)   # 我有几个
+
+    if have &lt; need:
+        quick_print("不够", item, "还差", need - have)
+        break</code></pre></div>
+    <p class="tip"><strong>这段代码是 S4 的直接应用</strong>：<br>
+    遍历字典<strong>只给键</strong>，所以要 <code>cost[item]</code> <strong>再查一次</strong>拿数量——<strong>这正是 S4 知识卡 ⑤ 讲的坑</strong>。<br>
+    <strong>口诀还是那句</strong>：<strong>键是"在哪"，值是"是什么"</strong>。这里键是"哪种材料"，值是"要几个"。</p>
+
+    <h3>⑤ 攒材料：一个 while 循环</h3>
+    <p>材料不够就得去种、去挖——<strong>然后再检查一次</strong>。</p>
+    <div class="code-wrap"><pre><code>while True:
+    cost = get_cost(Unlocks.Speed)
+
+    ok = True
+    for item in cost:
+        if num_items(item) &lt; cost[item]:
+            ok = False
+            break
+
+    if ok:
+        unlock(Unlocks.Speed)
+        break
+
+    # 不够 → 去攒材料
+    plant(Entities.Grass)
+    harvest()</code></pre></div>
+    <p class="tip"><strong>这就是一个完整的"购物循环"</strong>：<strong>看价格 → 不够就去赚 → 再看价格 → 够了就解锁</strong>。<br>
+    <strong>教学价值</strong>：这是学生第一次写<strong>"自己给自己发工资"</strong>的循环——<strong>从"被人指挥"到"自己安排"</strong>。</p>
+
+    <h2>🚜 矿场订单</h2>
+
+    <div class="order-card">
+      <div class="order-card-head">
+        <span class="order-tag">订单 1</span>
+        <h3>自己解锁「速度升级」</h3>
+      </div>
+      <div class="order-req">
+        <b>📋 客户要求</b>
+        客户不想自己点科技树，<strong>要你写个程序自己解锁</strong>。<br>
+        具体：<br>
+        <strong>① 查价格</strong>：用 <code>get_cost()</code> 拿到解锁「速度」要花什么；<br>
+        <strong>② 检查材料</strong>：遍历这个字典，<strong>每一样都够</strong>才算通过；<br>
+        <strong>③ 不够就去赚</strong>：用 <code>while</code> 循环，<strong>缺什么种什么</strong>；<br>
+        <strong>④ 够了就解锁</strong>，并用 <code>quick_print</code> 报告成功。
+      </div>
+
+      <div class="order-must">
+        <span class="order-must-chip">必须用 get_cost()</span>
+        <span class="order-must-chip">必须用 num_items()</span>
+        <span class="order-must-chip">必须遍历字典的键</span>
+        <span class="order-must-chip">必须用 while 循环攒材料</span>
+        <span class="order-must-chip">必须用 unlock() 解锁</span>
+      </div>
+
+      <details class="fold">
+        <summary>🧩 起步骨架（点开前先自己想）</summary>
+        <div class="fold-body">
+          <p><strong>只有下划线空位是要你填的</strong>。种植、收获这些<strong>老套路</strong>已经写好；真正要想清楚的是<strong>"怎么检查够不够"</strong>和<strong>"什么时候该停"</strong>。</p>
+          <div class="scaffold">
+            <span class="scaffold-label">从这段改起</span>
+<pre># ① 目标：解锁速度
+target = Unlocks.Speed
+
+while True:
+    # ② 查价格（一个字典：材料 → 数量）
+    cost = get_cost(<span class="blank">____________</span>)
+
+    # ③ 一样一样检查
+    enough = True
+    for item in cost:
+        need = cost[item]
+        have = num_items(item)
+        if have &lt; need:
+            enough = False
+            quick_print("缺", item)
+            break
+
+    # ④ 够了就解锁
+    if enough:
+        unlock(<span class="blank">____________</span>)
+        quick_print("解锁成功")
+        break
+
+    # ⑤ 不够就去种干草
+    plant(Entities.Grass)
+    harvest()</pre>
+          </div>
+          <p class="tip"><strong>填空提示</strong>：<br>
+          ② 那个空是<strong>要查询的解锁</strong>（<code>get_cost()</code> 的参数）。<br>
+          ④ 那个空是<strong>同一个目标</strong>——<strong>用变量 <code>target</code> 就不用写两遍</strong>。<br>
+          <strong>⚠️ 这个骨架有个真问题</strong>：<strong>⑤ 只种干草</strong>。如果价格里有别的材料（比如木头），<strong>这个循环会永远种不满</strong>——<strong>死循环</strong>。<br>
+          <strong>这个坑留给学生自己发现</strong>：让他们跑一次，看它<strong>卡在"缺 XX"</strong>，然后问"<strong>怎么办？</strong>"</p>
+        </div>
+      </details>
+
+      <details class="fold">
+        <summary>🔧 常见报错 · 卡住了先看这里</summary>
+        <div class="fold-body">
+          <p><b>一直卡在"缺某某"</b> → <strong>只会种一种材料</strong>。价格字典里有几样，就得种几样——<strong>缺什么种什么</strong>。</p>
+          <p><b>解锁没反应</b> → 材料<strong>真的不够</strong>。<code>unlock()</code> 会失败（返回 <code>False</code>）。<strong>先检查再解锁</strong>。</p>
+          <p><b>get_cost() 返回 None</b> → 传错了东西。<strong>要传 <code>Unlocks.XXX</code>，不是 <code>Items.XXX</code></strong>。</p>
+          <p><b>get_cost() 返回空字典 {}</b> → <strong>已经满级了</strong>。<strong>不是 None</strong>，是"不需要任何材料"。</p>
+          <p><b>循环里 print 卡住</b> → 改用 <code>quick_print()</code>，<code>print</code> 每次花 1 秒。</p>
+        </div>
+      </details>
+    </div>
+
+    <div class="order-card">
+      <div class="order-card-head">
+        <span class="order-tag">订单 2</span>
+        <h3>挑战题：自己解锁一整串科技</h3>
+      </div>
+      <div class="order-req">
+        <b>📋 客户要求</b>
+        一个还不够。客户要你<strong>自己走完一棵科技树</strong>——<strong>按顺序解锁 3 个东西</strong>：<br>
+        <strong>① 建一个列表</strong>，里面写你要解锁的顺序（例如 <code>[Unlocks.Speed, Unlocks.Expand, Unlocks.Iron]</code>）；<br>
+        <strong>② 逐个解锁</strong>——每个都要先查价格、凑材料、再解锁；<br>
+        <strong>③ 报告进度</strong>：每解锁一个就打印一条；
+        <br>
+        <strong>④ 注意</strong>：<code>unlock()</code> <strong>不管依赖关系</strong>，所以<strong>顺序由你决定</strong>——<strong>但选错顺序可能就解锁不了</strong>（材料不够）。
+      </div>
+
+      <div class="order-must">
+        <span class="order-must-chip">必须用列表存解锁顺序</span>
+        <span class="order-must-chip">必须用 for 遍历列表</span>
+        <span class="order-must-chip">每个都要走一遍"查价格→凑材料→解锁"</span>
+        <span class="order-must-chip">必须报告解了几个</span>
+      </div>
+
+      <details class="fold">
+        <summary>🧩 起步骨架（点开前先自己想）</summary>
+        <div class="fold-body">
+          <p>这一单是<strong>把订单 1 的三段逻辑装进一个 for 循环</strong>——<strong>想想怎么把"一棵树"变成"一个循环体"</strong>。</p>
+          <div class="scaffold">
+            <span class="scaffold-label">从这段改起</span>
+<pre># ① 要解锁的三样（顺序自己定）
+targets = [Unlocks.Speed, Unlocks.Expand, Unlocks.Iron]
+
+done = 0
+
+# ② 一个一个来
+for target in targets:
+    # ③ 每一项都要凑够材料再解锁
+    while True:
+        cost = get_cost(<span class="blank">____________</span>)
+
+        enough = True
+        for item in cost:
+            if num_items(item) &lt; cost[item]:
+                enough = False
+                break
+
+        if enough:
+            <span class="blank">____________</span>(target)
+            done = done + 1
+            quick_print("解锁了", target)
+            break
+
+        # ④ 缺什么种什么（提示：要种的不止一种）
+        for item in cost:
+            if num_items(item) &lt; cost[item]:
+                <span class="blank">________________</span>
+
+# ⑤ 报告
+quick_print("一共解锁了", done, "个")</pre>
+          </div>
+          <p class="tip"><strong>填空提示</strong>：<br>
+          ③ 第一个空是<strong>要查的解锁</strong>——<strong>这次是循环变量 <code>target</code></strong>，不是固定的；第二个空是<strong>解锁命令</strong>。<br>
+          ④ 那个空是<strong>"把缺的那种材料补上"</strong>——<strong>注意：种什么，取决于缺的是哪种材料</strong>。<br>
+          <strong>⚠️ ④ 这里是最难的一格</strong>：<strong>不同的材料要种不同的东西</strong>（干草种干草、木头要种树）。<br>
+          <strong>提示</strong>：想想<strong>怎么从"材料种类"知道"该种什么"</strong>——<strong>用 <code>if/elif</code> 判断材料的种类</strong>？</p>
+        </div>
+      </details>
+
+      <details class="fold">
+        <summary>🔧 常见报错 · 卡住了先看这里</summary>
+        <div class="fold-body">
+          <p><b>第一个解锁了，第二个卡住</b> → <strong>材料不够而且你不会补</strong>。<strong>unlock() 不管依赖关系</strong>，但<strong>材料不够就是解锁不了</strong>——<strong>顺序要自己算</strong>。</p>
+          <p><b>永远解不完某一个</b> → <strong>缺的那种材料种不出来</strong>。比如价格要"木头"，但你只会种干草。</p>
+          <p><b>done 一直不变</b> → <code>done = done + 1</code> 写在了 <code>break</code> 后面（<strong>永远执行不到</strong>）。</p>
+          <p><b>解锁顺序能随便定吗？</b> → <strong>理论上能</strong>（<code>unlock()</code> 不看依赖），<strong>但材料不够就是解锁不了</strong>。所以<strong>先解锁便宜的</strong>更实际。</p>
+        </div>
+      </details>
+    </div>
+
+    <h2>🚪 自查门</h2>
+    <div class="gate">
+      <span class="gate-label">✓ 5 个知识点 · 真的会了才勾</span>
+      <ul>
+        <li><label><input type="checkbox" data-key="farm_mine4_k1"> 我能用 <code>get_cost()</code> 拿到解锁价格，并知道它返回的是<strong>字典</strong></label></li>
+        <li><label><input type="checkbox" data-key="farm_mine4_k2"> 我能用 <code>num_items()</code> 查材料库存，并和价格字典<strong>逐项比对</strong></label></li>
+        <li><label><input type="checkbox" data-key="farm_mine4_k3"> 我能说出 <code>unlock()</code> <strong>不管科技树依赖</strong>这件事的优点和陷阱</label></li>
+        <li><label><input type="checkbox" data-key="farm_mine4_k4"> 我能写出"看价格 → 不够就赚 → 再看 → 够了就解锁"的完整循环</label></li>
+        <li><label><input type="checkbox" data-key="farm_mine4_k5"> 我知道<strong>满级时 <code>get_cost()</code> 返回空字典 <code>{}</code> 而不是 <code>None</code></strong></label></li>
+      </ul>
+    </div>
+
+    <details class="fold">
+      <summary>🧠 换需求测试 · 真会了才过</summary>
+      <div class="fold-body">
+        <ul>
+          <li><strong>换目标</strong>：把"速度"改成"挖矿钻头"——<strong>要改几处</strong>？</li>
+          <li><strong>换顺序</strong>：解锁顺序<strong>能不能随便换</strong>？为什么——<strong>想想材料</strong>。</li>
+          <li><strong>换结构</strong>：把"查价格→检查"抽成<strong>一个函数</strong>，返回够不够——怎么写？</li>
+          <li><strong>换玩法</strong>：能不能<strong>先把所有要解锁的东西列出来</strong>，再<strong>按价格从低到高排序</strong>？（提示：<strong>列表 + sort</strong>）</li>
+          <li><strong>口述题</strong>：为什么 <code>unlock()</code> <strong>不检查依赖</strong>？这样设计有什么好处？<strong>对写程序的人是好事还是坏事？</strong></li>
+        </ul>
+      </div>
+    </details>
+
+    <div class="callout">
+      <p><span class="callout-label">📌 老师注记</span>这一单是<strong>整条路线里唯一一次让学生"自己给自己发工资"</strong>——程序自己查价格、自己种材料、自己解锁。<strong>从"被人指挥"到"自己安排"</strong>，这是一个质变。<br>
+      <strong>它其实是 S4 字典的直接应用</strong>：<strong>遍历字典只给键</strong>、<strong>要再查一次拿值</strong>——<strong>这个坑 S4 讲过一遍，这里再撞一次</strong>。<strong>让学生自己发现"咦，S4 学的那个坑又出现了"</strong>。<br>
+      <strong>骨架故意留了一个真 bug</strong>：<strong>只会种干草</strong>。如果价格里有木头，<strong>循环会永远种不满</strong>——<strong>死循环</strong>。这是这一单真正的难点：<strong>缺什么种什么</strong>。<br>
+      <strong>难度提醒</strong>：这一单<strong>不限时但很吃 CPU</strong>——解锁价格随农场大小变化，<strong>务必把矿场缩到 4×4</strong>，否则跑到天亮也解锁不完。<br>
+      <strong>教学建议</strong>：<strong>先只解锁一样</strong>（订单 1），跑通了再上订单 2 的三个。<strong>顺序对了再教循环</strong>。</p>
+    </div>
+
+  </article>
+
+  <nav class="ch-nav">
+    <a href="mine-3.html" class="prev"><span class="arrow">←</span><span class="text">矿场订单 3 · 藏宝图与蘑菇</span></a>
+    <a href="index.html" class="mid"><span class="arrow">⌂</span><span class="text">路线首页</span></a>
+    <a href="dino-1.html" class="next"><span class="text">🦖 恐龙帽</span><span class="arrow">→</span></a>
+  </nav>
+
+  <div class="footer">
+    让程序自己点科技树 · 字典当购物清单 · 先看价格再动手<br>
+    unlock() 不管依赖，但材料不够就是解锁不了<br>
+    由 GitHub Pages 提供服务 · 进度存本机浏览器（换设备不保留）
+  </div>
+
+  <script src="js/main.js"></script>
+</body>
+</html>

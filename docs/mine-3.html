@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
-  <title>矿场 3 · 宝藏图与蘑菇 · 编程农场</title>
+  <title>矿场订单 3 · 藏宝图与蘑菇 · 编程农场</title>
   <link rel="stylesheet" href="css/farm.css">
 </head>
 <body>
@@ -11,7 +11,7 @@
   <nav class="site-nav">
     <div class="site-nav-inner">
       <a href="index.html" class="site-nav-brand">编程农场 · 学生自学</a>
-      <span class="site-nav-stage">矿场 3</span>
+      <span class="site-nav-stage">矿场订单 3</span>
       <a href="index.html" class="site-nav-back">← 路线首页</a>
     </div>
   </nav>
@@ -19,9 +19,9 @@
   <header class="ch-head">
     <div class="ch-num">⛏️</div>
     <div class="ch-text">
-      <div class="ch-eyebrow">编程矿场 DLC · 第 3 章</div>
+      <div class="ch-eyebrow">编程矿场 DLC · 矿场订单 3</div>
       <h1 class="ch-h">读一串指令，走到宝箱</h1>
-      <p class="ch-d">地下埋着一张<strong>藏宝图</strong>，图上写着一串字母——<strong>那就是通往宝箱的路</strong>。这一章要你学会<strong>把字符串当成指令来读</strong>，以及<strong>推动方块</strong>。</p>
+      <p class="ch-d">地下埋着一张<strong>藏宝图</strong>，图上写着一串字母——<strong>那就是通往宝箱的路</strong>。这一单要你学会<strong>把字符串当成指令来读</strong>，以及<strong>推动方块</strong>。</p>
     </div>
   </header>
 
@@ -35,10 +35,10 @@
   <article class="ch-body">
 
     <div class="warn">
-      <p><span class="warn-label">📌 课前准备</span>这一章需要 <strong>《编程矿场》DLC</strong>，以及：<br>
+      <p><span class="warn-label">📌 课前准备</span>这一单需要 <strong>《编程矿场》DLC</strong>，以及：<br>
       ① 解锁 <strong>「宝藏图」(Treasure_Map)</strong>——它出现在<strong>玄武岩层</strong>下面；<br>
       ② 解锁 <strong>「蘑菇」(Mushrooms)</strong>——蘑菇<strong>成群落</strong>分布在地下的蘑菇层；<br>
-      ③ 解锁 <strong>「地下感知」(Underground_Senses)</strong>——这一章全靠它认地层；<br>
+      ③ 解锁 <strong>「地下感知」(Underground_Senses)</strong>——这一单全靠它认地层；<br>
       ④ 强烈建议用 <code>set_world_size(4)</code> 缩小矿场再练——<strong>寻宝的路很容易走丢</strong>。</p>
     </div>
 
@@ -51,7 +51,7 @@
     <strong>教学价值</strong>：它让"练习"变得可行——<strong>不用每次都从地表挖下去</strong>。</p>
 
     <h3>② 玄武岩里藏着一张图：measure() 返回坐标</h3>
-    <p><code>measure()</code> 在不同东西上返回<strong>完全不同</strong>的东西。这一章就要把几种都用上。</p>
+    <p><code>measure()</code> 在不同东西上返回<strong>完全不同</strong>的东西。这一单就要把几种都用上。</p>
     <div class="code-wrap"><pre><code># 在玄武岩上问 → 下面那张图在哪（一个坐标元组）
 while get_ground_type() != Grounds.Basalt:
     dig()
@@ -66,7 +66,7 @@ Grounds.Soot        → 上方炸药层里活炸药的数量（0–8）
 Grounds.Mushroom    → 蘑菇类型编号（0–5）
 其他所有东西         → None</code></pre></div>
     <p class="tip"><strong>关键</strong>：<code>measure()</code> 在<strong>不同方块上语义完全不同</strong>——<strong>所以调用前必须先确认自己站在什么上面</strong>（<code>get_ground_type()</code>）。<br>
-    这一章的每一题都在做同一件事：<strong>"先认地方，再问路"</strong>。</p>
+    这一单的每一题都在做同一件事：<strong>"先认地方，再问路"</strong>。</p>
 
     <h3>③ 字符串迭代：把一串字母读成一串动作</h3>
     <p>藏宝图给的路线是一<strong>串字母</strong>：<code>N</code>、<code>E</code>、<code>S</code>、<code>W</code> 表示方向，<code>D</code> 表示挖。</p>
@@ -124,7 +124,7 @@ push(East)        # 再推：推动脚下的方块，返回推成功没有</code
 
     <div class="order-card">
       <div class="order-card-head">
-        <span class="order-tag">矿场订单 5</span>
+        <span class="order-tag">订单 1</span>
         <h3>读懂藏宝图，找到宝箱</h3>
       </div>
       <div class="order-req">
@@ -229,7 +229,7 @@ quick_print("走了", steps, "步")</pre>
 
     <div class="order-card">
       <div class="order-card-head">
-        <span class="order-tag">矿场订单 6</span>
+        <span class="order-tag">订单 2</span>
         <h3>推蘑菇：把同类型的两朵叠起来</h3>
       </div>
       <div class="order-req">
@@ -333,8 +333,8 @@ quick_print("收获蘑菇", collected, "朵")</pre>
     </details>
 
     <div class="callout">
-      <p><span class="callout-label">📌 老师注记</span>这一章的核心是<strong>"先认地方，再问路"</strong>——<code>measure()</code> 在不同方块上语义完全不同，所以<strong>调用前必须先 <code>get_ground_type()</code> 确认脚下是什么</strong>。<br>
-      <strong>字符串迭代</strong>是这一章的语法新点，但它<strong>和遍历列表、遍历字典长得一模一样</strong>——<strong>让学生意识到"for 不只对列表有效"</strong>就够了。<br>
+      <p><span class="callout-label">📌 老师注记</span>这一单的核心是<strong>"先认地方，再问路"</strong>——<code>measure()</code> 在不同方块上语义完全不同，所以<strong>调用前必须先 <code>get_ground_type()</code> 确认脚下是什么</strong>。<br>
+      <strong>字符串迭代</strong>是这一单的语法新点，但它<strong>和遍历列表、遍历字典长得一模一样</strong>——<strong>让学生意识到"for 不只对列表有效"</strong>就够了。<br>
       <strong>藏宝图的"一步都不能错"</strong>是天然的状态约束：<strong>走错就没了</strong>。这和 S6 迷宫的"踩空会失败"是同一种设计——<strong>游戏用"后果"来教会你写防御式代码</strong>。<br>
       <strong>蘑菇那一单有难度</strong>：官方示例本身就有点绕（要记住深度、要挖坑、要推）。<strong>建议只当作挑战题</strong>，大部分学生做到藏宝图就够了。<br>
       <strong>教学顺序建议</strong>：<strong>先做宝藏图再做蘑菇</strong>——前者是<strong>读指令</strong>（清晰、线性），后者是<strong>推方块</strong>（空间想象，难）。</p>
@@ -343,9 +343,9 @@ quick_print("收获蘑菇", collected, "朵")</pre>
   </article>
 
   <nav class="ch-nav">
-    <a href="mine-2.html" class="prev"><span class="arrow">←</span><span class="text">矿场 2 · 递归与泛洪</span></a>
+    <a href="mine-2.html" class="prev"><span class="arrow">←</span><span class="text">矿场订单 2 · 递归与炸药扫雷</span></a>
     <a href="index.html" class="mid"><span class="arrow">⌂</span><span class="text">路线首页</span></a>
-    <a href="dino-1.html" class="next"><span class="text">🦖 恐龙帽</span><span class="arrow">→</span></a>
+    <a href="mine-4.html" class="next"><span class="text">矿场订单 4 · 自动解锁树</span><span class="arrow">→</span></a>
   </nav>
 
   <div class="footer">

@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
-  <title>矿场 1 · 往下挖 · 编程农场</title>
+  <title>矿场订单 1 · 地下采矿 · 编程农场</title>
   <link rel="stylesheet" href="css/farm.css">
 </head>
 <body>
@@ -11,7 +11,7 @@
   <nav class="site-nav">
     <div class="site-nav-inner">
       <a href="index.html" class="site-nav-brand">编程农场 · 学生自学</a>
-      <span class="site-nav-stage">矿场 1</span>
+      <span class="site-nav-stage">矿场订单 1</span>
       <a href="index.html" class="site-nav-back">← 路线首页</a>
     </div>
   </nav>
@@ -19,16 +19,16 @@
   <header class="ch-head">
     <div class="ch-num">⛏️</div>
     <div class="ch-text">
-      <div class="ch-eyebrow">编程矿场 DLC · 第 1 章</div>
-      <h1 class="ch-h">往下挖：dig() / 负数 z 坐标 / 塌方</h1>
-      <p class="ch-d">地面上的世界你已经摸熟了。<strong>地下是另一个世界</strong>：坐标多了一个 <code>z</code>，而且它是<strong>负数</strong>——越往下越负。这一章先教你怎么挖、怎么不塌。</p>
+      <div class="ch-eyebrow">编程矿场 DLC · 矿场订单 1</div>
+      <h1 class="ch-h">地下采矿：dig() / 负数 z 坐标 / 塌方</h1>
+      <p class="ch-d">地面上的世界你已经摸熟了。<strong>地下是另一个世界</strong>：坐标多了一个 <code>z</code>，而且它是<strong>负数</strong>——越往下越负。这一单先教你<strong>怎么挖、怎么不塌、怎么找到矿</strong>。</p>
     </div>
   </header>
 
-  <div class="ch-top" data-stage-top="mine1" data-key-prefix="farm_mine1" data-total="5">
+  <div class="ch-top" data-stage-top="mine1" data-key-prefix="farm_mine1" data-total="6">
     <div class="ch-top-bar">
       <div class="ch-top-track"><div class="ch-top-fill" style="width: 0%"></div></div>
-      <span class="ch-top-text">已会 0 / 5 个知识点</span>
+      <span class="ch-top-text">已会 0 / 6 个知识点</span>
     </div>
   </div>
 
@@ -51,7 +51,7 @@
       </ul>
     </div>
 
-    <h2>📖 知识卡 · 5 张</h2>
+    <h2>📖 知识卡 · 6 张</h2>
 
     <h3>① dig()：往下挖一格</h3>
     <p>矿场的主命令就是它。站在地上调 <code>dig()</code>，挖掉脚下的方块，掉到下一层。</p>
@@ -108,11 +108,26 @@ print(get_stability())   # 稳定性：这块能承受多大落差</code></pre><
     <p class="tip"><strong>clear() 会摧毁所有无人机</strong>（多无人机的脚本要重新 <code>spawn_drone()</code>）。它<strong>不是</strong>免费的快捷键——<strong>它有 200 ticks 的耗时</strong>，别在循环里乱调。<br>
     <strong>教学建议</strong>：让学生写完代码先<strong>想一遍</strong>再跑；跑崩了直接 <code>clear()</code> 重来，不要手动一格一格填回去。</p>
 
+    <h3>⑥ 勘探：两种"探测器"</h3>
+    <p>矿藏是<strong>藏起来的</strong>，靠一格一格挖太慢。游戏给了两个探测器——<strong>各花一样材料</strong>。</p>
+    <div class="code-wrap"><pre><code>prospect_iron()      # 花 1 个煤 → 返回【方向】：往哪走能靠近铁
+prospect_quartz()    # 花 1 个铁 → 返回【距离】：最近的石英有多远（浮点数）</code></pre></div>
+    <div class="warn">
+      <p><span class="warn-label">⚠️ 两个探测器完全不一样</span>
+      ① <code>prospect_iron()</code> 返回<strong>方向</strong>（<code>North</code>/<code>East</code>/…），<strong>已经站在矿上或没矿时返回 <code>None</code></strong>。<br>
+      ② <code>prospect_quartz()</code> 返回<strong>距离</strong>（三维欧氏距离，浮点数），<strong>不是方向</strong>——你得自己判断往哪走能靠近。<br>
+      ③ <strong>都要花钱</strong>：铁探测花<strong>煤</strong>，石英探测花<strong>铁</strong>。<strong>每次调用都扣 1 个</strong>。<br>
+      ④ <strong>⚠️ 别在条件里连着调两次</strong>：<code>while prospect_quartz() == None or prospect_quartz() &gt;= 2:</code> 这样写，<strong>每一轮要花 2 个铁</strong>！<br>
+      <strong>正确写法</strong>：<code>d = prospect_quartz()</code> 先存进变量，再判断。</p>
+    </div>
+    <p class="tip"><strong>石英脉最难找</strong>——官方原话：石英长成<strong>针状的竖直矿柱</strong>（"needle-shaped veins that form vertical columns"），靠瞎挖几乎挖不到。<br>
+    <strong>但探测距离有个巧办法</strong>：<strong>测两次，比一比距离变大了还是变小了</strong>——<strong>变小就说明走对方向了</strong>。这就是<strong>二分查找</strong>的味道。</p>
+
     <h2>🚜 矿场订单</h2>
 
     <div class="order-card">
       <div class="order-card-head">
-        <span class="order-tag">矿场订单 1</span>
+        <span class="order-tag">订单 1</span>
         <h3>钻到煤层：垂直下钻 + 塌方避让</h3>
       </div>
       <div class="order-req">
@@ -181,7 +196,7 @@ quick_print("煤在第", <span class="blank">____________</span>, "层")</pre>
 
     <div class="order-card">
       <div class="order-card-head">
-        <span class="order-tag">矿场订单 2</span>
+        <span class="order-tag">订单 2</span>
         <h3>找铁矿：用方向表把铁脉挖出来</h3>
       </div>
       <div class="order-req">
@@ -230,20 +245,95 @@ quick_print("挖到铁块数：", iron_count)</pre>
           <p class="tip"><strong>这个骨架为什么不够用？</strong>因为它<strong>只检查了周围一圈</strong>——石头层很大，一圈根本找不全。<br>
           <strong>官方给的提示</strong>："you can keep track of where you've seen coal blocks using <code>get_ground_type(direction)</code> and avoid losing time moving over dirt blocks."<br>
           也就是说：<strong>用字典记住"哪些格子已经确认没有矿"</strong>，别重复去看。<br>
-          <strong>这一单的真正难点就在这里</strong>——它其实是<a href="mine-2.html">矿场 2 的泛洪填充</a>的<strong>热身版</strong>。</p>
+          <strong>这一单的真正难点就在这里</strong>——它其实是<a href="mine-2.html">矿场订单 2</a>的<strong>热身版</strong>。</p>
+        </div>
+      </details>
+    </div>
+
+    <div class="order-card">
+      <div class="order-card-head">
+        <span class="order-tag">订单 3</span>
+        <h3>挑战题：找石英（用探测器）</h3>
+      </div>
+      <div class="order-req">
+        <b>📋 客户要求</b>
+        煤和铁都还好找，<strong>石英是出了名的难找</strong>——它长成<strong>针状的竖直矿柱</strong>，靠一格一格挖几乎挖不到。<br>
+        客户要你<strong>用探测器</strong>找到石英，并<strong>报告你花了多少铁</strong>。
+      </div>
+      <div class="order-must">
+        <span class="order-must-chip">必须用 prospect_quartz()</span>
+        <span class="order-must-chip">必须先把返回值存进变量</span>
+        <span class="order-must-chip">必须判断 None</span>
+        <span class="order-must-chip">必须统计探测次数</span>
+        <span class="order-must-chip">必须用 quick_print 报数</span>
+      </div>
+
+      <details class="fold">
+        <summary>🧩 起步骨架（点开前先自己想）</summary>
+        <div class="fold-body">
+          <p>这一单考的是<strong>"省材料"</strong>——<strong>每探测一次都花 1 个铁</strong>，所以<strong>别在条件里连着调两次</strong>。</p>
+          <div class="scaffold">
+            <span class="scaffold-label">从这段改起</span>
+<pre># ① 先挖到石头层
+while get_ground_type() != <span class="blank">____________</span>:
+    dig()
+
+iron_spent = 0
+
+# ② 一直挖，直到石英很近了
+while True:
+    # ③ 探测一次，把结果存进变量
+    #    （提示：先赋值，再判断——否则每轮要花两个铁）
+    d = <span class="blank">____________</span>()
+    iron_spent = iron_spent + 1
+
+    # ④ 找到了吗？
+    if d == <span class="blank">____________</span>:
+        break
+    if d &lt; 2:
+        break
+
+    # ⑤ 还没近，往下挖 10 格再探
+    for i in range(10):
+        dig()
+
+# ⑥ 报告
+quick_print("最终距离", d)
+quick_print("花了铁", iron_spent, "个")</pre>
+          </div>
+          <p class="tip"><strong>填空提示</strong>：<br>
+          ① 那个空是<strong>石头层的地层名</strong>（<code>Grounds.</code> 开头）。<br>
+          ③ 那个空是<strong>石英探测命令</strong>（<strong>它返回距离，不是方向</strong>）。<br>
+          ④ 第一个空是<strong>"没探测到"时返回的东西</strong>——<strong>注意不是 0</strong>；第二个是<strong>距离的判断阈值</strong>（<strong>官方示例用的就是 2</strong>）。</p>
+          <p class="tip"><strong>⚠️ 这个骨架还很粗糙，学生要自己优化</strong>：<br>
+          它<strong>只会一直往下挖</strong>——但石英脉是<strong>竖直</strong>的，所以往下挖<strong>方向没错</strong>，可是<strong>可能挖过头</strong>。<br>
+          <strong>官方提示的思路</strong>："On a flat surface, trying to minimize the distance can place you above a quartz vein."——<br>
+          <strong>测两次比一比</strong>：向某个方向走一步，<strong>距离变小了说明走对了</strong>。这就是<strong>二分查找</strong>的味道。<br>
+          <strong>进阶玩法</strong>：<code>16 ** 0.5</code> 可以开平方——官方明说可以用幂运算符算平方根（<strong>游戏里没有三角函数和向量函数</strong>）。</p>
+        </div>
+      </details>
+
+      <details class="fold">
+        <summary>🔧 常见报错 · 卡住了先看这里</summary>
+        <div class="fold-body">
+          <p><b>铁掉得飞快</b> → <strong>在条件里调了两次</strong>。<code>while prospect_quartz() == None or prospect_quartz() &gt;= 2:</code> <strong>每轮扣 2 个铁</strong>。先存变量再判断。</p>
+          <p><b>distance 是 None 却拿去比大小</b> → <strong>没先判断 None</strong>。<code>None</code> <strong>不能和数字比较</strong>，会直接报错。</p>
+          <p><b>永远找不到</b> → 石英在<strong>石头层下部</strong>或<strong>下面的硬泥土里</strong>。要往更深处挖，或多试几个位置。</p>
+          <p><b>提示"没有足够的铁"导致返回 None</b> → <strong>铁用完了</strong>。<code>prospect_quartz()</code> 返回 <code>None</code> 有三种原因：<strong>附近没石英 / 已经站在石英上 / 铁不够</strong>。</p>
         </div>
       </details>
     </div>
 
     <h2>🚪 自查门</h2>
     <div class="gate">
-      <span class="gate-label">✓ 5 个知识点 · 真的会了才勾</span>
+      <span class="gate-label">✓ 6 个知识点 · 真的会了才勾</span>
       <ul>
         <li><label><input type="checkbox" data-key="farm_mine1_k1"> 我能用 <code>dig()</code> 往下挖，并知道它返回 <code>True</code>/<code>False</code> 是什么意思</label></li>
         <li><label><input type="checkbox" data-key="farm_mine1_k2"> 我能解释<strong>为什么 z 坐标是负数</strong>，以及"第 5 层"应该怎么写</label></li>
         <li><label><input type="checkbox" data-key="farm_mine1_k3"> 我能用 <code>get_ground_type()</code> 判断脚下（和邻居）的方块种类</label></li>
         <li><label><input type="checkbox" data-key="farm_mine1_k4"> 我能说出<strong>塌方的三条规律</strong>，尤其"塌方掉的方块不产资源"</label></li>
         <li><label><input type="checkbox" data-key="farm_mine1_k5"> 我知道<strong>塌方前要先看稳定性并补支撑</strong>，而不是闷头挖</label></li>
+        <li><label><input type="checkbox" data-key="farm_mine1_k6"> 我能说出 <code>prospect_iron()</code> 和 <code>prospect_quartz()</code> 的区别（<strong>方向 vs 距离</strong>），并知道<strong>每次调用都要花钱</strong></label></li>
       </ul>
     </div>
 
@@ -271,7 +361,7 @@ quick_print("挖到铁块数：", iron_count)</pre>
   <nav class="ch-nav">
     <a href="index.html" class="prev"><span class="arrow">←</span><span class="text">路线首页</span></a>
     <a href="index.html" class="mid"><span class="arrow">⌂</span><span class="text">路线首页</span></a>
-    <a href="mine-2.html" class="next"><span class="text">矿场 2 · 递归与泛洪</span><span class="arrow">→</span></a>
+    <a href="mine-2.html" class="next"><span class="text">矿场订单 2 · 递归与炸药扫雷</span><span class="arrow">→</span></a>
   </nav>
 
   <div class="footer">
