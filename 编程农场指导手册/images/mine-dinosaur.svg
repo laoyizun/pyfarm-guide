@@ -1,0 +1,79 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 440" font-family="-apple-system, 'Segoe UI', 'PingFang SC', 'Noto Sans CJK SC', sans-serif">
+  <rect width="720" height="440" fill="#F9FAFB"/>
+
+  <text x="360" y="30" text-anchor="middle" font-size="19" font-weight="700" fill="#333">恐龙帽 · 一条会挡住自己的尾巴</text>
+  <text x="360" y="52" text-anchor="middle" font-size="12.5" fill="#64748B">走过的格子会变成身后的尾巴 · 想走回去 → move() 失败并返回 False</text>
+
+  <!-- 左侧：6x6 田 + 蛇形走位 -->
+  <g transform="translate(40, 78)">
+    <text x="0" y="-4" font-size="12" font-weight="700" fill="#334155">之字形走位（方案甲）</text>
+
+    <!-- 田底 -->
+    <rect x="0" y="0" width="288" height="288" fill="#EAF5E3" stroke="#CBDCC0" stroke-width="1.5"/>
+
+    <!-- 蛇形路线：橙色折线 -->
+    <g>
+      <path d="M 12 264 L 276 264" stroke="#F3A21C" stroke-width="3.5" fill="none" stroke-linecap="round"/>
+      <path d="M 276 264 L 276 216" stroke="#F3A21C" stroke-width="3.5" fill="none" stroke-linecap="round"/>
+      <path d="M 276 216 L 12 216" stroke="#F3A21C" stroke-width="3.5" fill="none" stroke-linecap="round"/>
+      <path d="M 12 216 L 12 168" stroke="#F3A21C" stroke-width="3.5" fill="none" stroke-linecap="round"/>
+      <path d="M 12 168 L 276 168" stroke="#F3A21C" stroke-width="3.5" fill="none" stroke-linecap="round"/>
+      <path d="M 276 168 L 276 120" stroke="#F3A21C" stroke-width="3.5" fill="none" stroke-linecap="round"/>
+      <path d="M 276 120 L 12 120" stroke="#F3A21C" stroke-width="3.5" fill="none" stroke-linecap="round"/>
+      <path d="M 12 120 L 12 72" stroke="#F3A21C" stroke-width="3.5" fill="none" stroke-linecap="round"/>
+      <path d="M 12 72 L 276 72" stroke="#F3A21C" stroke-width="3.5" fill="none" stroke-linecap="round"/>
+      <path d="M 276 72 L 276 24" stroke="#F3A21C" stroke-width="3.5" fill="none" stroke-linecap="round"/>
+      <path d="M 276 24 L 12 24" stroke="#F3A21C" stroke-width="3.5" fill="none" stroke-linecap="round"/>
+    </g>
+
+    <!-- 起点（已被尾巴盖住，所以标在旁边） -->
+    <text x="4" y="316" font-size="10" fill="#16A34A" font-weight="700">↑ 起点在这（现在也已是尾巴）</text>
+
+    <!-- 无人机 -->
+    <circle cx="12" cy="24" r="11" fill="#F3A21C" stroke="#fff" stroke-width="2.5"/>
+    <text x="12" y="29" text-anchor="middle" font-size="11" font-weight="700" fill="#fff">机</text>
+
+    <!-- 红色：撞不动的尾巴（已走过的格子） -->
+    <g fill="#E05A5A" opacity="0.9">
+      <rect x="0"   y="204" width="48" height="48" rx="6"/>
+      <rect x="0"   y="252" width="48" height="48" rx="6"/>
+    </g>
+    <text x="58" y="228" font-size="10.5" font-weight="700" fill="#C2410C">尾巴：走过的格子</text>
+    <text x="58" y="242" font-size="10" fill="#C2410C">再走回去会失败</text>
+
+    <!-- 苹果 -->
+    <circle cx="240" cy="144" r="9" fill="#EF4444" stroke="#fff" stroke-width="2"/>
+    <text x="252" y="148" font-size="10" font-weight="700" fill="#B91C1C">苹果</text>
+
+    <text x="0" y="332" font-size="10.5" fill="#64748B">6×6 的田 · 一行一行往复 · 每行到头往北挪一格折返</text>
+  </g>
+
+  <!-- 右侧：规则卡 -->
+  <g transform="translate(370, 78)">
+    <rect width="320" height="300" fill="#fff" stroke="#EDEDED" rx="10"/>
+    <text x="18" y="26" font-size="13" font-weight="700" fill="#334155">尾巴的三条规则</text>
+    <line x1="18" y1="36" x2="302" y2="36" stroke="#EDEDED" stroke-width="1.5"/>
+
+    <rect x="14" y="50" width="292" height="56" rx="6" fill="#FDF2F0"/>
+    <text x="24" y="70" font-size="11.5" font-weight="700" fill="#a04a38">① 撞上尾巴 → move() 失败</text>
+    <text x="24" y="87" font-size="10.5" fill="#a04a38">返回 False，无人机不动</text>
+    <text x="24" y="101" font-size="10.5" fill="#a04a38">→ while 里不 break 就会死循环</text>
+
+    <rect x="14" y="114" width="292" height="56" rx="6" fill="#FFF8E8"/>
+    <text x="24" y="134" font-size="11.5" font-weight="700" fill="#a06a10">② 只有尾尖会让开</text>
+    <text x="24" y="151" font-size="10.5" fill="#a06a10">所以「刚站过的那一格」还能踩</text>
+    <text x="24" y="165" font-size="10.5" fill="#a06a10">戴帽后也不能越过农场边界</text>
+
+    <rect x="14" y="178" width="292" height="44" rx="6" fill="#F0F9F4"/>
+    <text x="24" y="197" font-size="11.5" font-weight="700" fill="#0F766E">③ 尾巴铺满全田 → 动不了了</text>
+    <text x="24" y="213" font-size="10.5" fill="#0F766E">可以用「还能不能动」自检长满了没</text>
+
+    <text x="18" y="248" font-size="12" font-weight="700" fill="#334155">收获公式</text>
+    <text x="18" y="268" font-size="11.5" fill="#475569" font-family="ui-monospace, Menlo, monospace">尾巴长 n  →  骨头 n²</text>
+    <text x="18" y="286" font-size="10.5" fill="#64748B">n=16 → 256 根 · n=100 → 10000 根</text>
+  </g>
+
+  <!-- 底部：步耗 -->
+  <rect x="40" y="398" width="650" height="30" rx="5" fill="#FDF2F0"/>
+  <text x="54" y="417" font-size="11.5" fill="#a04a38">戴帽后 move() = 400 ticks（平时 200）· 每吃一个苹果 −3%（向下取整）· 长 = 用长度换速度</text>
+</svg>

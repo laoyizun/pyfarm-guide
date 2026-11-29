@@ -1,0 +1,351 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>矿场 2 · 递归与泛洪 · 编程农场</title>
+  <link rel="stylesheet" href="css/farm.css">
+</head>
+<body>
+
+  <nav class="site-nav">
+    <div class="site-nav-inner">
+      <a href="index.html" class="site-nav-brand">编程农场 · 学生自学</a>
+      <span class="site-nav-stage">矿场 2</span>
+      <a href="index.html" class="site-nav-back">← 路线首页</a>
+    </div>
+  </nav>
+
+  <header class="ch-head">
+    <div class="ch-num">⛏️</div>
+    <div class="ch-text">
+      <div class="ch-eyebrow">编程矿场 DLC · 第 2 章</div>
+      <h1 class="ch-h">递归与泛洪：把一整片矿脉连根拔起</h1>
+      <p class="ch-d">矿脉是<strong>连成一片</strong>的——挖掉一块，它的邻居还在。<strong>怎么把一整片都挖出来？</strong>这就是<strong>泛洪填充</strong>：从种子出发，把能到的格子全部走一遍。这一章用它来讲<strong>递归</strong>。</p>
+    </div>
+  </header>
+
+  <div class="ch-top" data-stage-top="mine2" data-key-prefix="farm_mine2" data-total="5">
+    <div class="ch-top-bar">
+      <div class="ch-top-track"><div class="ch-top-fill" style="width: 0%"></div></div>
+      <span class="ch-top-text">已会 0 / 5 个知识点</span>
+    </div>
+  </div>
+
+  <article class="ch-body">
+
+    <div class="warn">
+      <p><span class="warn-label">📌 建议先做</span>这一章要能挖矿、能判断地面类型。<strong>先做完 <a href="mine-1.html">矿场 1</a></strong>（dig / z 坐标 / 塌方）。<br>
+      它还需要你在技术树里解锁：<strong>「煤」(Coal)</strong>、<strong>「地下感知」(Underground_Senses)</strong>，以及<strong>「函数」(Functions)</strong>——最后这个是<strong>递归</strong>的地基。</p>
+    </div>
+
+    <div class="callout">
+      <p><span class="callout-label">🧠 这一章要用到的两个工具</span>
+      <strong>递归</strong>：函数自己调用自己。<br>
+      <strong>字典</strong>（S4 学过）：记录"哪一格已经访问过了"——<strong>它是泛洪填充的记号笔</strong>。<br>
+      下面两种写法都能用：<strong>用列表记"待访问的格子"</strong>（显式栈），或者<strong>直接递归</strong>（隐式栈）。<strong>做的是同一件事。</strong></p>
+    </div>
+
+    <h2>📖 知识卡 · 5 张</h2>
+
+    <h3>① 递归：函数自己调用自己</h3>
+    <p>递归就是<strong>函数在还没结束的时候，又调用了自己</strong>。听起来危险，但它有条铁律：<strong>每次调用，问题都必须变小一点</strong>。</p>
+    <div class="code-wrap"><pre><code>def count_down(n):
+    if n == 0:          # ← 基准情况：必须有一条"到此为止"
+        return 0
+    return 1 + count_down(n - 1)   # ← 递归步骤：n 变小了
+
+quick_print(count_down(3))   # → 3</code></pre></div>
+    <p class="tip"><strong>递归三要素</strong>：<br>
+    ① <strong>基准情况</strong>——什么时候停？（<code>n == 0</code>）<br>
+    ② <strong>递归步骤</strong>——问题怎么变小？（<code>n - 1</code>）<br>
+    ③ <strong>返回值</strong>——小问题的答案怎么凑成大问题的答案？（<code>1 + ...</code>）</p>
+
+    <h3>② 泛洪填充：石头缝里的水会往哪流</h3>
+    <p>往地里倒一桶水，水会<strong>顺着所有相连的缝隙</strong>流遍一片区域——<strong>流到哪，流到边界为止</strong>。这就是<strong>泛洪填充</strong>。</p>
+    <p>换成挖矿的语境：<strong>铁脉是连成一片的</strong>。挖掉一块铁，它的邻居如果也是铁，就<strong>继续挖</strong>；如果已经不是铁了，<strong>这条支线到此为止</strong>。</p>
+    <div class="code-wrap"><pre><code># 伪代码：泛洪填充的标准形状
+def flood(x, y):
+    if 不是矿(x, y):       # 基准情况：这里没有矿 → 停
+        return
+    挖掉(x, y)
+    flood(x + 1, y)        # 递归步骤：往四个方向各问一次
+    flood(x - 1, y)
+    flood(x, y + 1)
+    flood(x, y - 1)</code></pre></div>
+    <p class="tip"><strong>为什么必须记"来过没有"</strong>？<br>
+    石头缝里可能有个<strong>环</strong>——A 挖完走向 B，B 又走回 A。<strong>不记的话就会无限循环</strong>。<br>
+    记号笔就是 <strong>S4 学过的字典</strong>：<code>visited[(x, y)] = True</code>。<br>
+    <strong>⚠️ 学生最容易想错的一点</strong>：<strong>递归不会自动避免重复访问</strong>。<code>visited</code> <strong>照样要有</strong>——它不是"递归的替代品"，是"泛洪的必要工具"。</p>
+
+    <h3>③ 矿脉有两种形状</h3>
+    <p>这一点直接决定你的泛洪要检查<strong>几个方向</strong>。</p>
+    <div class="code-wrap"><pre><code># 煤脉（Coal）：水平的一片薄层
+#   —— 官方原文：veins form horizontal 1-block thick sheets
+#   —— 而且有些只【斜着】相连！（只查上下左右会漏掉）
+
+# 铁脉（Iron）：也会竖着长
+#   —— 官方原文：iron veins also extend vertically
+#   —— 而且【绝不】只斜着相连（只查上下左右不会漏）</code></pre></div>
+    <div class="warn">
+      <p><span class="warn-label">⚠️ 煤脉的"斜着相连"是个坑</span>
+      官方提示原话："You'll need to take extra care not to miss the diagonal connections, which you'll miss when only moving over coal blocks."<br>
+      意思是：<strong>只查上下左右会漏掉那些只斜着接的煤块</strong>。<br>
+      <strong>解法</strong>：检查邻居时<strong>把四个斜方向也一起查</strong>（共 8 个方向）。<br>
+      <strong>反过来</strong>：铁脉<strong>不会</strong>只斜着连，所以铁<strong>不需要</strong>查斜方向。</p>
+    </div>
+
+    <h3>④ 邻居怎么查：get_ground_type(dir)</h3>
+    <p>在矿场里，<strong>不用移动也能问邻居</strong>——把方向传给 <code>get_ground_type()</code> 就行。</p>
+    <div class="code-wrap"><pre><code>dirs = [North, East, South, West]
+
+for dir in dirs:
+    if get_ground_type(dir) == Grounds.Coal:
+        move(dir)      # 走过去
+        dig()          # 挖掉
+        break</code></pre></div>
+    <p class="tip"><strong>两个要记住的细节</strong>：<br>
+    ① <code>get_ground_type(dir)</code> 传<strong>越界</strong>的方向时，<strong>会取世界另一侧的格子</strong>（世界是环形的）。所以<strong>自己算坐标越界时要自己拦</strong>。<br>
+    ② <code>get_ground_type(dir)</code> 查的是<strong>脚下那一层</strong>的邻居——<strong>你站在 z 这一层，问的是这一层的四周</strong>。想查上下，得用 <code>get_pos_z(dir)</code>。</p>
+
+    <h3>⑤ 列表当栈：不想用递归也能做</h3>
+    <p>递归会<strong>隐式</strong>用掉一个"待办清单"（计算机的调用栈）。你也可以<strong>自己拿一个列表</strong>来扮演这个角色——这叫<strong>显式栈</strong>。</p>
+    <div class="code-wrap"><pre><code>stack = [(3, 4)]        # 待访问的格子
+visited = {}
+visited[(3, 4)] = True
+
+while len(stack) > 0:
+    x, y = stack.pop()          # 弹出最后一个（后进先出 = 栈）
+    dig()
+    for dir in dirs:
+        nx, ny = x + 偏移[dir][0], y + 偏移[dir][1]
+        if 在范围内(nx, ny) and (nx, ny) not in visited:
+            if get_ground_type(dir) == Grounds.Coal:
+                visited[(nx, ny)] = True
+                stack.append((nx, ny))</code></pre></div>
+    <p class="tip"><strong>两种写法的对照</strong>：<br>
+    <strong>栈版</strong>——你自己管那个列表，<strong>看得见</strong>，但代码长、<strong>容易忘 pop 忘了配 append</strong>。<br>
+    <strong>递归版</strong>——<strong>计算机替你记账</strong>，代码短，但<strong>出 bug 时账本看不见</strong>，得打印中间值。<br>
+    <strong>它们做的是同一件事</strong>：都是"记下待访问的格子，一个一个处理"。</p>
+
+    <h2>🚜 矿场订单</h2>
+
+    <div class="order-card">
+      <div class="order-card-head">
+        <span class="order-tag">矿场订单 3</span>
+        <h3>连根拔起一整片煤脉（泛洪填充）</h3>
+      </div>
+      <div class="order-req">
+        <b>📋 客户要求</b>
+        煤脉是<strong>连成一片</strong>的薄层。你在泥土里挖到<strong>第一块煤</strong>之后，客户要你<strong>把这整片煤脉全部挖出来</strong>——<strong>一块都不能漏</strong>。<br>
+        硬性要求：<br>
+        <strong>① 必须用递归</strong>（不能用列表当栈）；<br>
+        <strong>② 必须用字典记录已访问的格子</strong>；<br>
+        <strong>③ 必须数出总共挖了多少块煤</strong>并用 <code>quick_print</code> 报告；<br>
+        <strong>④ 漏一块就算不合格</strong>——特别是那些<strong>只斜着相连</strong>的。
+      </div>
+
+      <figure class="order-fig">
+        <img src="images/mine-floodfill.svg" alt="泛洪填充示意图：左上角是种子煤块，箭头沿着相连的煤脉扩散到整片矿脉，标出斜向连接的那一块，以及被标记为已访问的格子" loading="lazy">
+        <figcaption>图：<strong>从一颗种子长成整片</strong>。每挖掉一块，就往四周问一句"你也是煤吗"——<strong>问到最后一块，整片就都挖完了</strong>。</figcaption>
+      </figure>
+
+      <div class="order-must">
+        <span class="order-must-chip">必须用 def 定义递归函数</span>
+        <span class="order-must-chip">必须用 visited 字典防环</span>
+        <span class="order-must-chip">必须查 8 个方向（含斜向）</span>
+        <span class="order-must-chip">必须返回并累加块数</span>
+        <span class="order-must-chip">必须用 quick_print 报总数</span>
+      </div>
+
+      <details class="fold">
+        <summary>🧩 起步骨架（点开前先自己想）</summary>
+        <div class="fold-body">
+          <p><strong>只有下划线空位是要你填的</strong>。挖矿、报告这些<strong>老套路</strong>已经写好；真正要想清楚的是<strong>"什么时候停"</strong>和<strong>"怎么问邻居"</strong>。</p>
+          <div class="scaffold">
+            <span class="scaffold-label">从这段改起</span>
+<pre># ① 四个正方向
+straight = [North, East, South, West]
+
+# ② 方向 → 坐标偏移（矿场里 x 往右、y 往上）
+offset = {North: (0, 1), East: (1, 0), South: (0, -1), West: (-1, 0)}
+
+size = get_world_size()
+
+# ③ 已经挖过的地方
+visited = {}
+
+# ④ 递归函数：从 (x, y) 出发，把连着的煤全挖掉，返回挖了几块
+def flood(x, y):
+    # ⑤ 基准情况：这里不是煤 → 这条支线到此为止
+    if get_ground_type() != <span class="blank">____________</span>:
+        return 0
+
+    # ⑥ 挖掉这一块
+    dig()
+    count = 1
+    visited[(x, y)] = True
+
+    # ⑦ 往四个正方向问：那边是不是煤
+    for dir in straight:
+        dx = offset[dir][0]
+        dy = offset[dir][1]
+        nx = x + dx
+        ny = y + dy
+
+        # ⑧ 没越界、没访问过
+        if <span class="blank">________________</span> and (nx, ny) not in visited:
+            # ⑨ 走过去，问它是不是煤；不是就退回来
+            move(dir)
+            sub = flood(nx, ny)
+            move(<span class="blank">________</span>)     # 往回走
+            count = count + <span class="blank">____________</span>
+
+    return count
+
+# ⑩ 跑起来
+total = flood(get_pos_x(), get_pos_y())
+quick_print("这块煤脉一共", total, "块")</pre>
+          </div>
+          <p class="tip"><strong>填空提示</strong>：<br>
+          ⑤ 那个空是<strong>煤的地层名</strong>（<code>Grounds.</code> 开头）。<br>
+          ⑧ 那个空是<strong>范围检查</strong>——<code>0 &lt;= nx &lt; size and 0 &lt;= ny &lt; size</code>（<strong>越界要拦</strong>）。<br>
+          ⑨ 第一个空是<strong>往回走的方向</strong>——<strong>和去的时候相反</strong>（去了 East，回来就得 West）。<br>
+          ⑨ 第二个空是<strong>递归的返回值</strong>——把<strong>邻居挖到的块数加到自己头上</strong>（这就是"返回值合并"）。</p>
+          <p class="tip"><strong>⚠️ 这个骨架还漏了一件关键的事，学生要自己补</strong>：<br>
+          <strong>只查了 4 个正方向，会漏掉斜着连的煤块</strong>。<br>
+          官方提示原话："You'll need to take extra care not to miss the diagonal connections, which you'll miss when only moving over coal blocks."<br>
+          <strong>怎么补？</strong>斜方向要"<strong>横一步 + 竖一步</strong>"走两格才能到——所以<strong>不能只 <code>move()</code> 一次</strong>，得<strong>连着走两步</strong>，<strong>回来也要两步</strong>。<br>
+          <strong>这个坑一定要留</strong>——让学生先跑一遍、漏几块、再问"为什么漏"，<strong>比直接告诉他们要值钱得多</strong>。</p>
+        </div>
+      </details>
+
+      <details class="fold">
+        <summary>🔧 常见报错 · 卡住了先看这里</summary>
+        <div class="fold-body">
+          <p><b>卡死 / 无限递归</b> → <strong>忘了 <code>visited</code></strong>，或者忘了<strong>基准情况</strong>。石头缝有环，不记就会转圈。</p>
+          <p><b>挖出来的块数比实际少</b> → <strong>漏了斜方向</strong>。煤脉有些只斜着连，只查 4 个方向必然漏。</p>
+          <p><b>挖到一半跑到世界的另一侧去了</b> → <strong>没做范围检查</strong>，或者<strong>用了 <code>get_ground_type(dir)</code> 的环形特性</strong>（越界方向会取另一侧的格子）。<strong>自己算坐标就必须自己拦边界</strong>。</p>
+          <p><b>块数是负数 / 乱七八糟</b> → <strong>返回值合并写错了</strong>。基准情况要返回 <code>0</code>，正常情况返回 <code>1 + 邻居的块数</code>。</p>
+          <p><b>挖煤挖到一半塌方了</b> → 煤层是水平薄层，<strong>挖的时候要留支撑</strong>（回看矿场 1 知识卡 ④）。</p>
+          <p><b>RecursionError / 栈溢出</b> → 递归层数太深。<strong>改用列表当栈</strong>（知识卡 ⑤），或者<strong>把矿场缩到 4×4</strong> 再练。</p>
+        </div>
+      </details>
+    </div>
+
+    <div class="order-card">
+      <div class="order-card-head">
+        <span class="order-tag">矿场订单 4</span>
+        <h3>炸药扫雷：靠数字推理找出哑弹</h3>
+      </div>
+      <div class="order-req">
+        <b>📋 客户要求</b>
+        地层深处有一层<strong>炸药</strong>，下面是<strong>黑烟层</strong>。炸药层里<strong>有些是哑弹（可以安全挖），有些是活炸药（一挖就炸）</strong>。<br>
+        黑烟层很聪明——它能告诉你<strong>周围 8 格里有几个活炸药</strong>，<strong>但不告诉你是哪几格</strong>。<br>
+        客户要你<strong>把哑弹全挖光、活炸药全留下</strong>，并且<strong>不能炸一次</strong>。
+      </div>
+      <div class="order-must">
+        <span class="order-must-chip">必须挖到黑烟层</span>
+        <span class="order-must-chip">必须用 measure() 读数</span>
+        <span class="order-must-chip">必须用列表存绕圈方向</span>
+        <span class="order-must-chip">必须用 dig() 返回值判成败</span>
+        <span class="order-must-chip">必须 report 成功/失败</span>
+      </div>
+
+      <details class="fold">
+        <summary>🧩 起步骨架（点开前先自己想）</summary>
+        <div class="fold-body">
+          <p>这一题<strong>不考新语法</strong>，考的是<strong>能不能把"状态"用返回值表达清楚</strong>。官方给的骨架长这样——</p>
+          <div class="scaffold">
+            <span class="scaffold-label">从这段改起</span>
+<pre># ① 先挖到黑烟层
+while get_ground_type() != Grounds.Soot:
+    dig()
+
+# ② 一个能走一圈的 8 步方向表（官方给的就是这个）
+circle = [East, South, West, West, North, North, East, East]
+
+# ③ 挖一格炸药，判断这一局的状态
+def dig_dynamite():
+    dig()
+    if get_ground_type() != <span class="blank">____________</span>:
+        # 挖到活炸药了 —— 失败
+        return <span class="blank">____________</span>
+    elif measure() == <span class="blank">____________</span>:
+        # 挖掉最后一个哑弹 —— 成功
+        return <span class="blank">____________</span>
+    else:
+        # 还在进行中
+        return <span class="blank">____________</span></pre>
+          </div>
+          <p class="tip"><strong>填空提示</strong>：<br>
+          ③ 第一个空是<strong>黑烟的地层名</strong>；第二个空是<strong>失败</strong>的标记；第三个空是<strong>成功</strong>的标记（<strong>注意是 <code>None</code>，不是 0</strong>——黑烟层在谜题解开后会返回 <code>None</code>）；第四个空是<strong>进行中</strong>的标记。<br>
+          <strong>三态</strong>是这一题的灵魂：<code>False</code>（炸了）/ <code>True</code>（通了）/ <code>None</code>（还没完）。</p>
+          <p class="tip"><strong>官方给的解法思路</strong>（这是真答案，学生可以看）：<br>
+          找一个 <code>measure() == 0</code> 的黑烟格——<strong>它周围 8 格必然全是哑弹</strong>，<strong>可以放心全挖</strong>。<br>
+          挖完露出更多黑烟，再找新的 0 点，<strong>像水一样往四周漫延</strong>。<br>
+          <strong>这其实就是泛洪填充</strong>——只是"填"的不是水，是"已确定安全"的区域。</p>
+        </div>
+      </details>
+
+      <details class="fold">
+        <summary>🔧 常见报错 · 卡住了先看这里</summary>
+        <div class="fold-body">
+          <p><b>一挖就炸</b> → <strong>没先找 <code>measure() == 0</code> 的点</strong>就乱挖。<strong>必须</strong>先确认周围安全。</p>
+          <p><b>measure() 返回 None 但没通关</b> → <strong>你不在黑烟层上</strong>。<code>measure()</code> 只在黑烟格上才返回数字。</p>
+          <p><b>挖到最后 <code>measure()</code> 还是数字</b> → <strong>还有哑弹没挖完</strong>。继续绕圈找新的 0 点。</p>
+          <p><b>绕圈走位乱了</b> → <code>circle</code> 这 8 步是<strong>绕着当前格子走一整圈</strong>的（回到原点）。走完一圈要回到起点再换方向。</p>
+        </div>
+      </details>
+    </div>
+
+    <h2>🚪 自查门</h2>
+    <div class="gate">
+      <span class="gate-label">✓ 5 个知识点 · 真的会了才勾</span>
+      <ul>
+        <li><label><input type="checkbox" data-key="farm_mine2_k1"> 我能说出递归的<strong>三个要素</strong>（基准情况 / 递归步骤 / 返回值合并）</label></li>
+        <li><label><input type="checkbox" data-key="farm_mine2_k2"> 我能解释<strong>为什么泛洪填充必须用 visited 字典</strong>——不记会怎么样</label></li>
+        <li><label><input type="checkbox" data-key="farm_mine2_k3"> 我能解释<strong>煤脉和铁脉在形状上的区别</strong>，以及为什么煤要查 8 个方向</label></li>
+        <li><label><input type="checkbox" data-key="farm_mine2_k4"> 我能写出<strong>递归版</strong>和<strong>列表当栈版</strong>的泛洪，并说出它们是同一件事</label></li>
+        <li><label><input type="checkbox" data-key="farm_mine2_k5"> 我能用 <code>False</code>/<code>True</code>/<code>None</code> 三种返回值表达<strong>炸药扫雷的三种状态</strong></label></li>
+      </ul>
+    </div>
+
+    <details class="fold">
+      <summary>🧠 换需求测试 · 真会了才过</summary>
+      <div class="fold-body">
+        <ul>
+          <li><strong>换目标</strong>：把"挖煤脉"改成"挖铁脉"——<strong>还要查斜方向吗？</strong>（提示：铁脉绝不只斜着连）</li>
+          <li><strong>换返回值</strong>：如果不要块数，只要"有没有挖到更多"——<strong>返回值怎么改</strong>？</li>
+          <li><strong>换写法</strong>：把递归版改成<strong>列表当栈</strong>的版本——<strong>哪几行要改</strong>？</li>
+          <li><strong>换结构</strong>：能不能<strong>不写递归</strong>，只用 <code>while</code> + <code>for</code> 把整片煤脉挖光？<strong>提示：<code>while</code> 套 <code>for</code> 也能做到</strong></li>
+          <li><strong>口述题</strong>：<strong>递归会自己避免重复访问吗？</strong>为什么——这个答案和你在特殊订单 3（DFS）里写的一致吗？</li>
+        </ul>
+      </div>
+    </details>
+
+    <div class="callout">
+      <p><span class="callout-label">📌 老师注记</span>这一章是<strong>整条路线里第一次把递归放进"真实场景"</strong>——之前 S8 被撤掉，是因为"伴生链"那个场景编得勉强。<strong>泛洪填充是真的</strong>：它就是矿脉的实际形状，也正是水漫过石头缝的算法。<br>
+      <strong>关键教学点</strong>：<strong>递归不会自动避免重复访问</strong>。这个概念在 <a href="special-maze.html">特殊订单 3（DFS 与 BFS）</a>里也出现过——<strong>让学生把两边对上</strong>：那边的 <code>visited</code> 和这边的 <code>visited</code> <strong>是同一个东西</strong>。<br>
+      <strong>建议顺序</strong>：<strong>先做特殊订单 3（DFS），再做这一章</strong>。DFS 已经让他们见过"用字典记 visited"，这里只是把同一套东西<strong>搬到另一个场景</strong>，会轻松很多。反过来做也行，但要先讲清 visited 的作用。<br>
+      <strong>炸药扫雷别要求太高</strong>：官方解法本身就是"找 0 点然后漫延"，<strong>不是</strong>真正的约束求解（"0-8 数字反推哪些格是活弹"那种）。<strong>教学目标就是理解"局部确定 → 全局确定"</strong>，别指望学生自己发明约束传播。<br>
+      <strong>斜方向那个坑一定要留</strong>——让学生先跑一遍、漏几块、再自己发现，<strong>比直接告诉他们要值钱得多</strong>。</p>
+    </div>
+
+  </article>
+
+  <nav class="ch-nav">
+    <a href="mine-1.html" class="prev"><span class="arrow">←</span><span class="text">矿场 1 · 往下挖</span></a>
+    <a href="index.html" class="mid"><span class="arrow">⌂</span><span class="text">路线首页</span></a>
+    <a href="mine-3.html" class="next"><span class="text">矿场 3 · 恐龙帽</span><span class="arrow">→</span></a>
+  </nav>
+
+  <div class="footer">
+    泛洪填充就是"从种子长成一片" · 递归不会自动防重复，visited 照样要<br>
+    煤脉会斜着连，铁脉不会 —— 查几个方向要想清楚<br>
+    由 GitHub Pages 提供服务 · 进度存本机浏览器（换设备不保留）
+  </div>
+
+  <script src="js/main.js"></script>
+</body>
+</html>

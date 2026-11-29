@@ -1,0 +1,284 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>矿场 1 · 往下挖 · 编程农场</title>
+  <link rel="stylesheet" href="css/farm.css">
+</head>
+<body>
+
+  <nav class="site-nav">
+    <div class="site-nav-inner">
+      <a href="index.html" class="site-nav-brand">编程农场 · 学生自学</a>
+      <span class="site-nav-stage">矿场 1</span>
+      <a href="index.html" class="site-nav-back">← 路线首页</a>
+    </div>
+  </nav>
+
+  <header class="ch-head">
+    <div class="ch-num">⛏️</div>
+    <div class="ch-text">
+      <div class="ch-eyebrow">编程矿场 DLC · 第 1 章</div>
+      <h1 class="ch-h">往下挖：dig() / 负数 z 坐标 / 塌方</h1>
+      <p class="ch-d">地面上的世界你已经摸熟了。<strong>地下是另一个世界</strong>：坐标多了一个 <code>z</code>，而且它是<strong>负数</strong>——越往下越负。这一章先教你怎么挖、怎么不塌。</p>
+    </div>
+  </header>
+
+  <div class="ch-top" data-stage-top="mine1" data-key-prefix="farm_mine1" data-total="5">
+    <div class="ch-top-bar">
+      <div class="ch-top-track"><div class="ch-top-fill" style="width: 0%"></div></div>
+      <span class="ch-top-text">已会 0 / 5 个知识点</span>
+    </div>
+  </div>
+
+  <article class="ch-body">
+
+    <div class="warn">
+      <p><span class="warn-label">📌 课前准备</span>这一章需要 <strong>《编程矿场》(The Miner Was Replaced) DLC</strong>。<br>
+      DLC 里的东西和本体是<strong>两套独立的游戏进度</strong>——本体的存档<strong>不会</strong>继承到矿场，反过来也一样。<br>
+      进矿场后记得先做这几件事：</p>
+    </div>
+
+    <div class="stage-card">
+      <h4>📌 课前在矿场里做这些事</h4>
+      <ul>
+        <li>解锁 <strong>「挖掘」(Mining)</strong> —— 这是矿场的入口科技，给你 <code>dig()</code> 和钻头。</li>
+        <li>解锁 <strong>「地下感知」(Underground_Senses)</strong> —— 官方建议<strong>尽快解锁</strong>，它给你看 z 坐标、地面类型、硬度和稳定性。<strong>没有它这一章很难做</strong>。</li>
+        <li>试试 <code>dig()</code> —— 往下挖一格，观察左下角的 z 数字怎么变。</li>
+        <li>试试 <code>clear()</code> —— 一键回到地表、把农场恢复原样。<strong>卡住了就用它重来</strong>。</li>
+        <li>用 <code>set_world_size(4)</code> 把矿场缩到 4×4 —— 这一章用小田练习就够。</li>
+      </ul>
+    </div>
+
+    <h2>📖 知识卡 · 5 张</h2>
+
+    <h3>① dig()：往下挖一格</h3>
+    <p>矿场的主命令就是它。站在地上调 <code>dig()</code>，挖掉脚下的方块，掉到下一层。</p>
+    <div class="code-wrap"><pre><code>dig()      # 挖掉脚下的方块，往下掉一层
+print(get_pos_z())   # 看看自己现在在第几层</code></pre></div>
+    <p class="tip"><strong>dig() 有返回值</strong>：挖掉了返回 <code>True</code>，<strong>挖不动</strong>（方块太硬）返回 <code>False</code>。<br>
+    这个游戏里第一个会"失败"的命令就是它——<strong>后面的炸药扫雷全靠这个返回值判断成败</strong>。</p>
+
+    <h3>② z 坐标：越往下越负（重点坑）</h3>
+    <p>地面上的世界是平的，只有 x 和 y。<strong>地下多了一个 z</strong>，表示"第几层"。</p>
+    <div class="code-wrap"><pre><code>x, y, z = get_pos_x(), get_pos_y(), get_pos_z()
+print(x, y, z)        # 比如 3 4 -2
+
+# 地表是 0，往下挖一次变 -1，再挖变 -2
+dig()
+print(get_pos_z())    # -1
+dig()
+print(get_pos_z())    # -2</code></pre></div>
+    <div class="warn">
+      <p><span class="warn-label">⚠️ 反直觉的地方</span><strong>z 是从 0 开始、往下递减的负数</strong>（<code>0, -1, -2, -3…</code>），<strong>不是</strong> <code>1, 2, 3…</code>。<br>
+      官方文档原话："The z position starts at <code>0</code> and decreases while digging downward."<br>
+      所以<strong>深度越大，z 越小</strong>。写 <code>while get_pos_z() &gt; -5</code> 是错的，应该是 <code>while get_pos_z() &gt; -5</code> 才对——<strong>反过来</strong>：越深越负，所以"还没到 5 层"要写 <code>get_pos_z() &gt; -5</code>。</p>
+    </div>
+    <p class="tip"><strong>另一个坑</strong>：<code>get_pos_z()</code> 返回的是<strong>脚下那块地</strong>的 z，<strong>永远不是"我悬在多高"</strong>。悬停高度要用 <code>get_hover()</code>，那是另一回事。</p>
+
+    <h3>③ get_ground_type()：我现在踩在什么上面</h3>
+    <p>地下的方块<strong>种类很多</strong>，每种挖起来难度和价值都不一样。想知道脚下是什么，就问它。</p>
+    <div class="code-wrap"><pre><code>if get_ground_type() == Grounds.Coal:
+    dig()          # 是煤！快挖
+
+# 也能问邻居：传一个方向进去
+if get_ground_type(North) == Grounds.Iron:
+    move(North)
+    dig()</code></pre></div>
+    <p class="tip"><strong>常见地层（从上到下）</strong>：<br>
+    <code>Grassland</code> 地表 → <code>Dirt</code> 泥土 → <code>Clay</code> 黏土（种水稻）→ <code>Rock</code> 石头（<strong>铁脉在石头里</strong>）→ <code>Perlite</code>/<code>Loam</code> 特殊土壤 → <code>Basalt</code> 玄武岩 → <code>Dynamite</code> 炸药层 → <code>Soot</code> 黑烟层 → <code>Mushroom</code> 蘑菇层。<br>
+    越深越硬，<strong>没有固定的层数上限</strong>，一直往下挖就行。</p>
+
+    <h3>④ get_hardness() 和 get_stability()：硬不硬、会不会塌</h3>
+    <p>这是矿场<strong>最核心的两个数</strong>。地下和地面最大的不同就是<strong>方块会塌</strong>。</p>
+    <div class="code-wrap"><pre><code>print(get_hardness())     # 硬度：越大越难挖，dig() 越慢
+print(get_stability())   # 稳定性：这块能承受多大落差</code></pre></div>
+    <div class="warn">
+      <p><span class="warn-label">⚠️ 塌方的规律（必须记住）</span>
+      <strong>① 相邻方块的 z 比你深 2 层或更多 → 这块会塌</strong>。挖的时候脚下那一圈<strong>紧邻的四格总是会被震掉</strong>（黏土、铁、石英例外，它们不会因此掉落）。<br>
+      <strong>② 塌方会连带把上方的方块一起带走</strong>。<br>
+      <strong>③ 塌方掉的方块【不产资源】</strong>——只有无人机<strong>亲手挖到</strong>的方块才有产出。<br>
+      这三条合起来意味着：<strong>挖的时候要在脚下留出支撑，不然资源全白挖</strong>。</p>
+    </div>
+
+    <h3>⑤ clear()：一键重来</h3>
+    <p>矿场是<strong>破坏性的</strong>——挖乱了没法撤回。游戏给了你一颗后悔药。</p>
+    <div class="code-wrap"><pre><code>clear()      # 清空世界，回到地表，农场恢复原样</code></pre></div>
+    <p class="tip"><strong>clear() 会摧毁所有无人机</strong>（多无人机的脚本要重新 <code>spawn_drone()</code>）。它<strong>不是</strong>免费的快捷键——<strong>它有 200 ticks 的耗时</strong>，别在循环里乱调。<br>
+    <strong>教学建议</strong>：让学生写完代码先<strong>想一遍</strong>再跑；跑崩了直接 <code>clear()</code> 重来，不要手动一格一格填回去。</p>
+
+    <h2>🚜 矿场订单</h2>
+
+    <div class="order-card">
+      <div class="order-card-head">
+        <span class="order-tag">矿场订单 1</span>
+        <h3>钻到煤层：垂直下钻 + 塌方避让</h3>
+      </div>
+      <div class="order-req">
+        <b>📋 客户要求</b>
+        客户要你<strong>在矿场里找出煤层在哪</strong>，并且<strong>在挖到它之前不塌方</strong>。<br>
+        具体三件事：<br>
+        <strong>① 往下钻</strong>：一直 <code>dig()</code> 直到脚下变成 <code>Grounds.Coal</code>；<br>
+        <strong>② 报告深度</strong>：挖到煤时，用 <code>quick_print</code> 报出这层煤在第几层（z 是多少）；<br>
+        <strong>③ 别塌方</strong>：<strong>每挖一格都要先看稳定性</strong>——如果下一格会塌，就<strong>先把旁边的支撑补上</strong>再挖。
+      </div>
+
+      <figure class="order-fig">
+        <img src="images/mine-layers.svg" alt="矿场地层剖面图：自上而下依次是地表草皮、泥土层、黏土薄层、石头层、铁脉、石英层，越往下方块颜色越深，右侧标注了每层可以用什么 API 探测" loading="lazy">
+        <figcaption>图：<strong>地层是有序的</strong>。从上往下挖，<code>get_ground_type()</code> 的返回值会按这个顺序变化——所以可以用 <code>while</code> 一直挖到目标为止。</figcaption>
+      </figure>
+
+      <div class="order-must">
+        <span class="order-must-chip">必须用 while + dig() 下钻</span>
+        <span class="order-must-chip">必须判断 get_ground_type()</span>
+        <span class="order-must-chip">必须检查 get_stability()</span>
+        <span class="order-must-chip">必须用 quick_print 报 z</span>
+        <span class="order-must-chip">dig() 返回 False 要处理</span>
+      </div>
+
+      <details class="fold">
+        <summary>🧩 起步骨架（点开前先自己想）</summary>
+        <div class="fold-body">
+          <p><strong>只有下划线空位是要你填的</strong>。走路、报告这些<strong>老套路</strong>已经写好；真正要想清楚的是<strong>"怎么表达'一直挖到煤为止'"</strong>和<strong>"怎么判断下一步会不会塌"</strong>。</p>
+          <div class="scaffold">
+            <span class="scaffold-label">从这段改起</span>
+<pre># ① 一直往下挖，直到脚下是煤
+while <span class="blank">________________</span>:
+    # ② 先看看这一步会不会塌
+    #    （提示：稳定性看的是"脚下的地"和"旁边的地"差多少）
+    if get_stability() &lt; 2:
+        # ③ 那就先别挖，把旁边的土补上
+        place(Grounds.Dirt)
+    else:
+        <span class="blank">__________</span>
+
+# ④ 挖到了！报告这层有多深
+quick_print("煤在第", <span class="blank">____________</span>, "层")</pre>
+          </div>
+          <p class="tip"><strong>填空提示</strong>：<br>
+          ① 那个空是<strong>循环条件</strong>——"还没挖到煤"这件事怎么写？（<code>get_ground_type()</code> 拿到的地层名和什么比？<strong>提示：地层名都是 <code>Grounds.</code> 开头的</strong>）<br>
+          ②③ 是<strong>稳定性</strong>那一套：<code>get_stability()</code> 小于 2 就说明<strong>下一步会塌</strong>。<br>
+          ②③ 那个 <code>place(Grounds.Dirt)</code> 是<strong>在脚下补一块土当支撑</strong>——填洞用的方块是 <code>Items.Block</code>，游戏会自动扣。<br>
+          ④ 那个空是<strong>z 坐标</strong>——<strong>注意它是负数</strong>，所以第 5 层是 <code>-5</code> 不是 <code>5</code>。</p>
+          <p class="tip"><strong>⚠️ 这个骨架有个已知缺陷</strong>：<code>get_stability()</code> 只看<strong>脚下这一格</strong>，<strong>不看旁边</strong>。所以它只能防住"正下方太深"的情况，防不住"侧边塌方"。<br>
+          <strong>教学建议</strong>：先让学生跑起来看看会怎么塌，<strong>亲眼看到</strong>之后，再让他们自己想怎么改。<strong>这比讲十遍规则管用</strong>。</p>
+        </div>
+      </details>
+
+      <details class="fold">
+        <summary>🔧 常见报错 · 卡住了先看这里</summary>
+        <div class="fold-body">
+          <p><b>一直挖不到煤 / 挖到一半卡住</b> → <code>dig()</code> 返回了 <code>False</code>（方块太硬，钻头不够）。<strong>去科技树升级钻头</strong>（Drill），或者换个浅的地方挖。</p>
+          <p><b>挖着挖着资源变少了</b> → <strong>塌方了</strong>。塌方掉落的方块不产资源。<strong>往下挖之前先看稳定性</strong>。</p>
+          <p><b>报出来的层数是负数</b> → <strong>正常！</strong>z 就是往下递减的负数。想说"第 5 层"就写 <code>-get_pos_z()</code>。</p>
+          <p><b>place() 报错说没有这个物品</b> → <code>place()</code> 需要 <code>Items.Block</code>（<strong>不是</strong> <code>Items.Dirt</code>）。<code>Grounds.Dirt</code> 是"放什么"，<code>Items.Block</code> 是"拿什么放"。</p>
+          <p><b>脚本跑飞了 / 世界乱套</b> → <code>clear()</code> 重来。<strong>但注意它会摧毁所有无人机</strong>。</p>
+          <p><b>循环里 print 卡住</b> → 改用 <code>quick_print()</code>，<code>print</code> 每次花 1 秒。</p>
+        </div>
+      </details>
+    </div>
+
+    <div class="order-card">
+      <div class="order-card-head">
+        <span class="order-tag">矿场订单 2</span>
+        <h3>找铁矿：用方向表把铁脉挖出来</h3>
+      </div>
+      <div class="order-req">
+        <b>📋 客户要求</b>
+        铁脉藏在石头层里，<strong>位置随机</strong>。客户要你<strong>在世界里把铁全部挖出来</strong>，并<strong>报出挖到了多少块</strong>。<br>
+        难点：石头层很大，<strong>不能一格一格全挖</strong>（太慢），得<strong>有方向地找</strong>。
+      </div>
+      <div class="order-must">
+        <span class="order-must-chip">必须用列表存方向</span>
+        <span class="order-must-chip">必须用 for 遍历方向表</span>
+        <span class="order-must-chip">必须判断邻居是铁</span>
+        <span class="order-must-chip">必须用累加器计数</span>
+        <span class="order-must-chip">必须用 quick_print 报数</span>
+      </div>
+
+      <details class="fold">
+        <summary>🧩 起步骨架（点开前先自己想）</summary>
+        <div class="fold-body">
+          <p>核心是<strong>"一个方向一个方向地试"</strong>——这正好用上你在 S6 迷宫里学过的<strong>方向列表</strong>。</p>
+          <div class="scaffold">
+            <span class="scaffold-label">从这段改起</span>
+<pre># ① 四个方向（和 S6 迷宫用的是同一套）
+directions = [North, East, South, West]
+
+iron_count = 0
+seen = {}          # 记住"哪一格已经看过了"（S4 学过字典）
+
+# ② 逐个方向检查
+for dir in directions:
+    # ③ 看看这个方向上是不是铁
+    #    （提示：get_ground_type() 可以传方向进去）
+    if get_ground_type(dir) == <span class="blank">____________</span>:
+        move(dir)
+        dig()
+        iron_count = <span class="blank">____________</span>
+        <span class="blank">________________</span>      # ④ 看完要退回来
+
+# ⑤ 报告
+quick_print("挖到铁块数：", iron_count)</pre>
+          </div>
+          <p class="tip"><strong>填空提示</strong>：<br>
+          ③ 第一个空是<strong>铁的地层名</strong>（<code>Grounds.</code> 开头）；第二个空是<strong>累加</strong>——每挖到一块就<strong>加 1</strong>。<br>
+          记住 S3 学过的写法：<code>iron_count = iron_count + 1</code>，或者 <code>iron_count += 1</code>。<br>
+          ④ 那个空是<strong>退回来</strong>——<strong>方向要反过来</strong>。你往 <code>East</code> 走了一步，就得往 <code>West</code> 退一步，<strong>否则第二圈就乱套了</strong>。<br>
+          <strong>难点</strong>：<strong>"往回走"不是"原路返回"</strong>——如果 <code>East</code> 那格是铁、<code>West</code> 那格也是铁，你挖完铁再退回来，<strong>站的位置已经不是出发点了</strong>。想想怎么记住"我从哪来"。</p>
+          <p class="tip"><strong>这个骨架为什么不够用？</strong>因为它<strong>只检查了周围一圈</strong>——石头层很大，一圈根本找不全。<br>
+          <strong>官方给的提示</strong>："you can keep track of where you've seen coal blocks using <code>get_ground_type(direction)</code> and avoid losing time moving over dirt blocks."<br>
+          也就是说：<strong>用字典记住"哪些格子已经确认没有矿"</strong>，别重复去看。<br>
+          <strong>这一单的真正难点就在这里</strong>——它其实是<a href="mine-2.html">矿场 2 的泛洪填充</a>的<strong>热身版</strong>。</p>
+        </div>
+      </details>
+    </div>
+
+    <h2>🚪 自查门</h2>
+    <div class="gate">
+      <span class="gate-label">✓ 5 个知识点 · 真的会了才勾</span>
+      <ul>
+        <li><label><input type="checkbox" data-key="farm_mine1_k1"> 我能用 <code>dig()</code> 往下挖，并知道它返回 <code>True</code>/<code>False</code> 是什么意思</label></li>
+        <li><label><input type="checkbox" data-key="farm_mine1_k2"> 我能解释<strong>为什么 z 坐标是负数</strong>，以及"第 5 层"应该怎么写</label></li>
+        <li><label><input type="checkbox" data-key="farm_mine1_k3"> 我能用 <code>get_ground_type()</code> 判断脚下（和邻居）的方块种类</label></li>
+        <li><label><input type="checkbox" data-key="farm_mine1_k4"> 我能说出<strong>塌方的三条规律</strong>，尤其"塌方掉的方块不产资源"</label></li>
+        <li><label><input type="checkbox" data-key="farm_mine1_k5"> 我知道<strong>塌方前要先看稳定性并补支撑</strong>，而不是闷头挖</label></li>
+      </ul>
+    </div>
+
+    <details class="fold">
+      <summary>🧠 换需求测试 · 真会了才过</summary>
+      <div class="fold-body">
+        <ul>
+          <li><strong>换目标</strong>：把"挖煤"改成"挖石英"——代码要改几行？（<code>Grounds.</code> 后面那个名字）</li>
+          <li><strong>换深度</strong>：把"挖到煤层"改成"挖到 z 等于 -8 才停"——<strong>这里要小心什么？</strong></li>
+          <li><strong>换写法</strong>：不用 <code>while</code>，用 <code>for</code> 循环挖固定次数——哪种更好？为什么？</li>
+          <li><strong>口述题</strong>：为什么塌方掉的方块不产资源？<strong>这对你挖矿的策略有什么影响？</strong></li>
+        </ul>
+      </div>
+    </details>
+
+    <div class="callout">
+      <p><span class="callout-label">📌 老师注记</span>矿场是<strong>本体的镜像</strong>：地面上学的是"平面导航"，地下学的是"<strong>带风险的三维导航</strong>"。<br>
+      <strong>这一章真正的教学点是塌方</strong>——它把"挖东西"变成"<strong>在不稳定结构里安全地挖东西</strong>"，这是真实的工程问题。<strong>学生第一次意识到"动作会有副作用"</strong>。<br>
+      <strong>讲法建议</strong>：<strong>先让他们塌一次</strong>。故意写个不检查稳定性的脚本，让他们看到资源白挖，再讲规则。<strong>痛过才记得住</strong>。<br>
+      <strong>z 是负数这件事</strong>要反复强调——这是矿场里<strong>最常见的低级错误</strong>。可以现场写 <code>print(get_pos_z())</code> 让他们挖三格看数字怎么变。</p>
+    </div>
+
+  </article>
+
+  <nav class="ch-nav">
+    <a href="index.html" class="prev"><span class="arrow">←</span><span class="text">路线首页</span></a>
+    <a href="index.html" class="mid"><span class="arrow">⌂</span><span class="text">路线首页</span></a>
+    <a href="mine-2.html" class="next"><span class="text">矿场 2 · 递归与泛洪</span><span class="arrow">→</span></a>
+  </nav>
+
+  <div class="footer">
+    地下多了一个 z，而且它是负数 · 塌方不产资源，所以要先看稳定性<br>
+    由 GitHub Pages 提供服务 · 进度存本机浏览器（换设备不保留）
+  </div>
+
+  <script src="js/main.js"></script>
+</body>
+</html>
