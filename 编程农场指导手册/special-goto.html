@@ -34,10 +34,6 @@
 
   <article class="ch-body">
 
-    <div class="warn">
-      <p><span class="warn-label">📌 建议先做</span>这一单要用到 <code>def</code> 定义函数。<strong>如果函数还不熟，先回 S4 看一遍</strong>——S4 订单 2 的骨架里就有一段 <code>def plant_tile(main_crop):</code>，那是本关第一次出现函数。</p>
-    </div>
-
     <h2>🎮 游戏进度 · 课前准备</h2>
     <div class="stage-card">
       <h4>📌 课前在游戏里做这些事</h4>
@@ -47,6 +43,91 @@
         <li>在田里随便走走，记住 <strong>左下角是 (0, 0)</strong>，x 往右、y 往上。</li>
       </ul>
     </div>
+
+    <h2>📖 知识卡 · 5 张</h2>
+
+    <details class="fold" open>
+      <summary>📖 知识卡 ① · 函数是什么（你早就在用了）</summary>
+      <div class="fold-body">
+        <p><code>move(East)</code>、<code>harvest()</code>、<code>can_harvest()</code> <strong>全都是函数</strong>。你已经调用了两年函数，只是没人告诉你它叫函数。</p>
+        <p>函数 = <strong>起了名字的一段代码</strong>。写一次，用无数次。</p>
+        <p>游戏自带的函数是别人造好的，你只能调用。这一单要<strong>自己造一个</strong>。</p>
+        <div class="code-wrap"><pre><code># 这些是游戏自带的函数 —— 你一直在调用
+move(East)
+harvest()
+can_harvest()
+
+# 这是我们自己造的 —— 下面几卡教你怎么写
+def goto(x, y):
+    ...</code></pre></div>
+        <p class="tip">一句话记住：<strong>函数就是一个"有名字的动作包"</strong>。</p>
+      </div>
+    </details>
+
+    <details class="fold">
+      <summary>📖 知识卡 ② · def：造函数的固定写法</summary>
+      <div class="fold-body">
+        <p>五个部分逐块拆开，一个都不能少：</p>
+        <div class="code-wrap"><pre><code>def      goto      (x, y)       :
+ │        │           │         │
+ │        │           │         └─ 冒号，漏了就报错
+ │        │           └─ 参数（要填的空）
+ │        └─ 函数名（自己起，规则和变量名一样）
+ └─ 固定写死的关键词，不能改</code></pre></div>
+        <p>⚠️ <strong>最重要的一点</strong>：<code>def</code> 只是把函数<strong>造出来放好</strong>，写了它<strong>一个动作都不会执行</strong>。就像你把菜谱抄在纸上，菜不会自己熟。</p>
+        <p>冒号下面<strong>所有缩进的行</strong>，都属于这个函数。</p>
+      </div>
+    </details>
+
+    <details class="fold">
+      <summary>📖 知识卡 ③ · 参数：调用时才填的"填空题"</summary>
+      <div class="fold-body">
+        <p><code>x</code> 和 <code>y</code> 是<strong>占位符</strong>——写函数的时候，你根本不知道要走去哪。</p>
+        <p>调用时才填进去：</p>
+        <div class="code-wrap"><pre><code>goto(2, 3)    # 这一行里 x = 2, y = 3
+goto(5, 0)    # 这一行里 x = 5, y = 0</code></pre></div>
+        <p><strong>同一段代码，填不同的值，走去不同的地方</strong>——这就是参数的意义。没有参数，你就得为每个目标格写一个函数。</p>
+        <p>⚠️ <strong>顺序不能错</strong>：<code>goto(2, 3)</code> 是 <code>x=2, y=3</code>，不是 <code>y=2, x=3</code>。</p>
+      </div>
+    </details>
+
+    <details class="fold">
+      <summary>📖 知识卡 ④ · 调用：定义了还得叫它</summary>
+      <div class="fold-body">
+        <p><code>goto(2, 3)</code> 这一行才是<strong>真正开始走</strong>。</p>
+        <div class="code-wrap"><pre><code>def goto(x, y):          # ← 上面这段只是"定义"，不执行
+    while get_pos_x() != x:
+        ...
+
+goto(2, 3)               # ← 这行才真的走起来
+goto(5, 0)               # ← 可以叫很多次</code></pre></div>
+        <p><strong>两个常见坑</strong>：</p>
+        <ul>
+          <li>只写 <code>def</code> 不调用 → 程序跑完，<strong>什么都没发生</strong>（最常见的"我明明写对了"）</li>
+          <li><code>def</code> 写在调用<strong>后面</strong> → 报错。Python 是<strong>从上往下</strong>读的，得先定义后使用。</li>
+        </ul>
+      </div>
+    </details>
+
+    <details class="fold">
+      <summary>📖 知识卡 ⑤ · 返回值：干完活交回一个结果</summary>
+      <div class="fold-body">
+        <p>函数干完活，可以<strong>交回一个结果</strong>，用 <code>return</code>。</p>
+        <p><strong>你已经在用返回值了</strong>：</p>
+        <ul>
+          <li><code>move(East)</code> 走不动会返回 <code>False</code></li>
+          <li><code>can_harvest()</code> 返回 <code>True</code> 或 <code>False</code></li>
+        </ul>
+        <p>所以函数可以<strong>直接放进 <code>if</code> 里</strong>：</p>
+        <div class="code-wrap"><pre><code>def goto(x, y):
+    # ... 走位逻辑 ...
+    return True          # 走到了，交回 True
+
+if goto(2, 3):           # 走成功才收
+    harvest()</code></pre></div>
+        <p>没写 <code>return</code> 的函数，就是"干完活不报告结果"。</p>
+      </div>
+    </details>
 
     <h2>🚜 农场订单</h2>
 
@@ -78,10 +159,6 @@
         <summary>💡 思路拆解（先自己读一遍再看）</summary>
         <div class="fold-body">
           <p><b>为什么要分两步？</b>如果写成"先看 x 还差几格就走几格，再看 y 还差几格就走几格"这种混着走的逻辑，<strong>很容易走出田的边界</strong>。先横着走到目标列（此时 y 不变），再竖着走到目标行——<strong>每一步都 guaranteed 在田里</strong>。</p>
-          <p><b>函数的三要素</b>：<br>
-          ① <strong>参数</strong> <code>x, y</code>——"要去哪"，调用时才决定；<br>
-          ② <strong>返回值</strong>——走到就到了，可以 <code>return True</code>；走不到（被墙挡住）就 <code>return False</code>；<br>
-          ③ <strong>调用</strong>——<code>goto(2, 3)</code> 就是"用这个能力"。</p>
           <p class="tip"><strong>关于 import：</strong>在真实 Python 里，你想用别人写好的功能会写 <code>import math</code>——<strong>把工具箱搬进来</strong>。<br>这个游戏里<strong>也有 import</strong>：科技树里有一个「<strong>导入</strong>」节点（解锁要 80 根胡萝卜），游戏内文档给的写法是：<br>
           <code>import other_file</code> 然后 <code>other_file.function()</code>。<br>也就是：<strong>只能 import 自己的代码文件</strong>（游戏里另开的代码窗口就是"文件"），<strong>不能 import 标准库</strong>。<br>所以本题的正确姿势是：<strong>把 <code>goto</code> 单独写在一个文件里，主文件 import 它，再通过"文件名.函数名"调用</strong>。<br><strong>这就是"函数"的意义</strong>：写一次，用无数次；<strong>这就是 import 的意义</strong>：写好的工具还能<strong>拆成独立文件，重复利用</strong>。</p>
           <div class="code-wrap"><pre><code># 文件 A（另一个代码窗口，文件名就叫 tools）
