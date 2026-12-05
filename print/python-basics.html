@@ -1,0 +1,306 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>编程农场 · Python 基础语法检查手册（打印版）</title>
+<style>
+  @page { size: A4; margin: 12mm 11mm 13mm; }
+  * { box-sizing: border-box; }
+  body {
+    font-family: "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Heiti SC", sans-serif;
+    font-size: 9.4pt; line-height: 1.5; color: #111827; margin: 0;
+  }
+  code, pre, .mono { font-family: "SF Mono", Menlo, Consolas, "Courier New", monospace; }
+  code { font-size: 8.8pt; background: #eef1ef; padding: 0 3px; border-radius: 2px; }
+
+  /* ── 封面 ── */
+  .title { font-size: 21pt; font-weight: 800; letter-spacing: 1px; margin: 0; }
+  .title small { display: block; font-size: 10pt; font-weight: 400; color: #4b5563; letter-spacing: 0; margin-top: 3px; }
+  .howto { display: flex; gap: 6px; margin: 9px 0 9px; }
+  .howto > div { flex: 1; border: 1px solid #9ca3af; border-radius: 3px; padding: 5px 8px; }
+  .howto b { display: block; font-size: 9.2pt; margin-bottom: 1px; }
+  .howto span { font-size: 8.6pt; color: #374151; line-height: 1.4; display: block; }
+
+  h2 {
+    font-size: 11.5pt; margin: 9px 0 6px; padding: 3px 8px;
+    background: #1f2937; color: #fff; letter-spacing: .5px;
+    page-break-after: avoid; break-after: avoid;
+  }
+
+  /* ── 总览 ── */
+  .toc { columns: 3; column-gap: 7mm; font-size: 9pt; margin-bottom: 2px; }
+  .toc div { margin: 3px 0; break-inside: avoid; page-break-inside: avoid; }
+  .toc i { font-style: normal; font-weight: 800; margin-right: 3px; }
+
+  /* ── 卡片 ── */
+  .cards { columns: 2; column-gap: 6mm; margin-top: 2px; }
+  .card {
+    break-inside: avoid; page-break-inside: avoid;
+    border: 1px solid #6b7280; border-radius: 3px; margin: 0 0 5mm; overflow: hidden;
+  }
+  .card-h {
+    background: #1f2937; color: #fff; padding: 3px 7px;
+    font-size: 10pt; font-weight: 700; display: flex; align-items: baseline; gap: 5px;
+  }
+  .card-h i { font-style: normal; font-size: 12pt; font-weight: 800; }
+  .card-b { padding: 5px 7px 6px; }
+  .row { display: flex; gap: 6px; margin-bottom: 4px; align-items: flex-start; }
+  .row:last-child { margin-bottom: 0; }
+  .tag {
+    flex: 0 0 32px; font-size: 7.6pt; font-weight: 700; color: #374151; white-space: nowrap;
+    border: 1px solid #9ca3af; border-radius: 2px; text-align: center; padding: 1px 0; line-height: 1.5;
+  }
+  .tag.w { border-color: #b45309; color: #92400e; }
+  .row > div:last-child { flex: 1; min-width: 0; }
+  .fmt {
+    font-family: "SF Mono", Menlo, Consolas, monospace; font-size: 8.7pt;
+    background: #eef1ef; padding: 3px 6px; border-radius: 2px; white-space: pre; overflow: hidden; line-height: 1.45;
+  }
+  pre.ex {
+    margin: 0; padding: 4px 6px; background: #fafafa;
+    border-left: 2.5px solid #374151; font-size: 8.6pt; line-height: 1.46;
+    white-space: pre; overflow: hidden;
+  }
+  pre.ex .c { color: #6b7280; }
+  .pit { font-size: 8.7pt; line-height: 1.45; }
+  .pit b { color: #92400e; }
+
+  /* ── 速查表 ── */
+  .ref { font-size: 8.7pt; }
+  .ref th, .ref td { border: 1px solid #9ca3af; padding: 3.5px 5px; text-align: left; vertical-align: top; }
+  .ref th { background: #e5e7eb; font-weight: 700; }
+  .ref tr { page-break-inside: avoid; break-inside: avoid; }
+  .ref code { font-size: 8.4pt; background: none; padding: 0; }
+
+  .pb { page-break-before: always; break-before: page; }
+  .note { font-size: 8.6pt; color: #4b5563; margin: 4px 0 7px; }
+  .foot { margin-top: 8px; font-size: 8pt; color: #6b7280; text-align: center; }
+</style>
+</head>
+<body>
+
+<div class="title">编程农场 · Python 基础语法检查手册</div>
+
+<h2>语法点总览 · 14 个</h2>
+<div class="toc">
+  <div><i>①</i>注释 <code>#</code></div>
+  <div><i>②</i>变量与赋值 <code>=</code></div>
+  <div><i>③</i>算术运算符</div>
+  <div><i>④</i>比较运算符</div>
+  <div><i>⑤</i>逻辑运算符</div>
+  <div><i>⑥</i>判断 <code>if / elif / else</code></div>
+  <div><i>⑦</i>循环 <code>while</code></div>
+  <div><i>⑧</i>循环 <code>for</code> 与 <code>range()</code></div>
+  <div><i>⑨</i>列表 <code>list</code></div>
+  <div><i>⑩</i>字典 <code>dict</code></div>
+  <div><i>⑪</i>字符串与输出</div>
+  <div><i>⑫</i>函数 <code>def</code> 与参数</div>
+  <div><i>⑬</i>返回值 <code>return</code></div>
+  <div><i>⑭</i><code>import</code> 导入</div>
+</div>
+
+<h2>语法速查卡 · 14 张</h2>
+<div class="cards">
+
+  <div class="card">
+    <div class="card-h"><i>①</i>注释 <span class="mono">#</span></div>
+    <div class="card-b">
+      <div class="row"><span class="tag">格式</span><div class="fmt"># 说明文字</div></div>
+      <div class="row"><span class="tag">例子</span><div><pre class="ex"><span class="c"># 扫一整行，每格都收一次</span>
+while True:
+    if can_harvest():
+        harvest()   <span class="c"># 能收就收</span>
+    move(East)      <span class="c"># 往东走一格</span></pre></div></div>
+      <div class="row"><span class="tag w">易错</span><div class="pit"><b>没有多行注释语法</b>——想写多行，每行都要加 <code>#</code>。</div></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-h"><i>②</i>变量与赋值 <span class="mono">=</span></div>
+    <div class="card-b">
+      <div class="row"><span class="tag">格式</span><div class="fmt">名字 = 值</div></div>
+      <div class="row"><span class="tag">例子</span><div><pre class="ex">size = get_world_size()  <span class="c"># 存起来</span>
+count = 0                <span class="c"># 计数器归零</span>
+count = count + 1        <span class="c"># 加 1 再存回去</span></pre></div></div>
+      <div class="row"><span class="tag w">易错</span><div class="pit"><b><code>=</code> 是赋值，不是等于</b>（等于用 <code>==</code>）。<code>count = count + 1</code> 不能只写 <code>count + 1</code>。变量名不能以数字开头、不能有空格。</div></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-h"><i>③</i>算术运算符</div>
+    <div class="card-b">
+      <div class="row"><span class="tag">格式</span><div class="fmt">+  -  *  /  //  %  **</div></div>
+      <div class="row"><span class="tag">例子</span><div><pre class="ex">half = size // 2   <span class="c"># 整除：7//2 = 3</span>
+left = size % 2    <span class="c"># 取余：7%2 = 1</span>
+pw = 2 ** 3        <span class="c"># 乘方：= 8</span></pre></div></div>
+      <div class="row"><span class="tag w">易错</span><div class="pit"><b><code>/</code> 带小数，<code>//</code> 才是整数</b>（<code>7/2</code> 得 <code>3.5</code>）。<code>%</code> 是取余，不是百分号。</div></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-h"><i>④</i>比较运算符</div>
+    <div class="card-b">
+      <div class="row"><span class="tag">格式</span><div class="fmt">==  !=  &gt;  &lt;  &gt;=  &lt;=   → True / False</div></div>
+      <div class="row"><span class="tag">例子</span><div><pre class="ex">if num_items(Items.Carrot) &gt;= 50:
+    quick_print("够了")
+if get_pos_x() == 0:
+    quick_print("在最左一列")</pre></div></div>
+      <div class="row"><span class="tag w">易错</span><div class="pit"><b>判断相等用 <code>==</code>，赋值用 <code>=</code></b>。写反了<b>不会报错，但逻辑全错</b>——最难发现的 bug。</div></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-h"><i>⑤</i>逻辑运算符</div>
+    <div class="card-b">
+      <div class="row"><span class="tag">格式</span><div class="fmt">and 两个都要    or 一个就行    not 反过来</div></div>
+      <div class="row"><span class="tag">例子</span><div><pre class="ex">if can_harvest() and get_water() &gt; 0.5:
+    harvest()
+if not can_move(North):
+    quick_print("北边走不通")</pre></div></div>
+      <div class="row"><span class="tag w">易错</span><div class="pit"><b>每个条件都要写完整</b>——不能写 <code>if x == 1 or 2:</code>，要写 <code>if x == 1 or x == 2:</code>。</div></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-h"><i>⑥</i>判断 <span class="mono">if / elif / else</span></div>
+    <div class="card-b">
+      <div class="row"><span class="tag">格式</span><div class="fmt">if 条件1:
+    ...
+elif 条件2:
+    ...
+else:
+    ...</div></div>
+      <div class="row"><span class="tag">例子</span><div><pre class="ex">n = num_items(Items.Carrot)
+if n &gt;= 100:
+    quick_print("很多")
+elif n &gt;= 50:
+    quick_print("够用")
+else:
+    quick_print("不够")</pre></div></div>
+      <div class="row"><span class="tag w">易错</span><div class="pit"><b>从上往下查，找到一个成立的就执行并整段跳过。</b><code>elif</code> 可写多个，<code>else</code> 只能一个且在最后。每个条件后都要冒号。</div></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-h"><i>⑦</i>循环 <span class="mono">while</span></div>
+    <div class="card-b">
+      <div class="row"><span class="tag">格式</span><div class="fmt">while 条件:
+    循环体（缩进）</div></div>
+      <div class="row"><span class="tag">例子</span><div><pre class="ex">count = 0
+while count &lt; 5:
+    harvest()
+    count = count + 1  <span class="c"># 少了这行死循环</span></pre></div></div>
+      <div class="row"><span class="tag w">易错</span><div class="pit"><b>条件永远成立 = 死循环</b>。循环体里必须有"让条件慢慢变成不成立"的那一行。</div></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-h"><i>⑧</i>循环 <span class="mono">for</span> 与 <span class="mono">range()</span></div>
+    <div class="card-b">
+      <div class="row"><span class="tag">格式</span><div class="fmt">for 变量 in range(次数):</div></div>
+      <div class="row"><span class="tag">例子</span><div><pre class="ex">for row in range(get_world_size()):
+    for col in range(get_world_size()):
+        if can_harvest():
+            harvest()
+        move(East)
+    move(North)   <span class="c"># 一行扫完往上走</span></pre></div></div>
+      <div class="row"><span class="tag w">易错</span><div class="pit"><b><code>range(3)</code> 是 <code>0,1,2</code>，不含 3</b>。想要 1 到 3 要写 <code>range(1, 4)</code>（头含尾不含）。</div></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-h"><i>⑨</i>列表 <span class="mono">list</span></div>
+    <div class="card-b">
+      <div class="row"><span class="tag">格式</span><div class="fmt">列表 = [a, b, c]    取 列表[0]
+长度 len(列表)       加 append(列表, 值)</div></div>
+      <div class="row"><span class="tag">例子</span><div><pre class="ex">crops = [Entities.Grass, Entities.Carrot]
+quick_print(crops[0])   <span class="c"># 第 1 个</span>
+quick_print(len(crops)) <span class="c"># 共几个</span>
+append(crops, Entities.Tree)
+
+<span class="c"># 遍历列表：从第 1 个到最后一个</span>
+for crop in crops:
+    plant(crop)
+    move(East)</pre></div></div>
+      <div class="row"><span class="tag w">易错</span><div class="pit"><b>编号从 <code>0</code> 开始</b>，第 1 个是 <code>crops[0]</code>。<b><code>append</code> 是函数</b>，必须写 <code>append(列表, 值)</code>——<b>不能写 <code>crops.append(值)</code></b>，会报错。<b>遍历用 <code>for 变量 in 列表</code></b>，变量依次拿到每个元素。</div></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-h"><i>⑩</i>字典 <span class="mono">dict</span></div>
+    <div class="card-b">
+      <div class="row"><span class="tag">格式</span><div class="fmt">空 {}              查 字典[键]
+写 字典[键] = 值    判断 键 in 字典
+取走 字典.pop(键)   条数 len(字典)</div></div>
+      <div class="row"><span class="tag">例子</span><div><pre class="ex">companions = {}              <span class="c"># 空字典</span>
+companions[(2, 1)] = Entities.Carrot
+if (2, 1) in companions:     <span class="c"># 有这个键</span>
+    want = companions.pop((2, 1))
+for key in companions:       <span class="c"># 只给键</span>
+    quick_print(key, companions[key])</pre></div></div>
+      <div class="row"><span class="tag w">易错</span><div class="pit"><b>游戏只有 <code>in</code> / <code>[]=</code> / <code>pop()</code> 和 <code>len()</code>，没有 <code>.items()</code></b>。<b><code>for</code> 遍历只给键</b>，要值必须再写 <code>字典[键]</code>。<b>字典无序</b>，不能记"第几个"——要顺序用列表。键可以是元组，<code>(2, 1)</code> 坐标能直接当键。</div></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-h"><i>⑪</i>字符串与输出</div>
+    <div class="card-b">
+      <div class="row"><span class="tag">格式</span><div class="fmt">quick_print("文字", 变量)</div></div>
+      <div class="row"><span class="tag">例子</span><div><pre class="ex">quick_print("收完了")
+quick_print("苹果数 =", 12)  <span class="c"># 逗号自动加空格</span></pre></div></div>
+      <div class="row"><span class="tag w">易错</span><div class="pit"><b>游戏不支持 f-string</b>，不能写 <code>f"苹果数 = {n}"</code>，要用逗号分隔。引号必须<b>英文</b>且<b>成对</b>，中文引号会报错。</div></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-h"><i>⑫</i>函数 <span class="mono">def</span> 与参数</div>
+    <div class="card-b">
+      <div class="row"><span class="tag">格式</span><div class="fmt">def 函数名(参数1, 参数2):
+    函数体（缩进）</div></div>
+      <div class="row"><span class="tag">例子</span><div><pre class="ex">def goto(x, y):
+    while get_pos_x() != x:
+        if get_pos_x() &lt; x:
+            move(East)
+        else:
+            move(West)
+    <span class="c"># ... y 方向同理 ...</span>
+
+goto(2, 3)   <span class="c"># 调用：x=2, y=3</span>
+goto(0, 0)   <span class="c"># 同一段代码，填不同值</span></pre></div></div>
+      <div class="row"><span class="tag w">易错</span><div class="pit"><b><code>def</code> 只是把函数造好，写了它一个动作都不执行</b>——必须再写一行调用。<code>def</code> 要写在调用<b>之前</b>。参数顺序不能错。</div></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-h"><i>⑬</i>返回值 <span class="mono">return</span></div>
+    <div class="card-b">
+      <div class="row"><span class="tag">格式</span><div class="fmt">return 值</div></div>
+      <div class="row"><span class="tag">例子</span><div><pre class="ex">def can_go(direction):
+    return can_move(direction)
+
+if can_go(North):   <span class="c"># 有返回值就能进 if</span>
+    move(North)</pre></div></div>
+      <div class="row"><span class="tag w">易错</span><div class="pit"><b><code>return</code> 一执行，函数立刻结束</b>，后面的代码不会跑。<b>没写 <code>return</code> 的函数不能放进 <code>if</code> 里判断</b>。你早就在用返回值了：<code>can_harvest()</code>、<code>move()</code> 都会交回结果。</div></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-h"><i>⑭</i><span class="mono">import</span> 导入</div>
+    <div class="card-b">
+      <div class="row"><span class="tag">格式</span><div class="fmt">import 文件名
+文件名.函数()</div></div>
+      <div class="row"><span class="tag">例子</span><div><pre class="ex"><span class="c"># 另一个代码窗口，文件名 tools</span>
+def goto(x, y):
+    ...
+
+<span class="c"># 主文件</span>
+import tools
+tools.goto(2, 3)   <span class="c"># 必须带文件名</span></pre></div></div>
+      <div class="row"><span class="tag w">易错</span><div class="pit"><b>只能 import 你自己在游戏里另开的代码窗口</b>，不能 <code>import math</code>。文件名要完全一致、<b>不带 <code>.py</code></b>。调用必须带文件名。需先解锁科技「导入」。</div></div>
+    </div>
+  </div>
+
+</div>
+
+</body>
+</html>

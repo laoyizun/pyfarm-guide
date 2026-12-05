@@ -1,0 +1,467 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>语法检查 · 设计 4 玻璃仪表盘</title>
+<style>
+:root{--txt:#eef2ff;--dim:#b9c2e8;--accent:#7dd3fc;--accent2:#f0abfc;--glass:rgba(255,255,255,.1);--stroke:rgba(255,255,255,.2)}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;min-height:100vh;background:#17123f;color:var(--txt);font:16px/1.75 "PingFang SC","Hiragino Sans GB","Microsoft YaHei",system-ui,sans-serif;overflow-x:hidden}
+code,pre,.mono{font-family:"SF Mono",Menlo,Consolas,monospace}
+body::before{content:"";position:fixed;inset:-30%;z-index:0;filter:blur(50px);
+  background:radial-gradient(38% 38% at 22% 28%,#4f46e5,transparent 62%),radial-gradient(34% 34% at 80% 18%,#0ea5e9,transparent 62%),radial-gradient(44% 44% at 62% 82%,#c026d3,transparent 62%);
+  animation:drift 24s ease-in-out infinite alternate}
+@keyframes drift{0%{transform:translate(0,0) scale(1)}100%{transform:translate(-4%,3%) scale(1.12)}}
+.progress{position:fixed;top:0;left:0;right:0;height:3px;z-index:60}
+.progress i{display:block;height:100%;background:linear-gradient(90deg,var(--accent),var(--accent2));transform-origin:0 50%;transform:scaleX(0)}
+.layout{position:relative;z-index:1;display:grid;grid-template-columns:268px 1fr;gap:26px;max-width:1180px;margin:0 auto;padding:36px 20px 140px}
+.glass{background:var(--glass);border:1px solid var(--stroke);border-radius:18px;backdrop-filter:blur(18px) saturate(140%);-webkit-backdrop-filter:blur(18px) saturate(140%);box-shadow:0 20px 50px -30px rgba(0,0,0,.6)}
+aside{position:sticky;top:24px;align-self:start;padding:22px 18px}
+aside .kicker{font-size:11px;letter-spacing:2px;color:var(--accent)}
+aside h1{font-size:22px;margin:6px 0 4px;line-height:1.35}
+aside p{margin:0 0 16px;font-size:13px;color:var(--dim)}
+.ringwrap{display:flex;align-items:center;gap:14px;margin-bottom:16px}
+.ring{width:74px;height:74px;flex:0 0 74px}
+.ring circle{fill:none;stroke-width:9}
+.ring .bg{stroke:rgba(255,255,255,.16)}
+.ring .fg{stroke:url(#grad);stroke-linecap:round;stroke-dasharray:264;stroke-dashoffset:264;transform:rotate(-90deg);transform-origin:50% 50%;transition:stroke-dashoffset .8s cubic-bezier(.2,.8,.2,1)}
+.ringnum{font-size:26px;font-weight:800;line-height:1}
+.ringnum small{display:block;font-size:12px;font-weight:400;color:var(--dim);margin-top:4px}
+.btns{display:flex;gap:8px;margin-bottom:14px}
+.btns button{flex:1;all:unset;cursor:pointer;text-align:center;font-size:13px;padding:7px 0;border-radius:10px;border:1px solid var(--stroke);background:rgba(255,255,255,.08);transition:all .25s}
+.btns button:hover{background:rgba(255,255,255,.2);transform:translateY(-1px)}
+.nav{display:flex;flex-direction:column;gap:2px;max-height:46vh;overflow:auto;padding-right:4px}
+.nav a{text-decoration:none;color:var(--dim);font-size:13px;padding:6px 10px;border-radius:9px;display:flex;gap:8px;transition:all .25s}
+.nav a:hover{background:rgba(255,255,255,.1);color:var(--txt)}
+.nav a.on{background:rgba(255,255,255,.2);color:#fff;transform:translateX(3px)}
+.nav a.done::after{content:"";margin-left:auto;width:6px;height:6px;border-radius:50%;background:var(--accent);align-self:center}
+main{min-width:0}
+.card{position:relative;overflow:hidden;margin:0 0 16px;padding:0;
+  transition:opacity .6s var(--d,0ms),transform .6s cubic-bezier(.2,.8,.2,1) var(--d,0ms),border-color .3s}
+.card.pre{opacity:0;transform:translateY(24px) scale(.985)}
+.card.pre.in{opacity:1;transform:none;transition-delay:0s}
+.card:hover{border-color:rgba(255,255,255,.38)}
+.card::before{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;opacity:0;transition:opacity .35s;
+  background:radial-gradient(420px circle at var(--mx,50%) var(--my,50%),rgba(255,255,255,.16),transparent 62%)}
+.card:hover::before{opacity:1}
+.card-h{all:unset;position:relative;display:flex;align-items:center;gap:14px;width:100%;padding:16px 20px;cursor:pointer}
+.num{flex:0 0 34px;height:34px;border-radius:10px;background:rgba(255,255,255,.14);display:grid;place-items:center;font-weight:800;transition:all .4s cubic-bezier(.3,1.6,.5,1)}
+.card.open .num{background:linear-gradient(135deg,var(--accent),var(--accent2));color:#1b1447;transform:rotate(-6deg) scale(1.06)}
+.ttl{flex:1;font-size:17px;font-weight:700}
+.ttl .mono{font-size:14px;color:var(--dim);font-weight:500}
+.chev{width:9px;height:9px;border-right:2px solid var(--dim);border-bottom:2px solid var(--dim);transform:rotate(45deg);transition:transform .35s}
+.card.open .chev{transform:rotate(-135deg)}
+.card-b{display:grid;grid-template-rows:0fr;transition:grid-template-rows .42s cubic-bezier(.2,.9,.3,1)}
+.card.open .card-b{grid-template-rows:1fr}
+.inner{overflow:hidden;min-height:0;padding:0 20px}
+.card.open .inner{padding-bottom:18px}
+.row{display:flex;gap:12px;margin-top:12px;align-items:flex-start}
+.card.open .row{animation:rise .5s cubic-bezier(.3,1.5,.5,1) both}
+.card.open .row:nth-child(2){animation-delay:.06s}
+.card.open .row:nth-child(3){animation-delay:.12s}
+@keyframes rise{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+.tag{flex:0 0 40px;font-size:12px;font-weight:700;text-align:center;border-radius:8px;background:rgba(255,255,255,.14);padding:3px 0;margin-top:2px}
+.tag.warn{background:rgba(251,191,36,.22);color:#fde68a}
+.row>*:last-child{flex:1;min-width:0}
+pre{margin:0;font-size:13.5px;line-height:1.75;white-space:pre-wrap;word-break:break-word}
+pre.fmt,pre.ex{background:rgba(8,6,30,.42);border:1px solid rgba(255,255,255,.14);border-radius:10px;padding:10px 14px}
+pre.ex{border-left:3px solid var(--accent)}
+.t-c{color:#8f97c9}.t-k{color:var(--accent)}.t-s{color:#fde68a}.t-n{color:var(--accent2)}
+.pit{margin:0;font-size:14.5px;color:#e3e7ff}
+.pit b{color:#fde68a}
+code{background:rgba(8,6,30,.42);padding:1px 5px;border-radius:5px;font-size:13px}
+.switcher{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);display:flex;gap:4px;max-width:calc(100vw - 20px);overflow:auto;background:rgba(23,18,63,.72);backdrop-filter:blur(14px);border:1px solid var(--stroke);border-radius:99px;padding:5px;z-index:60}
+.switcher a{text-decoration:none;color:var(--dim);font-size:13px;padding:6px 12px;border-radius:99px;display:flex;gap:6px;align-items:center;white-space:nowrap;transition:all .25s}
+.switcher a b{font-size:11px;opacity:.7}
+.switcher a:hover{background:rgba(255,255,255,.12);color:#fff}
+.switcher a.on{background:linear-gradient(135deg,var(--accent),var(--accent2));color:#1b1447}
+.foot{text-align:center;color:var(--dim);font-size:12px;margin-top:26px}
+@media(max-width:900px){.layout{grid-template-columns:1fr}aside{position:static}.nav{max-height:none;flex-direction:row;flex-wrap:wrap}}
+</style>
+</head>
+<body>
+<div class="progress"><i></i></div>
+
+<div class="layout">
+  <aside class="glass">
+    <span class="kicker">设计 4 / 4 · 玻璃仪表盘</span>
+    <h1>Python 基础语法检查</h1>
+    <p>14 个语法点 · 点卡片展开</p>
+
+    <div class="ringwrap">
+      <svg class="ring" viewBox="0 0 100 100" aria-hidden="true">
+        <defs><linearGradient id="grad" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#7dd3fc"/><stop offset="1" stop-color="#f0abfc"/></linearGradient></defs>
+        <circle class="bg" cx="50" cy="50" r="42"/>
+        <circle class="fg" cx="50" cy="50" r="42"/>
+      </svg>
+      <div class="ringnum"><span id="done">0</span> / 14<small>已翻开的卡片</small></div>
+    </div>
+
+    <div class="btns">
+      <button id="openAll">全部展开</button>
+      <button id="closeAll">全部收起</button>
+    </div>
+
+    <nav class="nav" aria-label="语法点导航">
+      <a href="#c1">① 注释</a>
+      <a href="#c2">② 变量与赋值</a>
+      <a href="#c3">③ 算术运算符</a>
+      <a href="#c4">④ 比较运算符</a>
+      <a href="#c5">⑤ 逻辑运算符</a>
+      <a href="#c6">⑥ 判断</a>
+      <a href="#c7">⑦ 循环</a>
+      <a href="#c8">⑧ 循环</a>
+      <a href="#c9">⑨ 列表</a>
+      <a href="#c10">⑩ 字典</a>
+      <a href="#c11">⑪ 字符串与输出</a>
+      <a href="#c12">⑫ 函数</a>
+      <a href="#c13">⑬ 返回值</a>
+      <a href="#c14">⑭ 导入</a>
+    </nav>
+  </aside>
+
+  <main>
+<article class="card reveal glass" id="c1" data-i="1">
+  <button class="card-h" aria-expanded="false" aria-controls="b1">
+    <span class="num">①</span>
+    <span class="ttl">注释 <span class="mono">#</span></span>
+    <span class="chev" aria-hidden="true"></span>
+  </button>
+  <div class="card-b" id="b1"><div class="inner">
+    <div class="row"><span class="tag">格式</span><pre class="fmt"># 说明文字</pre></div>
+    <div class="row"><span class="tag">例子</span><pre class="ex"># 扫一整行，每格都收一次
+while True:
+    if can_harvest():
+        harvest()   # 能收就收
+    move(East)      # 往东走一格</pre></div>
+    <div class="row"><span class="tag warn">易错</span><p class="pit"><b>没有多行注释语法</b>——想写多行，每行都要加 <code>#</code>。</p></div>
+  </div></div>
+</article>
+<article class="card reveal glass" id="c2" data-i="2">
+  <button class="card-h" aria-expanded="false" aria-controls="b2">
+    <span class="num">②</span>
+    <span class="ttl">变量与赋值 <span class="mono">=</span></span>
+    <span class="chev" aria-hidden="true"></span>
+  </button>
+  <div class="card-b" id="b2"><div class="inner">
+    <div class="row"><span class="tag">格式</span><pre class="fmt">名字 = 值</pre></div>
+    <div class="row"><span class="tag">例子</span><pre class="ex">size = get_world_size()  # 存起来
+count = 0                # 计数器归零
+count = count + 1        # 加 1 再存回去</pre></div>
+    <div class="row"><span class="tag warn">易错</span><p class="pit"><b><code>=</code> 是赋值，不是等于</b>（等于用 <code>==</code>）。<code>count = count + 1</code> 不能只写 <code>count + 1</code>。变量名不能以数字开头、不能有空格。</p></div>
+  </div></div>
+</article>
+<article class="card reveal glass" id="c3" data-i="3">
+  <button class="card-h" aria-expanded="false" aria-controls="b3">
+    <span class="num">③</span>
+    <span class="ttl">算术运算符</span>
+    <span class="chev" aria-hidden="true"></span>
+  </button>
+  <div class="card-b" id="b3"><div class="inner">
+    <div class="row"><span class="tag">格式</span><pre class="fmt">+  -  *  /  //  %  **</pre></div>
+    <div class="row"><span class="tag">例子</span><pre class="ex">half = size // 2   # 整除：7//2 = 3
+left = size % 2    # 取余：7%2 = 1
+pw = 2 ** 3        # 乘方：= 8</pre></div>
+    <div class="row"><span class="tag warn">易错</span><p class="pit"><b><code>/</code> 带小数，<code>//</code> 才是整数</b>（<code>7/2</code> 得 <code>3.5</code>）。<code>%</code> 是取余，不是百分号。</p></div>
+  </div></div>
+</article>
+<article class="card reveal glass" id="c4" data-i="4">
+  <button class="card-h" aria-expanded="false" aria-controls="b4">
+    <span class="num">④</span>
+    <span class="ttl">比较运算符</span>
+    <span class="chev" aria-hidden="true"></span>
+  </button>
+  <div class="card-b" id="b4"><div class="inner">
+    <div class="row"><span class="tag">格式</span><pre class="fmt">==  !=  &gt;  &lt;  &gt;=  &lt;=  → True / False</pre></div>
+    <div class="row"><span class="tag">例子</span><pre class="ex">if num_items(Items.Carrot) &gt;= 50:
+    quick_print("够了")
+if get_pos_x() == 0:
+    quick_print("在最左一列")</pre></div>
+    <div class="row"><span class="tag warn">易错</span><p class="pit">判断相等用 <b><code>==</code></b>，赋值用 <b><code>=</code></b>。写反了不会报错，但逻辑全错——最易发现的 bug。</p></div>
+  </div></div>
+</article>
+<article class="card reveal glass" id="c5" data-i="5">
+  <button class="card-h" aria-expanded="false" aria-controls="b5">
+    <span class="num">⑤</span>
+    <span class="ttl">逻辑运算符</span>
+    <span class="chev" aria-hidden="true"></span>
+  </button>
+  <div class="card-b" id="b5"><div class="inner">
+    <div class="row"><span class="tag">格式</span><pre class="fmt">and 两个都要   or 一个就行   not 反过来</pre></div>
+    <div class="row"><span class="tag">例子</span><pre class="ex">if can_harvest() and get_water() &gt; 0.5:
+    harvest()
+if not can_move(North):
+    quick_print("北边走不通")</pre></div>
+    <div class="row"><span class="tag warn">易错</span><p class="pit"><b>每个条件都要写完整</b>——不能写 <code>if x == 1 or 2:</code>，要写 <code>if x == 1 or x == 2:</code>。</p></div>
+  </div></div>
+</article>
+<article class="card reveal glass" id="c6" data-i="6">
+  <button class="card-h" aria-expanded="false" aria-controls="b6">
+    <span class="num">⑥</span>
+    <span class="ttl">判断 <span class="mono">if / elif / else</span></span>
+    <span class="chev" aria-hidden="true"></span>
+  </button>
+  <div class="card-b" id="b6"><div class="inner">
+    <div class="row"><span class="tag">格式</span><pre class="fmt">if 条件1:
+    ...
+elif 条件2:
+    ...
+else:
+    ...</pre></div>
+    <div class="row"><span class="tag">例子</span><pre class="ex">n = num_items(Items.Carrot)
+if n &gt;= 100:
+    quick_print("很多")
+elif n &gt;= 50:
+    quick_print("够用")
+else:
+    quick_print("不够")</pre></div>
+    <div class="row"><span class="tag warn">易错</span><p class="pit"><b>从上往下查</b>，找到一个成立的就跳过后面的。<code>elif</code> 可写多个，<code>else</code> 只能一个且在最后。每个条件后都要冒号。</p></div>
+  </div></div>
+</article>
+<article class="card reveal glass" id="c7" data-i="7">
+  <button class="card-h" aria-expanded="false" aria-controls="b7">
+    <span class="num">⑦</span>
+    <span class="ttl">循环 <span class="mono">while</span></span>
+    <span class="chev" aria-hidden="true"></span>
+  </button>
+  <div class="card-b" id="b7"><div class="inner">
+    <div class="row"><span class="tag">格式</span><pre class="fmt">while 条件:
+    循环体（缩进）</pre></div>
+    <div class="row"><span class="tag">例子</span><pre class="ex">count = 0
+while count &lt; 5:
+    harvest()
+    count = count + 1  # 少了这行死循环</pre></div>
+    <div class="row"><span class="tag warn">易错</span><p class="pit"><b>条件永远成立 = 死循环</b>。循环体里必须有一行让条件慢慢变成不成立的那一行。</p></div>
+  </div></div>
+</article>
+<article class="card reveal glass" id="c8" data-i="8">
+  <button class="card-h" aria-expanded="false" aria-controls="b8">
+    <span class="num">⑧</span>
+    <span class="ttl">循环 <span class="mono">for 与 range()</span></span>
+    <span class="chev" aria-hidden="true"></span>
+  </button>
+  <div class="card-b" id="b8"><div class="inner">
+    <div class="row"><span class="tag">格式</span><pre class="fmt">for 变量 in range(次数):</pre></div>
+    <div class="row"><span class="tag">例子</span><pre class="ex">for row in range(get_world_size()):
+    for col in range(get_world_size()):
+        if can_harvest():
+            harvest()
+        move(East)
+    move(North)   # 一行扫完往上走</pre></div>
+    <div class="row"><span class="tag warn">易错</span><p class="pit"><b><code>range(3)</code> 是 <code>0,1,2</code>，不含 3</b>。想要 1 到 3 要写 <code>range(1, 4)</code>（头含尾不含）。</p></div>
+  </div></div>
+</article>
+<article class="card reveal glass" id="c9" data-i="9">
+  <button class="card-h" aria-expanded="false" aria-controls="b9">
+    <span class="num">⑨</span>
+    <span class="ttl">列表 <span class="mono">list</span></span>
+    <span class="chev" aria-hidden="true"></span>
+  </button>
+  <div class="card-b" id="b9"><div class="inner">
+    <div class="row"><span class="tag">格式</span><pre class="fmt">列表 = [a, b, c]    取 列表[0]
+长度 len(列表)       加 append(列表, 值)</pre></div>
+    <div class="row"><span class="tag">例子</span><pre class="ex">crops = [Entities.Grass, Entities.Carrot]
+quick_print(crops[0])   # 第 1 个
+quick_print(len(crops)) # 共几个
+append(crops, Entities.Tree)
+
+# 遍历列表：从第 1 个到最后一个
+for crop in crops:
+    plant(crop)
+    move(East)</pre></div>
+    <div class="row"><span class="tag warn">易错</span><p class="pit"><b>编号从 <code>0</code> 开始</b>，第 1 个是 <code>crops[0]</code>。<b><code>append</code> 是函数</b>，必须写 <code>append(列表, 值)</code>——<b>不能写 <code>crops.append(值)</code></b>，会报错。<b>遍历用 <code>for 变量 in 列表</code></b>，变量依次拿到每个元素。</p></div>
+  </div></div>
+</article>
+<article class="card reveal glass" id="c10" data-i="10">
+  <button class="card-h" aria-expanded="false" aria-controls="b10">
+    <span class="num">⑩</span>
+    <span class="ttl">字典 <span class="mono">dict</span></span>
+    <span class="chev" aria-hidden="true"></span>
+  </button>
+  <div class="card-b" id="b10"><div class="inner">
+    <div class="row"><span class="tag">格式</span><pre class="fmt">空 {}              查 字典[键]
+写 字典[键] = 值    判断 键 in 字典
+取走 字典.pop(键)   条数 len(字典)</pre></div>
+    <div class="row"><span class="tag">例子</span><pre class="ex">companions = {}              # 空字典
+companions[(2, 1)] = Entities.Carrot
+if (2, 1) in companions:     # 有这个键
+    want = companions.pop((2, 1))
+for key in companions:       # 只给键
+    quick_print(key, companions[key])</pre></div>
+    <div class="row"><span class="tag warn">易错</span><p class="pit">游戏只有 <b><code>in</code> / <code>[]=</code> / <code>pop()</code> 和 <code>len()</code></b>，没有 <code>.items()</code>。<b><code>for</code> 遍历只给键</b>，要值必须再写 <code>字典[键]</code>。<b>字典无序</b>，不能记“第几个”——要顺序用列表。键可以是元组，<code>(2, 1)</code> 坐标能直接当键。</p></div>
+  </div></div>
+</article>
+<article class="card reveal glass" id="c11" data-i="11">
+  <button class="card-h" aria-expanded="false" aria-controls="b11">
+    <span class="num">⑪</span>
+    <span class="ttl">字符串与输出</span>
+    <span class="chev" aria-hidden="true"></span>
+  </button>
+  <div class="card-b" id="b11"><div class="inner">
+    <div class="row"><span class="tag">格式</span><pre class="fmt">quick_print("文字", 变量)</pre></div>
+    <div class="row"><span class="tag">例子</span><pre class="ex">quick_print("收完了")
+quick_print("苹果数 =", 12)  # 逗号自动加空格</pre></div>
+    <div class="row"><span class="tag warn">易错</span><p class="pit"><b>游戏不支持 f-string</b>，不能写 <code>f"苹果数 = {n}"</code>，要用逗号分隔。引号必须<b>英文</b>且<b>成对</b>，中文引号会报错。</p></div>
+  </div></div>
+</article>
+<article class="card reveal glass" id="c12" data-i="12">
+  <button class="card-h" aria-expanded="false" aria-controls="b12">
+    <span class="num">⑫</span>
+    <span class="ttl">函数 <span class="mono">def 与参数</span></span>
+    <span class="chev" aria-hidden="true"></span>
+  </button>
+  <div class="card-b" id="b12"><div class="inner">
+    <div class="row"><span class="tag">格式</span><pre class="fmt">def 函数名(参数1, 参数2):
+    函数体（缩进）</pre></div>
+    <div class="row"><span class="tag">例子</span><pre class="ex">def goto(x, y):
+    while get_pos_x() != x:
+        if get_pos_x() &lt; x:
+            move(East)
+        else:
+            move(West)
+    # ... y 方向同理 ...
+
+goto(2, 3)   # 调用：x=2, y=3
+goto(0, 0)   # 同一段代码，填不同值</pre></div>
+    <div class="row"><span class="tag warn">易错</span><p class="pit"><b><code>def</code> 只是把函数造好，写了它一个动作都不执行</b>——必须再写一行调用。<code>def</code> 要写在调用<b>之前</b>。参数顺序不能错。</p></div>
+  </div></div>
+</article>
+<article class="card reveal glass" id="c13" data-i="13">
+  <button class="card-h" aria-expanded="false" aria-controls="b13">
+    <span class="num">⑬</span>
+    <span class="ttl">返回值 <span class="mono">return</span></span>
+    <span class="chev" aria-hidden="true"></span>
+  </button>
+  <div class="card-b" id="b13"><div class="inner">
+    <div class="row"><span class="tag">格式</span><pre class="fmt">return 值</pre></div>
+    <div class="row"><span class="tag">例子</span><pre class="ex">def can_go(direction):
+    return can_move(direction)
+
+if can_go(North):   # 有返回值就能进 if
+    move(North)</pre></div>
+    <div class="row"><span class="tag warn">易错</span><p class="pit"><b><code>return</code> 一执行，函数立刻结束</b>，后面的代码不会跑。<b>没写 <code>return</code> 的函数不能放进 <code>if</code> 里判断</b>。你早就在用返回值了：<code>can_harvest()</code>、<code>move()</code> 都会交回结果。</p></div>
+  </div></div>
+</article>
+<article class="card reveal glass" id="c14" data-i="14">
+  <button class="card-h" aria-expanded="false" aria-controls="b14">
+    <span class="num">⑭</span>
+    <span class="ttl">导入 <span class="mono">import</span></span>
+    <span class="chev" aria-hidden="true"></span>
+  </button>
+  <div class="card-b" id="b14"><div class="inner">
+    <div class="row"><span class="tag">格式</span><pre class="fmt">import 文件名
+文件名.函数()</pre></div>
+    <div class="row"><span class="tag">例子</span><pre class="ex"># 另一个代码窗口，文件名 tools
+def goto(x, y):
+    ...
+
+# 主文件
+import tools
+tools.goto(2, 3)   # 必须带文件名</pre></div>
+    <div class="row"><span class="tag warn">易错</span><p class="pit"><b>只能 import 你自己在游戏里另开的代码窗口</b>，不能 <code>import math</code>。文件名要完全一致、<b>不带 <code>.py</code></b>。调用必须带文件名。需先解锁科技「导入」。</p></div>
+  </div></div>
+</article>
+    <p class="foot">内容与打印版一致 · 仅页面呈现方式不同</p>
+  </main>
+</div>
+
+<nav class="switcher" aria-label="设计稿切换"><a href="d1.html"><b>1</b>晨光农场</a><a href="d2.html"><b>2</b>终端</a><a href="d3.html"><b>3</b>活页本</a><a href="d4.html" class="on"><b>4</b>玻璃仪表盘</a></nav>
+
+<script>
+
+const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+
+// 代码高亮：注释 / 关键字 / 字符串 / 数字
+function hl(src) {
+  const e = s => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+  return src.split('\n').map(line => {
+    const i = line.indexOf('#');
+    const code = i >= 0 ? line.slice(0, i) : line;
+    const cm = i >= 0 ? line.slice(i) : '';
+    const html = e(code)
+      .replace(/("[^"]*")/g, '<span class="t-s">$1</span>')
+      .replace(/\b(while|if|elif|else|for|in|def|return|import|and|or|not|True|False)\b/g, '<span class="t-k">$1</span>')
+      .replace(/\b(\d+(?:\.\d+)?)\b/g, '<span class="t-n">$1</span>');
+    return html + (cm ? '<span class="t-c">' + e(cm) + '</span>' : '');
+  }).join('\n');
+}
+$$('pre.ex, pre.fmt').forEach(p => { p.innerHTML = hl(p.textContent); });
+
+// 折叠
+$$('.card-h').forEach(btn => {
+  btn.addEventListener('click', () => {
+    const card = btn.closest('.card');
+    const open = btn.getAttribute('aria-expanded') !== 'true';
+    btn.setAttribute('aria-expanded', open);
+    card.classList.toggle('open', open);
+    document.dispatchEvent(new CustomEvent('cardtoggle', { detail: { card, open } }));
+  });
+});
+
+// 滚动渐入：默认可见，JS 就绪后才隐藏未进入视口的卡片（JS 失效也不会白屏）
+const io = new IntersectionObserver(es => es.forEach(en => {
+  if (en.isIntersecting) { en.target.classList.add('in'); io.unobserve(en.target); }
+}), { threshold: 0.05 });
+$$('.reveal').forEach((el, i) => { el.style.setProperty('--d', (i % 5) * 70 + 'ms'); el.classList.add('pre'); io.observe(el); });
+// 兜底：1 秒后仍在视口内的卡片直接显示
+setTimeout(() => $$('.reveal.pre:not(.in)').forEach(el => {
+  const r = el.getBoundingClientRect();
+  if (r.top < innerHeight && r.bottom > 0) el.classList.add('in');
+}), 1000);
+
+// 顶部进度条
+const bar = document.querySelector('.progress i');
+addEventListener('scroll', () => {
+  const h = document.documentElement;
+  const p = h.scrollTop / ((h.scrollHeight - h.clientHeight) || 1);
+  if (bar) bar.style.transform = 'scaleX(' + p + ')';
+}, { passive: true });
+
+// 进度环 + 已翻开标记
+const seen = new Set();
+const fg = document.querySelector('.ring .fg');
+const doneEl = document.getElementById('done');
+function refresh() {
+  doneEl.textContent = seen.size;
+  fg.style.strokeDashoffset = 264 - 264 * seen.size / 14;
+  $$('.nav a').forEach(a => a.classList.toggle('done', seen.has(a.getAttribute('href'))));
+}
+document.addEventListener('cardtoggle', e => {
+  if (e.detail.open) seen.add('#' + e.detail.card.id);
+  refresh();
+});
+refresh();
+
+// 全部展开 / 收起
+function setAll(open) {
+  $$('.card').forEach(c => {
+    c.querySelector('.card-h').setAttribute('aria-expanded', open);
+    c.classList.toggle('open', open);
+    if (open) seen.add('#' + c.id);
+  });
+  refresh();
+}
+document.getElementById('openAll').addEventListener('click', () => setAll(true));
+document.getElementById('closeAll').addEventListener('click', () => setAll(false));
+
+// 侧栏 scrollspy
+const navs = $$('.nav a');
+function spy() {
+  let cur = 0;
+  $$('.card').forEach((c, i) => { if (c.getBoundingClientRect().top < 160) cur = i; });
+  navs.forEach((a, i) => a.classList.toggle('on', i === cur));
+}
+addEventListener('scroll', spy, { passive: true });
+spy();
+
+// 光标聚光
+$$('.card').forEach(c => c.addEventListener('mousemove', e => {
+  const r = c.getBoundingClientRect();
+  c.style.setProperty('--mx', (e.clientX - r.left) + 'px');
+  c.style.setProperty('--my', (e.clientY - r.top) + 'px');
+}));
+</script>
+</body>
+</html>

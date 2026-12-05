@@ -1,0 +1,745 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>编程农场 · Python 基础语法检查</title>
+<style>
+:root{--paper:#f7f2e6;--ink:#33302a;--dim:#8a8375;--red:#d86a5f;--red-d:#a5352b;--hl:#ffe680;
+  --grid:rgba(120,140,170,.17);--card:#fffef9;--note:#efe8d6;--ok:#3f8f4f;--ok-bg:#e7f3e4;
+  --side:rgba(43,38,31,.9);--side-ink:#f4eedd;--side-dim:#b8ae98}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.8 "PingFang SC","Hiragino Sans GB","Microsoft YaHei",system-ui,sans-serif;overflow-x:hidden}
+code,pre,.mono{font-family:"SF Mono",Menlo,Consolas,monospace}
+body::before{content:"";position:fixed;inset:0;z-index:0;background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:28px 28px}
+.progress{position:fixed;top:0;left:0;right:0;height:3px;z-index:70}
+.progress i{display:block;height:100%;background:var(--red);transform-origin:0 50%;transform:scaleX(0)}
+
+.layout{position:relative;z-index:1;display:grid;grid-template-columns:272px 1fr;gap:30px;max-width:1160px;margin:0 auto;padding:34px 20px 150px}
+
+/* ── 左侧玻璃栏 ── */
+aside{position:sticky;top:22px;align-self:start;padding:22px 18px;border-radius:16px;color:var(--side-ink);
+  background:var(--side);border:1px solid rgba(255,255,255,.13);backdrop-filter:blur(14px) saturate(130%);-webkit-backdrop-filter:blur(14px) saturate(130%);
+  box-shadow:0 26px 50px -30px rgba(0,0,0,.6)}
+aside .kicker{display:inline-block;font-size:11px;letter-spacing:2px;color:#2b2a24;background:var(--hl);border-radius:3px;padding:1px 8px}
+aside h1{font-size:21px;margin:10px 0 4px;line-height:1.35}
+aside p{margin:0 0 16px;font-size:13px;color:var(--side-dim)}
+.ringwrap{display:flex;align-items:center;gap:14px;margin-bottom:14px}
+.ring{width:72px;height:72px;flex:0 0 72px}
+.ring circle{fill:none;stroke-width:9}
+.ring .bg{stroke:rgba(255,255,255,.16)}
+.ring .fg{stroke:var(--hl);stroke-linecap:round;stroke-dasharray:264;stroke-dashoffset:264;transform:rotate(-90deg);transform-origin:50% 50%;transition:stroke-dashoffset .7s cubic-bezier(.2,.8,.2,1)}
+.ringnum{font-size:24px;font-weight:800;line-height:1.1}
+.ringnum small{display:block;font-size:12px;font-weight:400;color:var(--side-dim);margin-top:4px}
+.btns{display:flex;gap:8px;margin-bottom:14px}
+.btns button{flex:1;all:unset;cursor:pointer;text-align:center;font-size:13px;padding:7px 0;border-radius:9px;border:1px solid rgba(255,255,255,.2);background:rgba(255,255,255,.07);transition:all .25s}
+.btns button:hover{background:rgba(255,255,255,.18);transform:translateY(-1px)}
+.nav{display:flex;flex-direction:column;gap:2px;max-height:48vh;overflow:auto;padding-right:4px}
+.nav a{text-decoration:none;color:var(--side-dim);font-size:13px;padding:6px 10px;border-radius:8px;display:flex;gap:8px;align-items:center;transition:all .25s}
+.nav a i{font-style:normal;width:20px;flex:0 0 20px;opacity:.8}
+.nav a:hover{background:rgba(255,255,255,.1);color:var(--side-ink)}
+.nav a.on{background:var(--hl);color:#2b2a24;font-weight:700;transform:translateX(3px)}
+.nav a.done::after{content:"✓";margin-left:auto;font-size:12px;color:#8fe39b}
+.nav a.on.done::after{color:#2f6b3a}
+
+/* ── 主区：活页本 ── */
+main{position:relative;min-width:0;padding-left:38px}
+main::before{content:"";position:absolute;top:0;bottom:0;left:10px;width:2px;background:rgba(216,106,95,.32)}
+.hero{margin-bottom:30px}
+.hero .kicker{display:inline-block;font-size:12px;letter-spacing:2px;color:#fff;background:var(--red);border-radius:3px;padding:2px 10px;transform:rotate(-1.5deg)}
+.hero h1{font-size:clamp(28px,4.6vw,42px);margin:14px 0 6px;letter-spacing:1px}
+.hero h1 span{background:linear-gradient(transparent 58%,var(--hl) 58%);padding:0 4px}
+.hero p{margin:0;color:var(--dim)}
+.card{position:relative;background:var(--card);border:1px solid rgba(0,0,0,.09);border-radius:5px;margin:0 0 28px;
+  box-shadow:0 2px 0 rgba(0,0,0,.04),0 14px 26px -20px rgba(0,0,0,.4);
+  transition:opacity .5s var(--d,0ms),transform .75s cubic-bezier(.2,1.2,.3,1) var(--d,0ms),box-shadow .3s}
+.card.pre{opacity:0;transform:rotate(var(--rot,0deg)) translateY(34px)}
+.card.pre.in{opacity:1;transform:rotate(var(--rot,0deg))}
+.card.in:hover,.card.open{transform:rotate(0deg) translateY(-2px);box-shadow:0 3px 0 rgba(0,0,0,.05),0 20px 32px -22px rgba(0,0,0,.45);transition-delay:0s}
+.card::before{content:"";position:absolute;top:-11px;left:28px;width:88px;height:23px;background:rgba(255,230,128,.62);transform:rotate(-3deg);box-shadow:0 1px 2px rgba(0,0,0,.09)}
+.card-top{display:flex;align-items:center;gap:10px;padding:18px 20px 14px}
+.card-h{all:unset;flex:1;display:flex;align-items:center;gap:12px;cursor:pointer;min-width:0}
+.num{font-size:22px;font-weight:800;color:var(--red);font-family:"SF Mono",Menlo,monospace}
+.ttl{flex:1;font-size:18px;font-weight:700;min-width:0}
+.ttl .mono{font-size:14px;color:var(--dim);font-weight:500}
+.chev{width:9px;height:9px;border-right:2px solid var(--dim);border-bottom:2px solid var(--dim);transform:rotate(45deg);transition:transform .35s;flex:0 0 9px}
+.card.open .chev{transform:rotate(-135deg)}
+.quiz-btn{all:unset;cursor:pointer;flex:0 0 auto;font-size:13px;font-weight:700;color:var(--red-d);border:1.5px solid var(--red);border-radius:99px;padding:3px 13px;transition:all .25s}
+.quiz-btn:hover{background:var(--red);color:#fff;transform:translateY(-1px)}
+.quiz-btn.done{color:var(--ok);border-color:var(--ok)}
+.quiz-btn.done:hover{background:var(--ok);color:#fff}
+.card-b{display:grid;grid-template-rows:0fr;transition:grid-template-rows .5s cubic-bezier(.25,1,.3,1)}
+.card.open .card-b{grid-template-rows:1fr}
+.inner{overflow:hidden;min-height:0;padding:0 20px}
+.card.open .inner{padding-bottom:18px}
+.row{display:flex;gap:12px;margin-top:12px;align-items:flex-start}
+.tag{flex:0 0 42px;font-size:12px;font-weight:700;text-align:center;border-radius:3px;padding:3px 0;margin-top:3px;color:var(--ink);
+  background:linear-gradient(var(--hl),var(--hl)) no-repeat 0 62%/0% 62%,var(--note);transition:background-size .55s ease .12s}
+.card.open .tag{background-size:100% 62%,auto}
+.tag.warn{color:var(--red-d);background:linear-gradient(rgba(216,106,95,.28),rgba(216,106,95,.28)) no-repeat 0 62%/0% 62%,#fbe9e6}
+.card.open .tag.warn{background-size:100% 62%,auto}
+.row>*:last-child{flex:1;min-width:0}
+pre{margin:0;font-size:13.5px;line-height:1.75;white-space:pre-wrap;word-break:break-word}
+pre.fmt{background:#f6f2e7;border-radius:4px;padding:10px 14px}
+pre.ex{background:#fff;border:1px solid rgba(0,0,0,.09);border-left:3px solid var(--red);border-radius:4px;padding:10px 14px}
+.t-c{color:#9a927f}.t-k{color:var(--red-d);font-weight:700}.t-s{color:#8a6a12}.t-n{color:#4a6fa5}
+.pit{margin:0;font-size:14.5px}
+.pit b{color:var(--red-d)}
+code{background:#f3eee1;padding:1px 5px;border-radius:3px;font-size:13px}
+.foot{text-align:center;color:var(--dim);font-size:12px;margin-top:30px}
+
+/* ── 弹窗 ── */
+.modal{position:fixed;inset:0;z-index:90;display:grid;place-items:center;padding:20px}
+.modal[hidden]{display:none}
+.mask{position:absolute;inset:0;background:rgba(43,38,31,.55);backdrop-filter:blur(4px);animation:fade .25s}
+@keyframes fade{from{opacity:0}}
+.sheet{position:relative;width:min(620px,100%);max-height:88vh;overflow:auto;background:var(--card);border:1px solid rgba(0,0,0,.12);border-radius:6px;
+  box-shadow:0 30px 60px -20px rgba(0,0,0,.5);padding:26px 24px 18px;animation:pop .35s cubic-bezier(.2,1.3,.3,1)}
+@keyframes pop{from{opacity:0;transform:translateY(18px) rotate(-1.5deg) scale(.97)}}
+.sheet::before{content:"";position:absolute;top:-12px;left:50%;width:110px;height:26px;margin-left:-55px;background:rgba(255,230,128,.7);transform:rotate(-2deg);box-shadow:0 1px 2px rgba(0,0,0,.1)}
+.modal-x{all:unset;cursor:pointer;position:absolute;top:10px;right:14px;font-size:22px;line-height:1;color:var(--dim);padding:4px 8px;border-radius:6px}
+.modal-x:hover{background:var(--note);color:var(--ink)}
+.mhead{display:flex;align-items:center;gap:10px;margin-bottom:12px}
+.mhead .mk{font-size:12px;font-weight:700;color:#fff;background:var(--red);border-radius:3px;padding:2px 9px;transform:rotate(-1.5deg)}
+.mhead b{font-size:16px}
+.mhead .qidx{margin-left:auto;font-size:12px;color:var(--dim);font-family:"SF Mono",Menlo,monospace;padding-right:28px}
+.qtext{margin:0 0 10px;font-size:16px;font-weight:600}
+.qcode{background:#fff;border:1px solid rgba(0,0,0,.1);border-left:3px solid var(--red);border-radius:4px;padding:11px 14px;margin:0 0 14px;font-size:13.5px;line-height:1.75;white-space:pre-wrap;word-break:break-word}
+.qcode:empty{display:none}
+.qopts{display:flex;flex-direction:column;gap:8px}
+.opt{all:unset;cursor:pointer;display:flex;gap:10px;align-items:flex-start;padding:9px 12px;border:1px solid rgba(0,0,0,.12);border-radius:5px;font-size:14.5px;background:#fff;transition:all .2s}
+.opt:hover{background:var(--note);transform:translateX(3px)}
+.opt i{font-style:normal;flex:0 0 20px;height:20px;border-radius:50%;background:var(--note);display:grid;place-items:center;font-size:12px;font-weight:700;font-family:"SF Mono",Menlo,monospace}
+.opt.right{background:var(--ok-bg);border-color:var(--ok)}
+.opt.right i{background:var(--ok);color:#fff}
+.opt.wrong{background:#fbe9e6;border-color:var(--red)}
+.opt.wrong i{background:var(--red);color:#fff}
+.opt.lock{cursor:default}
+.opt.lock:hover{transform:none;background:#fff}
+.opt.lock.right:hover{background:var(--ok-bg)}
+.opt.lock.wrong:hover{background:#fbe9e6}
+.qfill{display:flex;gap:8px}
+.qfill[hidden]{display:none}
+.qfill input{flex:1;font:14px "SF Mono",Menlo,Consolas,monospace;padding:9px 12px;border:1.5px solid rgba(0,0,0,.16);border-radius:5px;background:#fff;color:var(--ink);outline:none;transition:border-color .2s}
+.qfill input:focus{border-color:var(--red)}
+.qfill input.right{border-color:var(--ok);background:var(--ok-bg)}
+.qfill input.wrong{border-color:var(--red);background:#fbe9e6}
+.qfill button{all:unset;cursor:pointer;font-size:14px;font-weight:700;color:#fff;background:var(--red);border-radius:5px;padding:0 18px;transition:filter .2s}
+.qfill button:hover{filter:brightness(1.1)}
+.qfb{margin-top:12px;font-size:14px;padding:10px 12px;border-radius:5px;display:none}
+.qfb.show{display:block;animation:rise .35s both}
+.qfb.right{background:var(--ok-bg);border-left:3px solid var(--ok)}
+.qfb.wrong{background:#fbe9e6;border-left:3px solid var(--red)}
+.qfb b{font-weight:700}
+.qfb.right b{color:#2f6b3a}.qfb.wrong b{color:var(--red-d)}
+.qfb .ans{display:block;margin-top:4px;font-family:"SF Mono",Menlo,monospace;font-size:13px}
+@keyframes rise{from{opacity:0;transform:translateY(6px)}}
+.mfoot{display:flex;align-items:center;gap:10px;margin-top:16px;padding-top:12px;border-top:1px dashed rgba(0,0,0,.14)}
+.mfoot button{all:unset;cursor:pointer;font-size:13px;color:var(--dim);border:1px solid rgba(0,0,0,.14);border-radius:99px;padding:4px 14px;transition:all .2s}
+.mfoot button:hover{color:var(--ink);border-color:var(--ink)}
+.mfoot .qdots{display:flex;gap:6px;margin:0 auto}
+.mfoot .qdots i{width:8px;height:8px;border-radius:50%;background:rgba(0,0,0,.14);cursor:pointer;transition:all .2s}
+.mfoot .qdots i.cur{background:var(--red);transform:scale(1.3)}
+.mfoot .qdots i.ok{background:var(--ok)}
+.mfoot .qdots i.no{background:var(--red);opacity:.55}
+.mfoot .retry{color:var(--red-d);border-color:var(--red)}
+.mfoot .retry[hidden]{display:none}
+
+.switcher{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);display:flex;gap:4px;max-width:calc(100vw - 20px);overflow:auto;background:rgba(255,254,249,.95);backdrop-filter:blur(8px);border:1px solid rgba(0,0,0,.1);border-radius:99px;padding:5px;z-index:60;box-shadow:0 8px 24px -14px rgba(0,0,0,.4)}
+.switcher a{text-decoration:none;color:var(--dim);font-size:13px;padding:6px 12px;border-radius:99px;white-space:nowrap;transition:all .25s}
+.switcher a:hover{background:var(--note);color:var(--ink)}
+.switcher a.on{background:var(--red);color:#fff}
+@media(max-width:920px){
+  .layout{grid-template-columns:1fr}
+  aside{position:static}
+  .nav{max-height:none;flex-direction:row;flex-wrap:wrap}
+  main{padding-left:26px}
+  .card-top{flex-wrap:wrap}
+}
+</style>
+</head>
+<body>
+<div class="progress"><i></i></div>
+
+<div class="layout">
+  <aside>
+    <span class="kicker">语法检查 · 自测</span>
+    <h1>Python 基础语法</h1>
+    <p>14 张知识卡 · 每张 3 道自测题</p>
+
+    <div class="ringwrap">
+      <svg class="ring" viewBox="0 0 100 100" aria-hidden="true">
+        <circle class="bg" cx="50" cy="50" r="42"/>
+        <circle class="fg" cx="50" cy="50" r="42"/>
+      </svg>
+      <div class="ringnum"><span id="right">0</span> / 42<small>答对的题</small></div>
+    </div>
+
+    <div class="btns">
+      <button id="openAll">全部展开</button>
+      <button id="closeAll">全部收起</button>
+    </div>
+
+    <nav class="nav" aria-label="语法点导航">
+      <a href="#c1" data-card="1"><i>①</i>注释</a>
+      <a href="#c2" data-card="2"><i>②</i>变量与赋值</a>
+      <a href="#c3" data-card="3"><i>③</i>算术运算符</a>
+      <a href="#c4" data-card="4"><i>④</i>比较运算符</a>
+      <a href="#c5" data-card="5"><i>⑤</i>逻辑运算符</a>
+      <a href="#c6" data-card="6"><i>⑥</i>判断</a>
+      <a href="#c7" data-card="7"><i>⑦</i>循环</a>
+      <a href="#c8" data-card="8"><i>⑧</i>循环</a>
+      <a href="#c9" data-card="9"><i>⑨</i>列表</a>
+      <a href="#c10" data-card="10"><i>⑩</i>字典</a>
+      <a href="#c11" data-card="11"><i>⑪</i>字符串与输出</a>
+      <a href="#c12" data-card="12"><i>⑫</i>函数</a>
+      <a href="#c13" data-card="13"><i>⑬</i>返回值</a>
+      <a href="#c14" data-card="14"><i>⑭</i>导入</a>
+    </nav>
+  </aside>
+
+  <main>
+    <header class="hero">
+      <span class="kicker">编程农场</span>
+      <h1><span>Python 基础语法检查</span></h1>
+      <p>点卡片看格式、例子、易错点；点「测一测」做 3 道题，边学边测</p>
+    </header>
+
+  <article class="card reveal" id="c1" style="--rot:-1.1deg">
+    <div class="card-top">
+      <button class="card-h" aria-expanded="false" aria-controls="b1">
+        <span class="num">①</span>
+        <span class="ttl">注释 <span class="mono">#</span></span>
+        <span class="chev" aria-hidden="true"></span>
+      </button>
+      <button class="quiz-btn" data-card="1" aria-haspopup="dialog">测一测</button>
+    </div>
+    <div class="card-b" id="b1"><div class="inner">
+      <div class="row"><span class="tag">格式</span><pre class="fmt"># 说明文字</pre></div>
+      <div class="row"><span class="tag">例子</span><pre class="ex"># 扫一整行，每格都收一次
+while True:
+    if can_harvest():
+        harvest()   # 能收就收
+    move(East)      # 往东走一格</pre></div>
+      <div class="row"><span class="tag warn">易错</span><p class="pit"><b>没有多行注释语法</b>——想写多行，每行都要加 <code>#</code>。</p></div>
+    </div></div>
+  </article>
+  <article class="card reveal" id="c2" style="--rot:0.8deg">
+    <div class="card-top">
+      <button class="card-h" aria-expanded="false" aria-controls="b2">
+        <span class="num">②</span>
+        <span class="ttl">变量与赋值 <span class="mono">=</span></span>
+        <span class="chev" aria-hidden="true"></span>
+      </button>
+      <button class="quiz-btn" data-card="2" aria-haspopup="dialog">测一测</button>
+    </div>
+    <div class="card-b" id="b2"><div class="inner">
+      <div class="row"><span class="tag">格式</span><pre class="fmt">名字 = 值</pre></div>
+      <div class="row"><span class="tag">例子</span><pre class="ex">size = get_world_size()  # 存起来
+count = 0                # 计数器归零
+count = count + 1        # 加 1 再存回去</pre></div>
+      <div class="row"><span class="tag warn">易错</span><p class="pit"><b><code>=</code> 是赋值，不是等于</b>（等于用 <code>==</code>）。<code>count = count + 1</code> 不能只写 <code>count + 1</code>。变量名不能以数字开头、不能有空格。</p></div>
+    </div></div>
+  </article>
+  <article class="card reveal" id="c3" style="--rot:-0.5deg">
+    <div class="card-top">
+      <button class="card-h" aria-expanded="false" aria-controls="b3">
+        <span class="num">③</span>
+        <span class="ttl">算术运算符</span>
+        <span class="chev" aria-hidden="true"></span>
+      </button>
+      <button class="quiz-btn" data-card="3" aria-haspopup="dialog">测一测</button>
+    </div>
+    <div class="card-b" id="b3"><div class="inner">
+      <div class="row"><span class="tag">格式</span><pre class="fmt">+  -  *  /  //  %  **</pre></div>
+      <div class="row"><span class="tag">例子</span><pre class="ex">half = size // 2   # 整除：7//2 = 3
+left = size % 2    # 取余：7%2 = 1
+pw = 2 ** 3        # 乘方：= 8</pre></div>
+      <div class="row"><span class="tag warn">易错</span><p class="pit"><b><code>/</code> 带小数，<code>//</code> 才是整数</b>（<code>7/2</code> 得 <code>3.5</code>）。<code>%</code> 是取余，不是百分号。</p></div>
+    </div></div>
+  </article>
+  <article class="card reveal" id="c4" style="--rot:1.2deg">
+    <div class="card-top">
+      <button class="card-h" aria-expanded="false" aria-controls="b4">
+        <span class="num">④</span>
+        <span class="ttl">比较运算符</span>
+        <span class="chev" aria-hidden="true"></span>
+      </button>
+      <button class="quiz-btn" data-card="4" aria-haspopup="dialog">测一测</button>
+    </div>
+    <div class="card-b" id="b4"><div class="inner">
+      <div class="row"><span class="tag">格式</span><pre class="fmt">==  !=  &gt;  &lt;  &gt;=  &lt;=  → True / False</pre></div>
+      <div class="row"><span class="tag">例子</span><pre class="ex">if num_items(Items.Carrot) &gt;= 50:
+    quick_print("够了")
+if get_pos_x() == 0:
+    quick_print("在最左一列")</pre></div>
+      <div class="row"><span class="tag warn">易错</span><p class="pit">判断相等用 <b><code>==</code></b>，赋值用 <b><code>=</code></b>。写反了不会报错，但逻辑全错——最易发现的 bug。</p></div>
+    </div></div>
+  </article>
+  <article class="card reveal" id="c5" style="--rot:-0.9deg">
+    <div class="card-top">
+      <button class="card-h" aria-expanded="false" aria-controls="b5">
+        <span class="num">⑤</span>
+        <span class="ttl">逻辑运算符</span>
+        <span class="chev" aria-hidden="true"></span>
+      </button>
+      <button class="quiz-btn" data-card="5" aria-haspopup="dialog">测一测</button>
+    </div>
+    <div class="card-b" id="b5"><div class="inner">
+      <div class="row"><span class="tag">格式</span><pre class="fmt">and 两个都要   or 一个就行   not 反过来</pre></div>
+      <div class="row"><span class="tag">例子</span><pre class="ex">if can_harvest() and get_water() &gt; 0.5:
+    harvest()
+if not can_move(North):
+    quick_print("北边走不通")</pre></div>
+      <div class="row"><span class="tag warn">易错</span><p class="pit"><b>每个条件都要写完整</b>——不能写 <code>if x == 1 or 2:</code>，要写 <code>if x == 1 or x == 2:</code>。</p></div>
+    </div></div>
+  </article>
+  <article class="card reveal" id="c6" style="--rot:0.6deg">
+    <div class="card-top">
+      <button class="card-h" aria-expanded="false" aria-controls="b6">
+        <span class="num">⑥</span>
+        <span class="ttl">判断 <span class="mono">if / elif / else</span></span>
+        <span class="chev" aria-hidden="true"></span>
+      </button>
+      <button class="quiz-btn" data-card="6" aria-haspopup="dialog">测一测</button>
+    </div>
+    <div class="card-b" id="b6"><div class="inner">
+      <div class="row"><span class="tag">格式</span><pre class="fmt">if 条件1:
+    ...
+elif 条件2:
+    ...
+else:
+    ...</pre></div>
+      <div class="row"><span class="tag">例子</span><pre class="ex">n = num_items(Items.Carrot)
+if n &gt;= 100:
+    quick_print("很多")
+elif n &gt;= 50:
+    quick_print("够用")
+else:
+    quick_print("不够")</pre></div>
+      <div class="row"><span class="tag warn">易错</span><p class="pit"><b>从上往下查</b>，找到一个成立的就跳过后面的。<code>elif</code> 可写多个，<code>else</code> 只能一个且在最后。每个条件后都要冒号。</p></div>
+    </div></div>
+  </article>
+  <article class="card reveal" id="c7" style="--rot:-1.3deg">
+    <div class="card-top">
+      <button class="card-h" aria-expanded="false" aria-controls="b7">
+        <span class="num">⑦</span>
+        <span class="ttl">循环 <span class="mono">while</span></span>
+        <span class="chev" aria-hidden="true"></span>
+      </button>
+      <button class="quiz-btn" data-card="7" aria-haspopup="dialog">测一测</button>
+    </div>
+    <div class="card-b" id="b7"><div class="inner">
+      <div class="row"><span class="tag">格式</span><pre class="fmt">while 条件:
+    循环体（缩进）</pre></div>
+      <div class="row"><span class="tag">例子</span><pre class="ex">count = 0
+while count &lt; 5:
+    harvest()
+    count = count + 1  # 少了这行死循环</pre></div>
+      <div class="row"><span class="tag warn">易错</span><p class="pit"><b>条件永远成立 = 死循环</b>。循环体里必须有一行让条件慢慢变成不成立的那一行。</p></div>
+    </div></div>
+  </article>
+  <article class="card reveal" id="c8" style="--rot:0.9deg">
+    <div class="card-top">
+      <button class="card-h" aria-expanded="false" aria-controls="b8">
+        <span class="num">⑧</span>
+        <span class="ttl">循环 <span class="mono">for 与 range()</span></span>
+        <span class="chev" aria-hidden="true"></span>
+      </button>
+      <button class="quiz-btn" data-card="8" aria-haspopup="dialog">测一测</button>
+    </div>
+    <div class="card-b" id="b8"><div class="inner">
+      <div class="row"><span class="tag">格式</span><pre class="fmt">for 变量 in range(次数):</pre></div>
+      <div class="row"><span class="tag">例子</span><pre class="ex">for row in range(get_world_size()):
+    for col in range(get_world_size()):
+        if can_harvest():
+            harvest()
+        move(East)
+    move(North)   # 一行扫完往上走</pre></div>
+      <div class="row"><span class="tag warn">易错</span><p class="pit"><b><code>range(3)</code> 是 <code>0,1,2</code>，不含 3</b>。想要 1 到 3 要写 <code>range(1, 4)</code>（头含尾不含）。</p></div>
+    </div></div>
+  </article>
+  <article class="card reveal" id="c9" style="--rot:-0.4deg">
+    <div class="card-top">
+      <button class="card-h" aria-expanded="false" aria-controls="b9">
+        <span class="num">⑨</span>
+        <span class="ttl">列表 <span class="mono">list</span></span>
+        <span class="chev" aria-hidden="true"></span>
+      </button>
+      <button class="quiz-btn" data-card="9" aria-haspopup="dialog">测一测</button>
+    </div>
+    <div class="card-b" id="b9"><div class="inner">
+      <div class="row"><span class="tag">格式</span><pre class="fmt">列表 = [a, b, c]    取 列表[0]
+长度 len(列表)       加 append(列表, 值)</pre></div>
+      <div class="row"><span class="tag">例子</span><pre class="ex">crops = [Entities.Grass, Entities.Carrot]
+quick_print(crops[0])   # 第 1 个
+quick_print(len(crops)) # 共几个
+append(crops, Entities.Tree)
+
+# 遍历列表：从第 1 个到最后一个
+for crop in crops:
+    plant(crop)
+    move(East)</pre></div>
+      <div class="row"><span class="tag warn">易错</span><p class="pit"><b>编号从 <code>0</code> 开始</b>，第 1 个是 <code>crops[0]</code>。<b><code>append</code> 是函数</b>，必须写 <code>append(列表, 值)</code>——<b>不能写 <code>crops.append(值)</code></b>，会报错。<b>遍历用 <code>for 变量 in 列表</code></b>，变量依次拿到每个元素。</p></div>
+    </div></div>
+  </article>
+  <article class="card reveal" id="c10" style="--rot:1.1deg">
+    <div class="card-top">
+      <button class="card-h" aria-expanded="false" aria-controls="b10">
+        <span class="num">⑩</span>
+        <span class="ttl">字典 <span class="mono">dict</span></span>
+        <span class="chev" aria-hidden="true"></span>
+      </button>
+      <button class="quiz-btn" data-card="10" aria-haspopup="dialog">测一测</button>
+    </div>
+    <div class="card-b" id="b10"><div class="inner">
+      <div class="row"><span class="tag">格式</span><pre class="fmt">空 {}              查 字典[键]
+写 字典[键] = 值    判断 键 in 字典
+取走 字典.pop(键)   条数 len(字典)</pre></div>
+      <div class="row"><span class="tag">例子</span><pre class="ex">companions = {}              # 空字典
+companions[(2, 1)] = Entities.Carrot
+if (2, 1) in companions:     # 有这个键
+    want = companions.pop((2, 1))
+for key in companions:       # 只给键
+    quick_print(key, companions[key])</pre></div>
+      <div class="row"><span class="tag warn">易错</span><p class="pit">游戏只有 <b><code>in</code> / <code>[]=</code> / <code>pop()</code> 和 <code>len()</code></b>，没有 <code>.items()</code>。<b><code>for</code> 遍历只给键</b>，要值必须再写 <code>字典[键]</code>。<b>字典无序</b>，不能记“第几个”——要顺序用列表。键可以是元组，<code>(2, 1)</code> 坐标能直接当键。</p></div>
+    </div></div>
+  </article>
+  <article class="card reveal" id="c11" style="--rot:-0.8deg">
+    <div class="card-top">
+      <button class="card-h" aria-expanded="false" aria-controls="b11">
+        <span class="num">⑪</span>
+        <span class="ttl">字符串与输出</span>
+        <span class="chev" aria-hidden="true"></span>
+      </button>
+      <button class="quiz-btn" data-card="11" aria-haspopup="dialog">测一测</button>
+    </div>
+    <div class="card-b" id="b11"><div class="inner">
+      <div class="row"><span class="tag">格式</span><pre class="fmt">quick_print("文字", 变量)</pre></div>
+      <div class="row"><span class="tag">例子</span><pre class="ex">quick_print("收完了")
+quick_print("苹果数 =", 12)  # 逗号自动加空格</pre></div>
+      <div class="row"><span class="tag warn">易错</span><p class="pit"><b>游戏不支持 f-string</b>，不能写 <code>f"苹果数 = {n}"</code>，要用逗号分隔。引号必须<b>英文</b>且<b>成对</b>，中文引号会报错。</p></div>
+    </div></div>
+  </article>
+  <article class="card reveal" id="c12" style="--rot:0.5deg">
+    <div class="card-top">
+      <button class="card-h" aria-expanded="false" aria-controls="b12">
+        <span class="num">⑫</span>
+        <span class="ttl">函数 <span class="mono">def 与参数</span></span>
+        <span class="chev" aria-hidden="true"></span>
+      </button>
+      <button class="quiz-btn" data-card="12" aria-haspopup="dialog">测一测</button>
+    </div>
+    <div class="card-b" id="b12"><div class="inner">
+      <div class="row"><span class="tag">格式</span><pre class="fmt">def 函数名(参数1, 参数2):
+    函数体（缩进）</pre></div>
+      <div class="row"><span class="tag">例子</span><pre class="ex">def goto(x, y):
+    while get_pos_x() != x:
+        if get_pos_x() &lt; x:
+            move(East)
+        else:
+            move(West)
+    # ... y 方向同理 ...
+
+goto(2, 3)   # 调用：x=2, y=3
+goto(0, 0)   # 同一段代码，填不同值</pre></div>
+      <div class="row"><span class="tag warn">易错</span><p class="pit"><b><code>def</code> 只是把函数造好，写了它一个动作都不执行</b>——必须再写一行调用。<code>def</code> 要写在调用<b>之前</b>。参数顺序不能错。</p></div>
+    </div></div>
+  </article>
+  <article class="card reveal" id="c13" style="--rot:-1.2deg">
+    <div class="card-top">
+      <button class="card-h" aria-expanded="false" aria-controls="b13">
+        <span class="num">⑬</span>
+        <span class="ttl">返回值 <span class="mono">return</span></span>
+        <span class="chev" aria-hidden="true"></span>
+      </button>
+      <button class="quiz-btn" data-card="13" aria-haspopup="dialog">测一测</button>
+    </div>
+    <div class="card-b" id="b13"><div class="inner">
+      <div class="row"><span class="tag">格式</span><pre class="fmt">return 值</pre></div>
+      <div class="row"><span class="tag">例子</span><pre class="ex">def can_go(direction):
+    return can_move(direction)
+
+if can_go(North):   # 有返回值就能进 if
+    move(North)</pre></div>
+      <div class="row"><span class="tag warn">易错</span><p class="pit"><b><code>return</code> 一执行，函数立刻结束</b>，后面的代码不会跑。<b>没写 <code>return</code> 的函数不能放进 <code>if</code> 里判断</b>。你早就在用返回值了：<code>can_harvest()</code>、<code>move()</code> 都会交回结果。</p></div>
+    </div></div>
+  </article>
+  <article class="card reveal" id="c14" style="--rot:0.7deg">
+    <div class="card-top">
+      <button class="card-h" aria-expanded="false" aria-controls="b14">
+        <span class="num">⑭</span>
+        <span class="ttl">导入 <span class="mono">import</span></span>
+        <span class="chev" aria-hidden="true"></span>
+      </button>
+      <button class="quiz-btn" data-card="14" aria-haspopup="dialog">测一测</button>
+    </div>
+    <div class="card-b" id="b14"><div class="inner">
+      <div class="row"><span class="tag">格式</span><pre class="fmt">import 文件名
+文件名.函数()</pre></div>
+      <div class="row"><span class="tag">例子</span><pre class="ex"># 另一个代码窗口，文件名 tools
+def goto(x, y):
+    ...
+
+# 主文件
+import tools
+tools.goto(2, 3)   # 必须带文件名</pre></div>
+      <div class="row"><span class="tag warn">易错</span><p class="pit"><b>只能 import 你自己在游戏里另开的代码窗口</b>，不能 <code>import math</code>。文件名要完全一致、<b>不带 <code>.py</code></b>。调用必须带文件名。需先解锁科技「导入」。</p></div>
+    </div></div>
+  </article>
+
+    <p class="foot">内容与打印版一致 · 自测题为本页新增</p>
+  </main>
+</div>
+
+<div class="modal" id="modal" hidden>
+  <div class="mask" id="mask"></div>
+  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="mq">
+    <button class="modal-x" id="mx" aria-label="关闭">×</button>
+    <div class="mhead"><span class="mk">测一测</span><b id="mq"></b><span class="qidx" id="qidx"></span></div>
+    <p class="qtext" id="qtext"></p>
+    <pre class="qcode" id="qcode"></pre>
+    <div class="qopts" id="qopts"></div>
+    <div class="qfill" id="qfill" hidden>
+      <input id="qinput" type="text" placeholder="在这里填答案，回车或点检查" autocomplete="off" spellcheck="false" aria-label="填空答案">
+      <button id="qcheck">检查</button>
+    </div>
+    <div class="qfb" id="qfb"></div>
+    <div class="mfoot">
+      <button id="qprev">上一题</button>
+      <span class="qdots" id="qdots"></span>
+      <button class="retry" id="qretry" hidden>再试一次</button>
+      <button id="qnext">下一题</button>
+    </div>
+  </div>
+</div>
+
+<script>
+
+const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+
+// 代码高亮：注释 / 关键字 / 字符串 / 数字
+function hl(src) {
+  const e = s => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+  return src.split('\n').map(line => {
+    const i = line.indexOf('#');
+    const code = i >= 0 ? line.slice(0, i) : line;
+    const cm = i >= 0 ? line.slice(i) : '';
+    const html = e(code)
+      .replace(/("[^"]*")/g, '<span class="t-s">$1</span>')
+      .replace(/\b(while|if|elif|else|for|in|def|return|import|and|or|not|True|False)\b/g, '<span class="t-k">$1</span>')
+      .replace(/\b(\d+(?:\.\d+)?)\b/g, '<span class="t-n">$1</span>');
+    return html + (cm ? '<span class="t-c">' + e(cm) + '</span>' : '');
+  }).join('\n');
+}
+$$('pre.ex, pre.fmt').forEach(p => { p.innerHTML = hl(p.textContent); });
+
+// 折叠
+$$('.card-h').forEach(btn => {
+  btn.addEventListener('click', () => {
+    const card = btn.closest('.card');
+    const open = btn.getAttribute('aria-expanded') !== 'true';
+    btn.setAttribute('aria-expanded', open);
+    card.classList.toggle('open', open);
+    document.dispatchEvent(new CustomEvent('cardtoggle', { detail: { card, open } }));
+  });
+});
+
+// 滚动渐入：默认可见，JS 就绪后才隐藏未进入视口的卡片（JS 失效也不会白屏）
+const io = new IntersectionObserver(es => es.forEach(en => {
+  if (en.isIntersecting) { en.target.classList.add('in'); io.unobserve(en.target); }
+}), { threshold: 0.05 });
+$$('.reveal').forEach((el, i) => { el.style.setProperty('--d', (i % 5) * 70 + 'ms'); el.classList.add('pre'); io.observe(el); });
+// 兜底：1 秒后仍在视口内的卡片直接显示
+setTimeout(() => $$('.reveal.pre:not(.in)').forEach(el => {
+  const r = el.getBoundingClientRect();
+  if (r.top < innerHeight && r.bottom > 0) el.classList.add('in');
+}), 1000);
+
+// 顶部进度条
+const bar = document.querySelector('.progress i');
+addEventListener('scroll', () => {
+  const h = document.documentElement;
+  const p = h.scrollTop / ((h.scrollHeight - h.clientHeight) || 1);
+  if (bar) bar.style.transform = 'scaleX(' + p + ')';
+}, { passive: true });
+
+const Q = {"1": [{"t": "c", "q": "程序运行后输出什么？", "code": "# quick_print(\"A\")\nquick_print(\"B\")", "opts": ["A 和 B 都输出", "只输出 B", "什么都不输出", "报错"], "a": 1, "exp": "# 后面的内容是注释，程序不会执行，所以第一行被忽略，只输出 B。"}, {"t": "f", "q": "在横线处填什么，才能让「收一格」变成注释？", "code": "____ 收一格\nharvest()", "ans": ["#"], "exp": "注释以 # 开头。"}, {"t": "f", "q": "想让第二行也是注释，横线填什么？", "code": "# 第一行说明\n____ 第二行说明\nquick_print(\"hi\")", "ans": ["#"], "exp": "没有多行注释语法，每一行都要单独加 #。"}], "2": [{"t": "c", "q": "程序运行后输出什么？", "code": "count = 0\ncount = count + 1\ncount = count + 1\nquick_print(count)", "opts": ["0", "1", "2", "3"], "a": 2, "exp": "count 从 0 开始，加了两次 1，最后是 2。"}, {"t": "f", "q": "想输出 5，横线填什么？", "code": "size = 5\nquick_print(____)", "ans": ["size"], "exp": "变量名直接写，不要加引号。"}, {"t": "c", "q": "程序运行后输出什么？", "code": "x = 3\nx = x + 2\nquick_print(x)", "opts": ["3", "5", "报错", "2"], "a": 1, "exp": "x = x + 2 表示把 x 的值加 2 再存回 x，所以是 5。"}], "3": [{"t": "c", "q": "程序运行后输出什么？", "code": "quick_print(7 // 2, 7 % 2)", "opts": ["3 1", "3.5 1", "3 3", "4 1"], "a": 0, "exp": "// 是整除，7 // 2 得 3；% 是取余，7 % 2 得 1。"}, {"t": "f", "q": "想输出 8，横线填什么？", "code": "quick_print(2 ** ____)", "ans": ["3"], "exp": "2 ** 3 表示 2 的 3 次方，得 8。"}, {"t": "c", "q": "程序运行后输出什么？", "code": "quick_print(7 / 2)", "opts": ["3", "3.5", "4", "1"], "a": 1, "exp": "/ 带小数，7 / 2 得 3.5；想要整数要用 //。"}], "4": [{"t": "c", "q": "程序运行后输出什么？", "code": "quick_print(5 >= 5)", "opts": ["True", "False", "5", "报错"], "a": 0, "exp": ">= 是「大于等于」，5 等于 5 也成立，所以是 True。"}, {"t": "f", "q": "想判断「x 等于 0」，横线填什么？", "code": "if get_pos_x() ____ 0:\n    quick_print(\"在最左一列\")", "ans": ["=="], "exp": "判断相等用 ==，单个 = 是赋值。"}, {"t": "c", "q": "这段程序会怎样？", "code": "x = 3\nif x = 3:\n    quick_print(\"三\")", "opts": ["输出 三", "什么都不输出", "报错", "输出 3"], "a": 2, "exp": "if 的条件里不能用 = 赋值，只能用 == 比较，会直接报语法错误。"}], "5": [{"t": "c", "q": "已知 can_harvest() 为 True、get_water() 为 0.3，程序会怎样？", "code": "if can_harvest() and get_water() > 0.5:\n    harvest()", "opts": ["执行 harvest()", "不执行", "报错", "执行两次"], "a": 1, "exp": "and 要求两个条件都成立。0.3 不大于 0.5，所以不执行。"}, {"t": "f", "q": "想「任一成立就执行」，横线填什么？", "code": "if x == 1 ____ x == 2:\n    quick_print(\"是 1 或 2\")", "ans": ["or"], "exp": "or 表示一个成立就行；and 要求两个都成立。"}, {"t": "c", "q": "已知 can_move(North) 为 False，输出什么？", "code": "quick_print(not can_move(North))", "opts": ["True", "False", "North", "报错"], "a": 0, "exp": "not 把结果反过来，False 变成 True。"}], "6": [{"t": "c", "q": "程序运行后输出什么？", "code": "n = 60\nif n >= 100:\n    quick_print(\"很多\")\nelif n >= 50:\n    quick_print(\"够用\")\nelse:\n    quick_print(\"不够\")", "opts": ["很多", "够用", "不够", "很多和够用"], "a": 1, "exp": "从上往下查：n >= 100 不成立，n >= 50 成立，输出「够用」后就跳过后面的。"}, {"t": "f", "q": "想让第二个条件接在第一个后面，横线填什么？", "code": "n = 20\nif n >= 50:\n    quick_print(\"够用\")\n____ n >= 20:\n    quick_print(\"刚好\")", "ans": ["elif"], "exp": "elif 表示「否则如果」，必须紧跟在 if 之后。"}, {"t": "c", "q": "else 能写几个、放在哪里？", "code": "", "opts": ["可以写多个，放在最后", "只能一个，放在最后", "只能一个，放在最前", "随便写"], "a": 1, "exp": "else 只能有一个且必须在最后；elif 可以写多个。"}], "7": [{"t": "c", "q": "程序运行后输出什么？", "code": "count = 0\nwhile count < 3:\n    quick_print(count)\n    count = count + 1", "opts": ["0 1 2", "1 2 3", "0 1 2 3", "什么都不输出"], "a": 0, "exp": "count 从 0 开始，条件 count < 3 成立时打印；count 变成 3 后退出循环。"}, {"t": "f", "q": "想让它循环 5 次后停下，横线填什么？", "code": "count = 0\nwhile count < 5:\n    harvest()\n    count = count ____ 1", "ans": ["+"], "exp": "循环体里必须有一行让条件慢慢变成不成立，否则死循环。"}, {"t": "c", "q": "while 的条件永远成立会怎样？", "code": "", "opts": ["程序自动停止", "死循环，一直转", "报语法错误", "只执行一次"], "a": 1, "exp": "循环体里没有让条件变化的那一行，就会死循环。"}], "8": [{"t": "c", "q": "程序运行后输出什么？", "code": "for i in range(3):\n    quick_print(i)", "opts": ["0 1 2", "1 2 3", "0 1 2 3", "3"], "a": 0, "exp": "range(3) 产生 0、1、2，不包含 3。"}, {"t": "f", "q": "想正好打印 4 次，横线填什么？", "code": "for i in range(____):\n    quick_print(\"hi\")", "ans": ["4"], "exp": "range(4) 产生 0 到 3，一共循环 4 次。"}, {"t": "c", "q": "range(1, 4) 会产生哪些数字？", "code": "", "opts": ["1 2 3 4", "1 2 3", "0 1 2 3", "2 3 4"], "a": 1, "exp": "头含尾不含：从 1 开始，到 4 之前停下，所以是 1、2、3。"}], "9": [{"t": "c", "q": "程序运行后输出什么？", "code": "crops = [Entities.Grass, Entities.Carrot]\nquick_print(crops[1])", "opts": ["Entities.Grass", "Entities.Carrot", "1", "报错"], "a": 1, "exp": "编号从 0 开始：crops[0] 是 Grass，crops[1] 是 Carrot。"}, {"t": "f", "q": "想往列表末尾加一个，横线填什么？", "code": "crops = [Entities.Grass]\n____(crops, Entities.Carrot)\nquick_print(len(crops))", "ans": ["append"], "exp": "append 是函数，必须写 append(列表, 值)，不能写 crops.append(值)。"}, {"t": "c", "q": "这段代码在做什么？", "code": "for crop in crops:\n    plant(crop)", "opts": ["把列表里每个元素依次种下去", "只种第一个", "把同一个种 3 次", "报错"], "a": 0, "exp": "for 变量 in 列表 会依次把每个元素交给变量，循环体里就能逐个处理。"}], "10": [{"t": "c", "q": "程序运行后输出什么？", "code": "d = {}\nd[(2, 1)] = Entities.Carrot\nquick_print((2, 1) in d)", "opts": ["True", "False", "Entities.Carrot", "报错"], "a": 0, "exp": "写进去之后，用 in 判断这个键在不在，返回 True。"}, {"t": "f", "q": "想取出值并删掉这一条，横线填什么？", "code": "d = {}\nd[(2, 1)] = Entities.Carrot\nwant = d.____((2, 1))", "ans": ["pop"], "exp": "pop(键) 会取出值并把这一条从字典里删掉。"}, {"t": "c", "q": "遍历字典时，key 拿到的是什么？", "code": "for key in d:\n    quick_print(key)", "opts": ["只有键", "键和值", "只有值", "报错"], "a": 0, "exp": "for 遍历字典只给键，要值必须再写一次 d[key]。"}], "11": [{"t": "c", "q": "程序运行后输出什么？", "code": "quick_print(\"苹果数 =\", 12)", "opts": ["苹果数 = 12", "苹果数 =12", "苹果数 = \"12\"", "报错"], "a": 0, "exp": "逗号分隔会自动加一个空格，所以是「苹果数 = 12」。"}, {"t": "f", "q": "想打印出 n 的值 12，横线填什么？", "code": "n = 12\nquick_print(\"n =\", ____)", "ans": ["n"], "exp": "变量直接写，不要加引号；游戏也不支持 f-string。"}, {"t": "c", "q": "下面哪一行会报错？", "code": "", "opts": ["quick_print(\"hi\")", "quick_print(f\"n = {n}\")", "quick_print(\"n =\", n)", "quick_print(1)"], "a": 1, "exp": "游戏不支持 f-string，要用逗号分隔多个内容。"}], "12": [{"t": "c", "q": "只写了这些代码、没有别的调用，程序会怎样？", "code": "def goto(x, y):\n    while get_pos_x() != x:\n        if get_pos_x() < x:\n            move(East)\n        else:\n            move(West)", "opts": ["什么都没发生", "会走到 (2, 3)", "报 NameError", "死循环"], "a": 0, "exp": "def 只是把函数造好，写了它一个动作都不执行——必须再写一行调用。"}, {"t": "f", "q": "想让 x 等于 2，横线填什么？", "code": "def goto(x, y):\n    ...\ngoto(____, 3)", "ans": ["2"], "exp": "参数按顺序填：第一个是 x，第二个是 y。"}, {"t": "c", "q": "def 应该写在哪里？", "code": "", "opts": ["必须写在调用之前", "写在调用之后也行", "随便放", "只能写在文件最后"], "a": 0, "exp": "程序从上往下执行，def 要写在调用它的那一行之前。"}], "13": [{"t": "c", "q": "quick_print 那一行会执行吗？", "code": "def check():\n    return can_harvest()\n    quick_print(\"这一行\")", "opts": ["不会，return 一执行函数就结束", "会", "报语法错误", "执行两次"], "a": 0, "exp": "return 一执行，函数立刻结束，它后面的代码不会再跑。"}, {"t": "f", "q": "想让这个函数交回 can_move 的结果，横线填什么？", "code": "def can_go(direction):\n    ____ can_move(direction)", "ans": ["return"], "exp": "没写 return 的函数不能放进 if 里判断。"}, {"t": "c", "q": "move(East) 走不动时会返回什么？", "code": "", "opts": ["False", "True", "None", "报错"], "a": 0, "exp": "move() 会交回 True 或 False，走不动时是 False——你早就在用返回值了。"}], "14": [{"t": "c", "q": "调用时为什么要写 tools. ？", "code": "import tools\ntools.goto(2, 3)", "opts": ["必须带文件名，否则报 NameError", "只是习惯", "不写也行", "为了加快速度"], "a": 0, "exp": "导入之后，调用必须带上文件名。"}, {"t": "f", "q": "另一个代码窗口叫 tools，横线填什么？", "code": "import ____\ntools.goto(2, 3)", "ans": ["tools"], "exp": "文件名要完全一致，并且不带 .py。"}, {"t": "c", "q": "下面哪一行一定会失败？", "code": "", "opts": ["import math", "import tools", "import farm", "import helper"], "a": 0, "exp": "只能 import 你自己在游戏里另开的代码窗口，不能导入标准库；其余三个只要有对应窗口就能用。"}]};
+const KEY = 'farm_syntax_quiz_v1';
+let store = {};
+try { store = JSON.parse(localStorage.getItem(KEY) || '{}'); } catch (e) {}
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(store)); } catch (e) {} };
+const qk = (c, i) => c + '-' + i;
+const TOTAL = 42;
+
+// 进度环 + 导航打点 + 按钮状态
+const fg = document.querySelector('.ring .fg');
+const rightEl = document.getElementById('right');
+function refresh() {
+  let n = 0;
+  const per = {};
+  Object.keys(store).forEach(k => {
+    if (!store[k]) return;
+    n++;
+    per[k.split('-')[0]] = true;
+  });
+  rightEl.textContent = n;
+  fg.style.strokeDashoffset = 264 - 264 * n / TOTAL;
+  $$('.nav a').forEach(a => a.classList.toggle('done', !!per[a.dataset.card]));
+  $$('.quiz-btn').forEach(b => b.classList.toggle('done', !!per[b.dataset.card]));
+}
+refresh();
+
+// 全部展开 / 收起
+function setAll(open) {
+  $$('.card').forEach(c => {
+    c.querySelector('.card-h').setAttribute('aria-expanded', open);
+    c.classList.toggle('open', open);
+  });
+}
+document.getElementById('openAll').addEventListener('click', () => setAll(true));
+document.getElementById('closeAll').addEventListener('click', () => setAll(false));
+
+// 侧栏 scrollspy
+const navs = $$('.nav a');
+function spy() {
+  let cur = 0;
+  $$('.card').forEach((c, i) => { if (c.getBoundingClientRect().top < 170) cur = i; });
+  navs.forEach((a, i) => a.classList.toggle('on', i === cur));
+}
+addEventListener('scroll', spy, { passive: true });
+spy();
+
+// ── 自测弹窗 ──
+const $ = id => document.getElementById(id);
+const modal = $('modal');
+let cur = { card: 0, idx: 0 };
+
+function openQuiz(c) {
+  cur = { card: c, idx: 0 };
+  render();
+  modal.hidden = false;
+  document.body.style.overflow = 'hidden';
+  const first = modal.querySelector('.opt, #qinput');
+  if (first) first.focus();
+}
+function closeQuiz() {
+  modal.hidden = true;
+  document.body.style.overflow = '';
+}
+
+const norm = s => s.replace(/\s+/g, '').replace(/（/g, '(').replace(/）/g, ')').toLowerCase();
+
+function render() {
+  const qs = Q[cur.card], q = qs[cur.idx];
+  const res = store[qk(cur.card, cur.idx)];
+  const answered = res !== undefined;
+
+  $('mq').textContent = qs.title;
+  $('qidx').textContent = (cur.idx + 1) + ' / ' + qs.length;
+  $('qtext').textContent = q.q;
+  $('qcode').innerHTML = q.code ? hl(q.code) : '';
+  $('qfb').className = 'qfb';
+
+  // 选择题
+  const opts = $('qopts');
+  opts.innerHTML = '';
+  if (q.t === 'c') {
+    $('qfill').hidden = true;
+    q.opts.forEach((text, i) => {
+      const b = document.createElement('button');
+      b.className = 'opt';
+      b.innerHTML = '<i>' + 'ABCD'[i] + '</i><span></span>';
+      b.lastChild.textContent = text;
+      if (answered) {
+        b.classList.add('lock');
+        if (i === q.a) b.classList.add('right');
+        else if (i === res.pick) b.classList.add('wrong');
+      } else {
+        b.addEventListener('click', () => answer(i));
+      }
+      opts.appendChild(b);
+    });
+  } else {
+    // 填空题
+    opts.innerHTML = '';
+    $('qfill').hidden = false;
+    const input = $('qinput');
+    input.className = '';
+    input.disabled = answered;
+    input.value = answered ? (res.typed || '') : '';
+    if (answered) input.classList.add(res.ok ? 'right' : 'wrong');
+    $('qcheck').style.display = answered ? 'none' : '';
+  }
+
+  if (answered) {
+    const fb = $('qfb');
+    fb.className = 'qfb show ' + (res.ok ? 'right' : 'wrong');
+    fb.innerHTML = '<b>' + (res.ok ? '答对了' : '答错了') + '</b>　' + q.exp;
+    if (q.t === 'f') {
+      const a = document.createElement('span');
+      a.className = 'ans';
+      a.textContent = '正确答案：' + q.ans[0];
+      fb.appendChild(a);
+    }
+  }
+
+  $('qretry').hidden = !(answered && !res.ok);
+  $('qprev').disabled = cur.idx === 0;
+  $('qnext').textContent = cur.idx === qs.length - 1 ? '完成' : '下一题';
+
+  const dots = $('qdots');
+  dots.innerHTML = '';
+  qs.forEach((_, i) => {
+    const d = document.createElement('i');
+    const r = store[qk(cur.card, i)];
+    if (i === cur.idx) d.classList.add('cur');
+    if (r !== undefined) d.classList.add(r.ok ? 'ok' : 'no');
+    d.addEventListener('click', () => { cur.idx = i; render(); });
+    dots.appendChild(d);
+  });
+}
+
+function answer(pick, typed) {
+  const q = Q[cur.card][cur.idx];
+  const ok = q.t === 'c' ? pick === q.a : q.ans.some(a => norm(a) === norm(typed || ''));
+  store[qk(cur.card, cur.idx)] = { ok, pick, typed };
+  save();
+  refresh();
+  render();
+}
+
+$('qcheck').addEventListener('click', () => {
+  const v = $('qinput').value.trim();
+  if (v) answer(-1, v);
+});
+$('qinput').addEventListener('keydown', e => {
+  if (e.key === 'Enter') { const v = e.target.value.trim(); if (v) answer(-1, v); }
+});
+$('qretry').addEventListener('click', () => {
+  delete store[qk(cur.card, cur.idx)];
+  save();
+  refresh();
+  render();
+  const input = $('qinput');
+  if (!input.closest('[hidden]')) input.focus();
+});
+$('qprev').addEventListener('click', () => { if (cur.idx > 0) { cur.idx--; render(); } });
+$('qnext').addEventListener('click', () => {
+  const qs = Q[cur.card];
+  if (cur.idx < qs.length - 1) { cur.idx++; render(); } else closeQuiz();
+});
+$('mx').addEventListener('click', closeQuiz);
+$('mask').addEventListener('click', closeQuiz);
+addEventListener('keydown', e => {
+  if (modal.hidden) return;
+  if (e.key === 'Escape') closeQuiz();
+});
+$$('.quiz-btn').forEach(b => b.addEventListener('click', () => openQuiz(+b.dataset.card)));
+
+// 给每组题补上标题，供弹窗抬头显示
+Object.keys(Q).forEach(k => { Q[k].title = {"1": "① 注释", "2": "② 变量与赋值", "3": "③ 算术运算符", "4": "④ 比较运算符", "5": "⑤ 逻辑运算符", "6": "⑥ 判断", "7": "⑦ 循环", "8": "⑧ 循环", "9": "⑨ 列表", "10": "⑩ 字典", "11": "⑪ 字符串与输出", "12": "⑫ 函数", "13": "⑬ 返回值", "14": "⑭ 导入"}[k]; });
+</script>
+</body>
+</html>
