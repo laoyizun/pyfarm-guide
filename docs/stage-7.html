@@ -143,82 +143,45 @@ spawn_drone(child)
     <div class="order-card">
       <div class="order-card-head">
         <span class="order-tag">订单 2</span>
-        <h3>开满为止：学会看返回值</h3>
+        <h3>流水线：一个在种，一个跟在后面查</h3>
       </div>
       <div class="order-req">
         <b>📋 客户要求</b>
-        主角要把田<strong>整个包下来</strong>：能派出去的就派，派不出去（<code>spawn_drone</code> 返回 <code>None</code>）<strong>那部分主角自己干</strong>。
+        这次要凑<strong>巨型南瓜</strong>——硬条件是<strong>全场都种满了才能开始收</strong>。<br>
+        这次不要"等对方到齐"，改成<strong>流水线</strong>：<strong>主角负责种</strong>，<strong>子机等一会再出发</strong>，跟在后面把每一格的南瓜<strong>检查一遍</strong>——好的跳过，烂的补种。
         <br><br>
-        你现在上限是 2，所以<strong>只有第 1 台能派出去，第 2 台就派不成了</strong>——正好用来体会"满了会返回 None"。
-      </div>
-      <div class="order-must">
-        <span class="order-must-chip">必须用 num_drones()</span>
-        <span class="order-must-chip">必须用 max_drones()</span>
-        <span class="order-must-chip">必须判断 None</span>
-        <span class="order-must-chip">用 if h: 判断成功</span>
-      </div>
-      <p class="tip-task"><code>if h:</code> 是 Python 判断"不是 None"的简洁写法——<strong>空的列表、0、False 都不算数，只有 None 会被当成失败</strong>。</p>
-    </div>
-
-    <div class="order-card">
-      <div class="order-card-head">
-        <span class="order-tag">订单 3</span>
-        <h3>分阶段干活：等对方到齐</h3>
-      </div>
-      <div class="order-req">
-        <b>📋 客户要求</b>
-        这次要凑<strong>巨型南瓜</strong>——但有个硬条件：<strong>全场都种满了才能开始收</strong>。<br>
-        所以要分两个阶段：<strong>阶段一</strong>，主角和子机各去种自己那几列；<strong>阶段二</strong>，主角<strong>等子机种完</strong>，再统一进"查烂格 → 补种 → 收"。
+        子机补种完要<strong>再等新南瓜长熟、再查一遍</strong>，一直循环到<strong>整片田全是好南瓜</strong>，然后 <code>return</code> 告诉主角；主角用 <code>wait_for</code> 拿到这句"全好了"，才统一收。
       </div>
       <div class="order-must">
         <span class="order-must-chip">必须用 wait_for()</span>
-        <span class="order-must-chip">必须分阶段</span>
+        <span class="order-must-chip">必须分流水线（错开出发）</span>
+        <span class="order-must-chip">必须循环检查到全合格</span>
         <span class="order-must-chip">必须处理 None</span>
         <span class="order-must-chip">子函数必须有 return</span>
       </div>
-      <p class="tip-task"><strong>这才是"同步"的真正意思</strong>——不是"同时跑"，而是"<strong>等对方到齐再继续</strong>"。多无人机的价值一半在这里：<strong>干活是并行的，但阶段必须对齐</strong>。</p>
+      <p class="tip-task"><strong>怎么判断好坏</strong>：用 <code>get_entity_type() == Entities.Dead_Pumpkin</code> 直接认烂格。<strong>别用 <code>can_harvest()</code></strong>——它返回 <code>False</code> 有两种可能（烂了 / 还没长熟），会把没熟的好苗当成烂格补种。<br><strong>"等一会"怎么实现</strong>：游戏里<strong>没有 <code>wait()</code></strong>，所以子机不靠计时，而是<strong>观察环境</strong>——脚下还没有南瓜就原地空转，等主角种过来。<br><strong>为什么必须循环</strong>：补种的新南瓜要时间长熟，长熟时又可能枯死一批，所以要循环查到某一轮没发现烂格。<br>这才是多无人机真正的价值：<strong>干活是并行的，但节奏要错开</strong>。</p>
     </div>
 
     <div class="order-card">
       <div class="order-card-head">
-        <span class="order-tag">订单 4</span>
-        <h3>切块并行：两种切法做个对比</h3>
+        <span class="order-tag">订单 3 · 终章</span>
+        <h3>两台无人机一起闯一座大迷宫</h3>
       </div>
       <div class="order-req">
         <b>📋 客户要求</b>
-        田大了（比如 10×10），一个人扫太慢。同样是"两台机器分活"，要求<strong>两种切法都实现一遍</strong>，然后<strong>比一比</strong>：
-        <ul>
-          <li><strong>方式 A · 切竖条</strong>：一台管左半边几列，一台管右半边几列。</li>
-          <li><strong>方式 B · 切方块</strong>：一台管左上半区，一台管右下半区。</li>
-        </ul>
-        参数要告诉每台"你负责哪一块"——<strong>用参数传，不用全局变量</strong>。
-      </div>
-      <div class="order-must">
-        <span class="order-must-chip">必须用参数传范围</span>
-        <span class="order-must-chip">必须处理边界不越界</span>
-        <span class="order-must-chip">必须做对比实验</span>
-        <span class="order-must-chip">不能靠共享列表传任务</span>
-      </div>
-      <p class="tip-task">这一关的核心是<strong>对比实验</strong>——学生亲眼看到"任务切分"的收益。切分粒度（每台干多少）是<strong>设计决策</strong>，不是唯一答案。</p>
-    </div>
-
-    <div class="order-card">
-      <div class="order-card-head">
-        <span class="order-tag">订单 5 · 终章</span>
-        <h3>两台无人机各解一座小迷宫</h3>
-      </div>
-      <div class="order-req">
-        <b>📋 客户要求</b>
-        S6 是"一台无人机解一座大迷宫"。现在有了多无人机——<strong>改成主角和子机各解一座 4×4 小迷宫</strong>，而不是 1 台解 8×8 大迷宫。<br>
-        每台解完<strong>把自己赚到的金币数 return 回去</strong>，主角用 <code>wait_for</code> <strong>把战果加起来</strong>。
+        S6 是"一台无人机解一座小迷宫"。现在田变大了，迷宫也要<strong>盖满全场</strong>——一台走太慢。<br>
+        这次<strong>两台无人机同时出发</strong>：<strong>主角靠左走</strong>，<strong>子机靠右走</strong>，各自把自己那一侧探完。
+        <br><br>
+        宝箱<strong>只有一份</strong>，谁先走到谁收；收完迷宫就消失，所以<strong>另一台要能发现脚下迷宫没了就停下</strong>。两台各自 <code>return</code> 自己的战果，主角用 <code>wait_for</code> <strong>把战果加起来</strong>。
       </div>
       <div class="order-must">
         <span class="order-must-chip">必须用 spawn_drone + 参数</span>
+        <span class="order-must-chip">必须两台同时在迷宫里</span>
+        <span class="order-must-chip">另一台要能发现迷宫消失</span>
         <span class="order-must-chip">子函数必须 return 值</span>
         <span class="order-must-chip">必须用 wait_for 汇总</span>
-        <span class="order-must-chip">每台各解各的迷宫</span>
       </div>
-      <p class="tip-task"><strong>这才是多无人机最漂亮的用法</strong>——官方也专门建议"<strong>多个小任务，胜过一个大任务</strong>"。同样收 2 座迷宫，<strong>4×4 的墙比 8×8 少得多</strong>，走起来快得多。<br><strong>注意</strong>：<strong>迷宫的边长由你用的奇怪物质数量决定</strong>——想让它小一点，就<strong>少放材料</strong>。<br>还有：<strong>一座迷宫要用一整块地方，两座迷宫不能叠在一起</strong>——要让它们分别长在田的两个角落。</p>
+      <p class="tip-task"><strong>重点不是比谁快</strong>——是两台<strong>同时</strong>在走，一座大迷宫被从两个方向一起探完，<strong>效率比一台高</strong>。自己跑一遍，比比 S6 单机快了多少。<br><strong>注意</strong>：两台无人机<strong>不会互相挡路</strong>，可以放心同时走；但它们<strong>看不见彼此</strong>（变量不共享），所以"对方收完了没有"只能靠<strong>自己观察脚下还有没有迷宫</strong>，不能问对方。<br>还有：<strong>迷宫的边长由你用的奇怪物质数量决定</strong>，想盖满全场就多放材料。</p>
     </div>
 
     <details class="fold">
@@ -231,7 +194,9 @@ spawn_drone(child)
         <p><b>wait_for 卡住不动</b> → 子无人机<strong>永远不会结束</strong>（函数里是 <code>while True</code>）。<code>wait_for</code> 要等函数 <code>return</code> 才返回。</p>
         <p><b>子无人机干的活没效果</b> → 它得<strong>自己也种</strong>。别让子函数只 <code>move</code> 不 <code>plant</code>。</p>
         <p><b>不同无人机抢同一格</b> → 任务<strong>重叠</strong>了。重新设计切分方式，保证<strong>每格只归一台管</strong>。</p>
-        <p><b>两台无人机抢同一座迷宫</b> → 一座迷宫要用一整块地方，<strong>不能叠</strong>。让它们分别长在田的两个角落。</p>
+        <p><b>检查那台把好苗补种坏了</b> → 它<strong>出发太早</strong>，把<strong>还没长熟</strong>的南瓜当成了烂格。先等长熟再查。</p>
+        <p><b>补种完还是收不成大南瓜</b> → 补种的新南瓜<strong>还没长熟</strong>。检查那台要<strong>循环查</strong>到全部合格，不能查一遍就 <code>return</code>。</p>
+        <p><b>迷宫收完了，另一台还在瞎走</b> → 它<strong>不知道对方已经收完</strong>（变量不共享）。让它每一步<strong>看一眼脚下还有没有迷宫</strong>，没了就 <code>return</code>。</p>
       </div>
     </details>
 
@@ -254,14 +219,15 @@ spawn_drone(child)
           <li><strong>换切分粒度</strong>：每台负责 1 列改成 2 列、4 列，代码要改几处？</li>
           <li><strong>换主作物</strong>：把 <code>work_cols</code> 里的收割改成种胡萝卜，函数结构要变吗？</li>
           <li><strong>升级 Megafarm 之后</strong>：上限变成 6 台了，你的代码<strong>要改吗</strong>？<strong>为什么？</strong></li>
-          <li><strong>加返回值</strong>：让每台无人机 <code>return</code> 自己收了多少草，主角怎么加总？</li>
+          <li><strong>换迷宫大小</strong>：迷宫从 8×8 改成 16×16，两台同时走还够快吗？<strong>多放材料</strong>就行，代码要改吗？</li>
+          <li><strong>口述题</strong>：迷宫那台收完宝箱后，<strong>另一台怎么知道该停了</strong>？它能问对方吗？<strong>用游戏机制来解释</strong>。</li>
           <li><strong>口述题</strong>：为什么不能"让所有无人机共用一个坏格列表"？<strong>用游戏机制来解释</strong>，不要用"线程不安全"这种词。</li>
         </ul>
       </div>
     </details>
 
     <div class="callout">
-      <p><span class="callout-label">📌 老师注记</span>这一关的价值不在语法，在<strong>工程思维</strong>：<br>① <strong>切分</strong>——一个大任务怎么拆成互不打架的若干份；<br>② <strong>分配</strong>——用"位置"或"参数"把活派下去；<br>③ <strong>同步</strong>——并行干活，但阶段要对齐。<br>这三条<strong>出了游戏照样有用</strong>，而且比真多线程简单得多（不用管锁）。<br><strong>只有 2 台机器反而是好事</strong>：学生不用纠结调度，<strong>被迫把"切分"这件事想明白</strong>。等他们升级了 Megafarm，切分思路直接复用。<br>如果学生 S5/S6 还没过关，<strong>可以先跳过这一关</strong>——基础不牢时学并发只会更晕。</p>
+      <p><span class="callout-label">📌 老师注记</span>这一关的价值不在语法，在<strong>工程思维</strong>：<br>① <strong>切分</strong>——一个大任务怎么拆成互不打架的若干份；<br>② <strong>分配</strong>——用"位置"或"参数"把活派下去；<br>③ <strong>节奏</strong>——并行干活时谁先谁后要设计：订单 2 是<strong>错开</strong>（种完再查），订单 3 是<strong>同时</strong>（一起探）。<br>这三条<strong>出了游戏照样有用</strong>，而且比真多线程简单得多（不用管锁）。<br><strong>只有 2 台机器反而是好事</strong>：学生不用纠结调度，<strong>被迫把"切分"这件事想明白</strong>。等他们升级了 Megafarm，切分思路直接复用。<br>如果学生 S5/S6 还没过关，<strong>可以先跳过这一关</strong>——基础不牢时学并发只会更晕。</p>
     </div>
 
   </article>
