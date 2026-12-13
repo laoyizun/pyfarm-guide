@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
-  <title>矿场订单 3 · 藏宝图与蘑菇 · 编程农场</title>
+  <title>矿场订单 3 · 煤炭与跳转 · 编程农场</title>
   <link rel="stylesheet" href="css/farm.css">
 </head>
 <body>
@@ -17,212 +17,154 @@
   </nav>
 
   <header class="ch-head">
-    <div class="ch-num">⛏️</div>
+    <div class="ch-num">🪨</div>
     <div class="ch-text">
       <div class="ch-eyebrow">编程矿场 DLC · 矿场订单 3</div>
-      <h1 class="ch-h">读一串指令，走到宝箱</h1>
-      <p class="ch-d">地下埋着一张<strong>藏宝图</strong>，图上写着一串字母——<strong>那就是通往宝箱的路</strong>。这一单要你学会<strong>把字符串当成指令来读</strong>，以及<strong>推动方块</strong>。</p>
+      <h1 class="ch-h">煤炭与跳转：先学会"瞬移"，再学会"整层扫干净"</h1>
+      <p class="ch-d">煤是地下<strong>第一种矿</strong>，也是后面铁矿、石英的"燃料"（探矿要用煤）。这一章先教你<strong>用 <code>jump()</code> 一步跳到煤层</strong>——省掉挖下去的时间；再写一台<strong>自动采煤机</strong>，把一整层煤扫一遍，然后自己重置世界再来。</p>
     </div>
   </header>
 
-  <div class="ch-top" data-stage-top="mine3" data-key-prefix="farm_mine3" data-total="6">
+  <div class="ch-top" data-stage-top="mine3" data-key-prefix="farm_mine3" data-total="3">
     <div class="ch-top-bar">
       <div class="ch-top-track"><div class="ch-top-fill" style="width: 0%"></div></div>
-      <span class="ch-top-text">已会 0 / 6 个知识点</span>
+      <span class="ch-top-text">已会 0 / 3 个知识点</span>
     </div>
   </div>
 
   <article class="ch-body">
 
     <div class="warn">
-      <p><span class="warn-label">📌 课前准备</span>这一单需要 <strong>《编程矿场》DLC</strong>，以及：<br>
-      ① 解锁 <strong>「宝藏图」(Treasure_Map)</strong>——它出现在<strong>玄武岩层</strong>下面；<br>
-      ② 解锁 <strong>「蘑菇」(Mushrooms)</strong>——蘑菇<strong>成群落</strong>分布在地下的蘑菇层；<br>
-      ③ 解锁 <strong>「地下感知」(Underground_Senses)</strong>——这一单全靠它认地层；<br>
-      ④ 强烈建议用 <code>set_world_size(4)</code> 缩小矿场再练——<strong>寻宝的路很容易走丢</strong>。</p>
+      <p><span class="warn-label">📌 课前准备</span>这一章需要 <strong>《编程矿场》DLC</strong>，并且：<br>
+      ① 先做完 <a href="mine-1.html">矿场订单 1</a>（<code>dig()</code> / z 坐标 / 塌方 / <code>clear()</code>）；<br>
+      ② 解锁 <strong>「煤炭」(Coal)</strong> 和 <strong>「跳转」(Jump)</strong>——后者给你 <code>jump()</code>；<br>
+      ③ <strong>「地下感官」(Underground_Senses)</strong> 必须有。</p>
     </div>
 
-    <h2>📖 知识卡 · 6 张</h2>
+    <div class="stage-card">
+      <h4>📌 课前在矿场里做这些事</h4>
+      <ul>
+        <li>用 <code>set_world_size(4)</code> 把矿场缩到 4×4 —— <strong>煤矿规模随农场大小成比例增加</strong>，田小煤也少，好数。</li>
+        <li>先<strong>不用 jump</strong>，手动往下挖，体会一下"从地表挖到煤层"要多久。</li>
+        <li>再写一行 <code>jump(Unlocks.Coal)</code> 跑一次，<strong>看它把你放到哪</strong>——注意：<strong>它不一定正好踩在煤上</strong>。</li>
+        <li>在煤层上往四面走一走，<strong>用 <code>get_ground_type(dir)</code> 看邻居</strong>，找找哪些格子是煤、哪些是泥土。</li>
+      </ul>
+    </div>
 
-    <h3>① jump()：直接跳到目标地层</h3>
-    <p>挖矿最花时间的是"挖到那一层"。游戏给了你一个<strong>捷径</strong>。</p>
-    <div class="code-wrap"><pre><code>jump(Unlocks.Treasure_Map)   # 一下跳到藏宝图附近</code></pre></div>
-    <p class="tip"><strong>⚠️ 每个脚本只能调用一次</strong>——重复调用会报错。所以<strong>一个脚本只能跳一次</strong>，想跳多个地方就分成多个脚本。<br>
-    <strong>教学价值</strong>：它让"练习"变得可行——<strong>不用每次都从地表挖下去</strong>。</p>
+    <h2>📖 知识卡 · 5 张</h2>
 
-    <h3>② 玄武岩里藏着一张图：measure() 返回坐标</h3>
-    <p><code>measure()</code> 在不同东西上返回<strong>完全不同</strong>的东西。这一单就要把几种都用上。</p>
-    <div class="code-wrap"><pre><code># 在玄武岩上问 → 下面那张图在哪（一个坐标元组）
-while get_ground_type() != Grounds.Basalt:
-    dig()
-map_pos = measure()        # → (x, y)
+    <h3>① 煤在哪、怎么挖</h3>
+    <p>官方原文：<strong>穿过地表挖入 <code>Grounds.Dirt</code> 后，最先找到的矿石就是煤炭</strong>。开采不需要任何特殊操作——<strong>无人机位于 <code>Grounds.Coal</code> 地块正上方时执行 <code>dig()</code> 即可</strong>。</p>
+    <div class="code-wrap"><pre><code>while get_ground_type() != Grounds.Coal:
+    dig()          # 一直往下，直到脚下是煤
 
-# 在图上问 → 通往宝箱的路线（一串字母）
-instructions = measure()    # → "NESWDN..."</code></pre></div>
-    <div class="code-wrap"><pre><code># measure() 在矿场里的完整对照表
-Grounds.Basalt      → 下面藏宝图的 (x, y) 坐标
-Grounds.Treasure_Map → 通往宝箱的路径字符串
-Grounds.Soot        → 上方炸药层里活炸药的数量（0–8）
-Grounds.Mushroom    → 蘑菇类型编号（0–5）
-其他所有东西         → None</code></pre></div>
-    <p class="tip"><strong>关键</strong>：<code>measure()</code> 在<strong>不同方块上语义完全不同</strong>——<strong>所以调用前必须先确认自己站在什么上面</strong>（<code>get_ground_type()</code>）。<br>
-    这一单的每一题都在做同一件事：<strong>"先认地方，再问路"</strong>。</p>
+dig()              # 挖掉它 → 库存 +1 煤</code></pre></div>
+    <p class="tip"><strong>怎么问邻居</strong>：<code>get_ground_type()</code> 查脚下，<code>get_ground_type(North)</code> 查北边那一格——<strong>传方向进去就行</strong>。</p>
 
-    <h3>③ 字符串迭代：把一串字母读成一串动作</h3>
-    <p>藏宝图给的路线是一<strong>串字母</strong>：<code>N</code>、<code>E</code>、<code>S</code>、<code>W</code> 表示方向，<code>D</code> 表示挖。</p>
-    <div class="code-wrap"><pre><code>instructions = measure()     # 例如 "NESWDD"
-
-for letter in instructions:  # 一个字母一个字母来
-    quick_print(letter)      # N / E / S / W / D</code></pre></div>
-    <p class="tip"><strong>字符串也能 for</strong>——和遍历列表、遍历字典一样，<code>for letter in 字符串</code> 会<strong>逐个字符</strong>拿出来。<br>
-    <strong>这是你第一次遍历"不是列表的东西"</strong>——但写法和遍历列表<strong>一模一样</strong>。<br>
-    <strong>接下来要做的</strong>：<strong>把字母翻译成动作</strong>。这需要 <code>if / elif</code>（S1 学过）。</p>
-
-    <h3>④ 字母 → 动作：一串 if/elif</h3>
-    <p>把每个字母变成一个命令。</p>
-    <div class="code-wrap"><pre><code>for letter in instructions:
-    if letter == "N":
-        move(North)
-    elif letter == "E":
-        move(East)
-    elif letter == "S":
-        move(South)
-    elif letter == "W":
-        move(West)
-    elif letter == "D":
-        dig()</code></pre></div>
-    <p class="tip"><strong>注意</strong>：<strong>没有 else 分支</strong>——万一遇到不认识的字母（比如 <code>dig</code> 的 <code>d</code> 小写），<strong>什么都不做比乱动安全</strong>。<br>
-    <strong>⚠️ 一步都不能错</strong>：官方原文 "The drone has to stay on top of <code>Grounds.Treasure_Path</code> blocks the whole time. If it moves to other ground, the path will break and the treasure will be lost."<br>
-    <strong>踩空一步，宝藏就没了</strong>——所以<strong>走之前最好先确认脚下是不是路径块</strong>。</p>
-
-    <h3>⑤ push()：把方块推开</h3>
-    <p>蘑菇不能直接挖，得<strong>推</strong>。这是矿场独有的动作。</p>
-    <div class="code-wrap"><pre><code>can_push(East)    # 先问：这个方向能推吗（不消耗时间）
-push(East)        # 再推：推动脚下的方块，返回推成功没有</code></pre></div>
+    <h3>② jump()：一步跳到地下资源附近</h3>
+    <div class="code-wrap"><pre><code>jump(Unlocks.Coal)     # 瞬间跳到煤层附近</code></pre></div>
     <div class="warn">
-      <p><span class="warn-label">⚠️ push() 的四条限制</span>
-      ① <strong>只有蘑菇方块能被推</strong>——别的方块推不动。<br>
-      ② <strong>不能往上推</strong>——<code>push(North)</code> 永远失败。<br>
-      ③ <strong>前面有东西就推不动</strong>——被挡住时 <code>push()</code> 返回 <code>False</code>。<br>
-      ④ <strong>推进空气里会往下掉</strong>，落到下方第一个方块上。</p>
+      <p><span class="warn-label">⚠️ jump() 的四条硬规则</span>
+      <strong>① 每个脚本只能调用一次</strong>——再调一次会<strong>直接报错</strong>。<br>
+      <strong>② 跳跃后，目标资源位于最上方地块表面以下 3 格以内</strong>——所以<strong>落点不一定踩在煤上</strong>，官方示例都要接一句 <code>while get_ground_type() != Grounds.X: dig()</code> 清理落点。<br>
+      <strong>③ 耗时 200 ticks</strong>。<br>
+      <strong>④ 参数是解锁项</strong>，而且只支持这十个：煤炭、铁矿、石英、水稻、石化南瓜、特殊土壤、金字塔、藏宝图、蘑菇、炸药。</p>
     </div>
-    <p class="tip"><strong>为什么要推？</strong>蘑菇的收获规则是：<strong>把两个同类型的蘑菇上下叠起来</strong>，它们就会<strong>自动被收获</strong>。<br>
-    <strong>但蘑菇不肯上下叠</strong>（官方原话 "a bit too shy to grow on top of each other"）——所以要<strong>推</strong>。<br>
-    <strong>挖坑技巧</strong>：<code>place(Grounds.Dirt)</code> 可以在脚下填土，<strong>填平坑洞</strong>好让方块滑过去。</p>
+    <p class="tip"><strong>官方给它的定位</strong>：<em>"调试程序，或者回头寻找刚刚错过的矿脉时，这特别有用。"</em><br>
+    <strong>换句话说：jump() 是调试工具，不是采矿主循环</strong>。所以本章订单 1 用它练手，<strong>订单 2 的挂机机器里不能用它</strong>——挂机程序一直在跑，脚本没结束，<code>jump()</code> 只能用一次。</p>
 
-    <h3>⑥ 蘑菇的隐藏规则：同类型才叠</h3>
-    <p>蘑菇有 <strong>6 种类型</strong>（<code>measure()</code> 返回 0–5）。</p>
-    <div class="code-wrap"><pre><code>quick_print(measure())   # 脚下这朵蘑菇是第几号（0–5）</code></pre></div>
+    <h3>③ 煤脉长什么样</h3>
     <div class="warn">
-      <p><span class="warn-label">⚠️ 收获条件</span>
-      <strong>必须把【同类型】的两个蘑菇上下叠起来</strong>才会自动收获。<br>
-      叠了不同类型的？<strong>不会收获</strong>——而且它们<strong>会并排站着</strong>（官方说蘑菇喜欢聚在一起）。<br>
-      <strong>所以推蘑菇之前，先问一句类型</strong>：<code>measure()</code> 拿到的是<strong>脚下这一朵</strong>的编号，<strong>目标位置那朵的编号要你走过去问</strong>。</p>
+      <p><span class="warn-label">📌 官方原文</span>煤矿脉形成<strong>厚度为 1 格的水平薄层</strong>，需要在挖泥土时偶然发现。<br>
+      薄层内的煤炭<strong>大多直接相邻</strong>，<strong>但也有只通过对角相连的地块</strong>。<br>
+      煤矿规模<strong>随农场大小成比例增加</strong>——所以升级「扩张」就能挖到更多煤。</p>
     </div>
+    <p class="tip"><strong>"只靠对角相连"是什么意思</strong>：两块煤<strong>斜着挨着</strong>，中间没有正上/正下/正左/正右的煤连着它们。<br>
+    <strong>后果</strong>：如果你<strong>只在煤块上移动</strong>，就永远走不到斜着连的那一块——<strong>会漏煤</strong>。</p>
+
+    <h3>④ 塌方损失：只有亲手挖的才产煤</h3>
+    <div class="warn">
+      <p><span class="warn-label">⚠️ 官方原文</span>"只有直接挖掘的煤炭地块才会提供煤炭，<strong>无人机周围塌方的地块不会</strong>。规划采煤方式时请记住这一点，<strong>尽量多挖出煤炭，减少塌方损失</strong>。"</p>
+    </div>
+    <p class="tip">回忆 <a href="mine-1.html">矿场订单 1</a> 的塌方规则：<strong>你挖一格，旁边四格总会被摧毁</strong>——<strong>煤不在"特殊地块"的白名单里</strong>（只有黏土、铁矿、石英例外），所以<strong>相邻的煤会被直接毁掉、一点产出都没有</strong>。<br>
+    <strong>这意味着"把一整片煤脉连根拔起"是做不到的</strong>。你能做的是<strong>尽量多亲手挖到几块</strong>。</p>
+
+    <h3>⑤ 官方给的采煤策略</h3>
+    <p>官方提示里给了一条<strong>特别适合小农场</strong>的简单策略：</p>
+    <div class="code-wrap"><pre><code># 思路（不是完整程序）：
+# ① 发现煤炭时，记下这一层有多深
+# ② 把这一层的所有地块都挖掉
+# ③ 用 get_ground_type(dir) 记住哪里见过煤，别在泥土上白走</code></pre></div>
+    <p class="tip"><strong>为什么"整层都挖"比"只挑煤"好</strong>：相邻的煤反正会被塌方毁掉，<strong>你挑不挑它都会没</strong>；而把整层都挖一遍，<strong>每一块你都是亲手挖的</strong>，能拿到的都拿到了。<br>
+    <strong>⚠️ 官方特别提醒</strong>："只在煤炭上移动会漏掉对角连接，务必留意。"<br>
+    <strong>优化方向</strong>（学有余力再做）：用 <code>get_ground_type(direction)</code> 先看邻格再走，<strong>别在泥土地块上浪费步数</strong>。</p>
 
     <h2>🚜 矿场订单</h2>
 
     <div class="order-card">
       <div class="order-card-head">
         <span class="order-tag">订单 1</span>
-        <h3>读懂藏宝图，找到宝箱</h3>
+        <h3>一跳到煤层：落地、清理、认邻居</h3>
       </div>
       <div class="order-req">
         <b>📋 客户要求</b>
-        地下玄武岩层下面埋着一张藏宝图，图上写着一串字母——<strong>那就是通往宝箱的路</strong>。<br>
-        客户要你<strong>找到那张图</strong>、<strong>读出路线</strong>、并且<strong>一步一步走到宝箱</strong>。<br>
-        硬性要求：<br>
-        <strong>① 必须先找到玄武岩层，再找到图</strong>；<br>
-        <strong>② 必须用字符串迭代读路线</strong>（不能一个字母一个字母手抄）；<br>
-        <strong>③ 必须用 if/elif 把字母翻译成动作</strong>；<br>
-        <strong>④ 必须报告走了多少步</strong>；<br>
-        <strong>⑤ 必须拿到宝箱里的金子</strong>。
+        客户嫌每次都从地表挖下去<strong>太慢</strong>，要你用 <code>jump()</code> 直接到位。<br>
+        具体四件事：<br>
+        <strong>① 跳</strong>：<code>jump(Unlocks.Coal)</code>；<br>
+        <strong>② 清理落点</strong>：<strong>落地不一定踩在煤上</strong>，一直 <code>dig()</code> 直到脚下是 <code>Grounds.Coal</code>；<br>
+        <strong>③ 挖脚下这块</strong>，记为第 1 块；<br>
+        <strong>④ 认邻居</strong>：四个方向<strong>挨个用 <code>get_ground_type(dir)</code> 看</strong>，<strong>是煤才走过去挖</strong>（别在泥土上浪费步数），并数清楚一共挖到几块。
       </div>
-
       <div class="order-must">
-        <span class="order-must-chip">必须用 jump() 跳到附近</span>
-        <span class="order-must-chip">必须用 measure() 拿坐标和路线</span>
-        <span class="order-must-chip">必须用 for 遍历字符串</span>
-        <span class="order-must-chip">必须用 if/elif 翻译字母</span>
-        <span class="order-must-chip">必须用累加器数步数</span>
+        <span class="order-must-chip">必须用 jump(Unlocks.Coal)</span>
+        <span class="order-must-chip">必须 while 清理落点</span>
+        <span class="order-must-chip">必须用 get_ground_type(dir) 先看再走</span>
+        <span class="order-must-chip">必须用 for 遍历方向表</span>
+        <span class="order-must-chip">必须 quick_print 报块数</span>
       </div>
-
-      <figure class="order-fig">
-        <img src="images/mine-treasure.svg" alt="藏宝图流程图：上方是四步流程（找玄武岩、问图在哪、读路线、一步步走），下方左侧是绿色路径格与橙色终点格的路径网格，右侧是字母到动作的对照表" loading="lazy">
-        <figcaption>图：<strong>先认地方，再问路</strong>。玄武岩告诉你图在哪，图告诉你路怎么走——<strong>但路上一步都不能错</strong>。</figcaption>
-      </figure>
+      <p class="tip-task"><strong>最容易想错的地方</strong>：以为 <code>jump()</code> 之后脚下就是煤。<strong>不会的</strong>——官方说落点后目标资源在<strong>表面以下 3 格以内</strong>，所以<strong>必须自己再挖几格</strong>。<br><strong>为什么要"先看再走"</strong>：走一步要花时间，<strong>在泥土上走一步就是白走</strong>。先问 <code>get_ground_type(dir)</code>，是煤才 <code>move(dir)</code>。</p>
 
       <details class="fold">
         <summary>🧩 起步骨架（点开前先自己想）</summary>
         <div class="fold-body">
-          <p><strong>只有下划线空位是要你填的</strong>。走路、报告这些<strong>老套路</strong>已经写好；真正要想清楚的是<strong>"怎么找到图"</strong>和<strong>"怎么把字母变成动作"</strong>。</p>
+          <p>骨架把<strong>方向表和计数</strong>给全了。要你填的是<strong>"跳到哪"</strong>、<strong>"挖到什么时候停"</strong>和<strong>"怎么问邻居"</strong>——这三个正是本章的新知识点。</p>
           <div class="scaffold">
             <span class="scaffold-label">从这段改起</span>
-<pre># ① 一下跳到藏宝图附近
-jump(Unlocks.Treasure_Map)
+<pre># ① 一跳跳到煤层附近（⚠️ 每个脚本只能跳一次）
+jump(<span class="blank">______________</span>)
 
-# ② 往下挖到玄武岩层
+# ② 落点不一定踩在煤上：一直挖到脚下是煤
 while get_ground_type() != <span class="blank">____________</span>:
     dig()
 
-# ③ 问玄武岩：藏宝图在下面哪个位置？
-map_pos = measure()
+# ③ 先把脚下这块挖掉
+count = 1
 
-# ④ 走到那个位置（坐标是个元组，要解包）
-while get_pos_x() != map_pos[<span class="blank">______</span>]:
-    move(East)
-while get_pos_y() != map_pos[<span class="blank">______</span>]:
-    move(North)
+# ④ 四个方向挨个看：是煤才走过去挖
+for dir in [North, East, South, West]:
+    if <span class="blank">__________________</span> == Grounds.Coal:
+        move(dir)
+        dig()
+        count = count + 1
 
-# ⑤ 挖到藏宝图
-while get_ground_type() != <span class="blank">____________</span>:
-    dig()
-
-# ⑥ 读出路线（一串字母）
-instructions = measure()
-quick_print("路线长度", len(instructions))
-
-# ⑦ 一步一步走
-steps = 0
-for letter in instructions:
-    if letter == "N":
-        move(North)
-    elif letter == "E":
-        move(East)
-    elif letter == "S":
-        move(South)
-    elif letter == "W":
-        move(West)
-    elif letter == "D":
-        <span class="blank">__________</span>
-    steps = steps + 1
-
-# ⑧ 收宝箱
-harvest()
-quick_print("走了", steps, "步")</pre>
+quick_print("挖到煤", count, "块")</pre>
           </div>
           <p class="tip"><strong>填空提示</strong>：<br>
-          ② 那个空是<strong>玄武岩的地层名</strong>（<code>Grounds.</code> 开头）。<br>
-          ④ 两个空是<strong>元组的下标</strong>——<code>map_pos</code> 是 <code>(x, y)</code>，<strong>x 在前、y 在后</strong>。这里写反了就会走错方向。<br>
-          ⑤ 那个空是<strong>藏宝图的地层名</strong>。<br>
-          ⑦ 那个空是<strong>挖命令</strong>（<code>D</code> = Dig）。</p>
-          <p class="tip"><strong>⚠️ 这个骨架有个真问题，学生要自己发现</strong>：<br>
-          <strong>它只认了 4 个方向 + 挖，但没检查脚下是不是路径块</strong>。<br>
-          官方警告过：<strong>踩空一步，路径就断了，宝藏就没了</strong>。<br>
-          <strong>怎么补？</strong>走之前先看 <code>get_ground_type()</code> 是不是 <code>Grounds.Treasure_Path</code>。<br>
-          <strong>提示话术</strong>："你走错一步会怎样？怎么让程序<strong>提前知道</strong>要错了？"</p>
+          ① 那个空是<strong>解锁项的名字</strong>——<code>Unlocks.</code> 开头，<strong>煤对应哪个解锁项</strong>？<br>
+          ② 那个空是<strong>煤的地层名</strong>（<code>Grounds.</code> 开头）。<br>
+          ④ 那个空是<strong>"问邻居是什么地"的写法</strong>——把 <code>dir</code> 传进 <code>get_ground_type()</code> 的括号里。</p>
+          <p class="tip"><strong>⚠️ 这个骨架只走一圈</strong>：它只看了脚下这一格周围的四个方向，<strong>走进去之后就没再往外看</strong>，所以<strong>只能挖到零星几块</strong>。这正好——<strong>订单 2 就是把它扩成"整层扫一遍"</strong>。</p>
         </div>
       </details>
 
       <details class="fold">
         <summary>🔧 常见报错 · 卡住了先看这里</summary>
         <div class="fold-body">
-          <p><b>走两步就断了 / 宝藏没了</b> → <strong>踩空了</strong>。要么是方向翻译错了，要么是 <code>D</code>（挖）的位置不对。<strong>每一步前都该确认脚下是 <code>Grounds.Treasure_Path</code></strong>。</p>
-          <p><b>measure() 返回 None</b> → <strong>你不在玄武岩上</strong>（或者已经挖穿了）。<code>measure()</code> <strong>只在这两种方块上有意义</strong>。</p>
-          <p><b>jump() 报错</b> → <strong>调用了第二次</strong>。<strong>每个脚本只能跳一次</strong>。</p>
-          <p><b>挖不到藏宝图</b> → 它在<strong>玄武岩正下方</strong>，可能要往下多挖几格；也可能是<strong>这个种子下没生成</strong>，换个位置再试。</p>
-          <p><b>harvest() 没反应</b> → 你<strong>还没走到终点</strong>。终点是 <code>Grounds.Treasure_Goal</code>，走到了才会出现宝箱。</p>
-          <p><b>print 卡住</b> → 改用 <code>quick_print()</code>，<code>print</code> 每次花 1 秒。</p>
+          <p><b>报 <code>jump</code> 相关的错</b> → <strong>一个脚本只能跳一次</strong>。检查是不是写了两遍，或者写在了会被重复执行的地方（比如循环里）。</p>
+          <p><b>跳完脚下不是煤</b> → <strong>这是正常的</strong>！落点后目标资源在表面以下 3 格以内，<strong>自己再挖几格</strong>。</p>
+          <p><b>挖到的煤比看到的多 / 少</b> → 挖之前<strong>脚下那块也算一块</strong>（骨架里 <code>count = 1</code>）。另外<strong>相邻的煤会被塌方毁掉</strong>，所以"看到的"不等于"挖到的"。</p>
+          <p><b>走进去之后位置乱了</b> → 你<strong>没有回到出发点</strong>。这一单不要求回位，<strong>但要意识到：下一圈开始时你已经不在原来的格子上了</strong>。</p>
+          <p><b>在泥土上白走了很多步</b> → 忘了先 <code>get_ground_type(dir)</code> 再 <code>move</code>。</p>
         </div>
       </details>
     </div>
@@ -230,92 +172,84 @@ quick_print("走了", steps, "步")</pre>
     <div class="order-card">
       <div class="order-card-head">
         <span class="order-tag">订单 2</span>
-        <h3>推蘑菇：把同类型的两朵叠起来</h3>
+        <h3>自动采煤机：把一整层扫干净，然后自己重来</h3>
       </div>
       <div class="order-req">
         <b>📋 客户要求</b>
-        蘑菇层里长着<strong>6 种蘑菇</strong>，每种成群落分布。客户要你<strong>采收蘑菇</strong>——但蘑菇<strong>不能直接挖</strong>，只能<strong>推</strong>。<br>
-        收获规则：<strong>把两个【同类型】的蘑菇上下叠起来</strong>，它们就会自动收获。<br>
-        具体：<br>
-        <strong>① 找到蘑菇层</strong>，用 <code>measure()</code> 读出类型编号；<br>
-        <strong>② 挖出空间</strong>，把脚下这朵蘑菇<strong>推</strong>到目标位置；<br>
-        <strong>③ 确认目标那朵也是同类型</strong>，然后收获；<br>
-        <strong>④ 报告一共收了几朵</strong>。
+        客户要一台<strong>能自己采煤的机器</strong>——他要去睡觉，醒来要看到煤堆起来。<br>
+        每轮做三件事，然后重来：<br>
+        <strong>① 从地表挖到煤层</strong>（<strong>不能用 <code>jump()</code></strong>——挂机程序一直在跑，一个脚本只能跳一次），并<strong>记下这一层有多深</strong>；<br>
+        <strong>② 把这一层扫一遍</strong>：走遍全田，<strong>每一格都挖到这一层</strong>，脚下是煤就<strong>亲手 <code>dig()</code> 掉</strong>——<strong>不要只在煤块上走</strong>（会漏掉对角相连的煤）；<br>
+        <strong>③ 报账 + 重置</strong>：报出<strong>累计煤</strong>，然后 <code>clear()</code>，下一轮又有新的煤层。<br>
+        <strong>验收标准</strong>：程序<strong>连续跑 5 分钟不用管</strong>，<code>Items.Coal</code> <strong>一直在涨</strong>，不报错、不卡死。
       </div>
-
       <div class="order-must">
-        <span class="order-must-chip">必须用 measure() 读类型</span>
-        <span class="order-must-chip">必须用 can_push() 先试</span>
-        <span class="order-must-chip">必须用 push() 推</span>
-        <span class="order-must-chip">必须确认类型相同再叠</span>
-        <span class="order-must-chip">必须用 quick_print 报总数</span>
+        <span class="order-must-chip">整轮必须包在 while True 里</span>
+        <span class="order-must-chip">不能用 jump()（每脚本只能一次）</span>
+        <span class="order-must-chip">必须记住煤层深度</span>
+        <span class="order-must-chip">必须走遍全田而不是只在煤上走</span>
+        <span class="order-must-chip">每轮末尾必须 clear()</span>
+        <span class="order-must-chip">必须 quick_print 累计 num_items(Items.Coal)</span>
       </div>
+      <p class="tip-task"><strong>为什么"整层扫"而不是"只挑煤"</strong>：相邻的煤<strong>反正会被塌方毁掉</strong>，挑不挑都会没；<strong>整层扫一遍，每一块都是你亲手挖的</strong>，能拿的都拿到了。而且<strong>只在煤上走会漏掉对角相连的煤</strong>——这是官方特别提醒的坑。<br><strong>为什么要记住深度</strong>：你每挖一格就会掉下去一格，<strong>走一圈回来早就不是原来的高度了</strong>。记住 <code>depth = get_pos_z()</code>，每一格都用它把高度对齐。<br><strong>为什么挂机版不能用 <code>jump()</code></strong>：<code>while True</code> 里脚本一直没结束，<strong>第二次 <code>jump()</code> 会直接报错</strong>。<strong>订单 1 的捷径，在订单 2 里是死路</strong>——这正是这一章想让你体会的事。</p>
 
       <details class="fold">
         <summary>🧩 起步骨架（点开前先自己想）</summary>
         <div class="fold-body">
-          <p>这一单考的是<strong>"两格之间的关系"</strong>——你得同时知道<strong>脚下这朵</strong>和<strong>目标那朵</strong>的类型。</p>
+          <p>骨架把<strong>外层循环、双层遍历、报账</strong>给全了。要你填的是<strong>"挖到哪为止"</strong>、<strong>"怎么对齐到煤层"</strong>、<strong>"什么时候亲手挖"</strong>和<strong>"怎么重置"</strong>。</p>
           <div class="scaffold">
             <span class="scaffold-label">从这段改起</span>
-<pre># ① 挖到蘑菇层
-while get_ground_type() != <span class="blank">____________</span>:
-    dig()
-
-depth = get_pos_z()
-my_type = measure()          # 脚下这朵的类型（0–5）
-collected = 0
-
-for i in range(2):
-    # ② 往东挖出空间
-    move(East)
-    while get_pos_z() > depth - 1:
+<pre>while True:
+    # ① 从地表往下挖，直到脚下是煤（⚠️ 挂机版不能用 jump）
+    while get_ground_type() != <span class="blank">____________</span>:
         dig()
+    depth = get_pos_z()            # 记住煤层有多深
 
-    # ③ 走回来，对着目标方向推
-    move(West)
-    #    （提示：推之前先问"能不能推"）
-    if <span class="blank">____________</span>(East):
-        <span class="blank">____________</span>        # 推出去
+    # ② 把这一层扫一遍
+    for i in range(get_world_size()):
+        for j in range(get_world_size()):
+            # ③ 先把高度对齐到煤层（挖下去）
+            while get_pos_z() &gt; <span class="blank">______</span>:
+                dig()
+            # ④ 脚下是煤就亲手挖掉（⚠️ 只有亲手挖的才产煤）
+            if get_ground_type() == <span class="blank">____________</span>:
+                dig()
+            move(North)
         move(East)
-        # ④ 确认目标那朵也是同类型，是就收获
-        if measure() == <span class="blank">____________</span>:
-            collected = collected + 1
 
-quick_print("收获蘑菇", collected, "朵")</pre>
+    # ⑤ 报账，然后重置世界
+    quick_print("累计煤", <span class="blank">____________________</span>)
+    <span class="blank">______</span></pre>
           </div>
           <p class="tip"><strong>填空提示</strong>：<br>
-          ① 那个空是<strong>蘑菇的地层名</strong>。<br>
-          ③ 第一个空是<strong>试推的函数</strong>（<code>can_push</code>）；第二个空是<strong>推的命令</strong>（<code>push</code>）。<br>
-          ④ 那个空是<strong>刚才记下来的类型</strong>——<code>my_type</code>。<strong>为什么要记？</strong>因为<strong>推过去之后你脚下换了一朵</strong>，得拿<strong>原来的</strong>类型来比。</p>
-          <p class="tip"><strong>⚠️ 这个骨架还漏了半件事</strong>：<br>
-          <strong>蘑菇不肯上下叠</strong>（官方原话："a bit too shy to grow on top of each other"）——所以<strong>光靠"推过去"可能叠不上</strong>，可能还需要<strong>把下面的挖空</strong>让它们落下来，或者<strong>填土垫高</strong>。<br>
-          官方提示原话："you can call <code>place(Grounds.Dirt)</code> to place blocks below the drone. This can be useful for filling in holes, so that you can push blocks over them."<br>
-          <strong>这个坑留给学生自己踩</strong>——让他们先推一次、发现没收获，再问"为什么叠不上"。</p>
+          ① 那个空是<strong>煤的地层名</strong>（<code>Grounds.</code> 开头）。<br>
+          ③ 那个空是<strong>刚才记住的深度变量名</strong>——注意 <code>get_pos_z()</code> 返回的是<strong>脚下那块地</strong>的 z。<br>
+          ④ 那个空和①一样，是<strong>煤的地层名</strong>。<br>
+          ⑤ 第一个空是<strong>查煤库存</strong>（<code>num_items()</code> + 物品名）；第二个空是<strong>重置世界的命令</strong>。</p>
+          <p class="tip"><strong>⚠️ 骨架里留了一个真问题</strong>：③ 那个循环<strong>只会往下挖</strong>。如果你因为塌方掉到了煤层<strong>下面</strong>，它<strong>不会把你送回去</strong>——那一格就会白跑。<strong>想想怎么判断"掉到煤层下面了"并处理</strong>（提示：和 <code>depth</code> 比大小）。</p>
         </div>
       </details>
 
       <details class="fold">
         <summary>🔧 常见报错 · 卡住了先看这里</summary>
         <div class="fold-body">
-          <p><b>push() 没反应</b> → 三种可能：<strong>前面被挡了</strong>（用 <code>can_push()</code> 先看）、<strong>往上推</strong>（<code>push(North)</code> 永远失败）、<strong>不是蘑菇方块</strong>（只有蘑菇能推）。</p>
-          <p><b>推了但没收获</b> → <strong>类型不一样</strong>，或者<strong>没真正叠上去</strong>（蘑菇不肯上下叠，得制造落差）。</p>
-          <p><b>measure() 返回 None</b> → <strong>脚下不是蘑菇</strong>。你可能站在挖出来的坑里。</p>
-          <p><b>推完回不去了</b> → <strong>记住起点深度</strong>（<code>depth = get_pos_z()</code>），官方示例就是靠这个<strong>把坑挖到同一深度</strong>才能推。</p>
-          <p><b>蘑菇被推下去找不到了</b> → 推进空气会<strong>往下掉</strong>，落到下方第一个方块上。<strong>推之前先想清楚下面几层是什么</strong>。</p>
+          <p><b>第二轮开始一块煤都挖不到</b> → 忘了 <code>clear()</code>。<strong>每轮末尾、外面那一层调一次</strong>。</p>
+          <p><b>报 <code>jump</code> 错</b> → 挂机版<strong>不能写 <code>jump()</code></strong>。一个脚本只能跳一次，而 <code>while True</code> 里脚本一直不结束。</p>
+          <p><b>煤很少 / 一直不涨</b> → <strong>这在机制上是正常的</strong>：相邻的煤会被塌方毁掉，<strong>能拿到的大概只有整层的一小半</strong>。先确认"本轮挖到几块"在涨，再去优化走法。</p>
+          <p><b>漏掉一些煤</b> → 你是不是<strong>只在煤块上移动</strong>？官方提醒：<strong>只在煤上移动会漏掉对角连接</strong>。要<strong>按层走遍全田</strong>。</p>
+          <p><b>有的格子白跑</b> → 塌方让你掉到了煤层下面，<strong>而你的对齐循环只会往下挖</strong>。加一句"掉太深就跳过"的判断。</p>
+          <p><b>每一轮都巨慢</b> → <code>dig()</code> 花的是<strong>真实秒数</strong>（硬度和钻头决定），<strong>和执行速度无关</strong>。想快就<strong>升级钻头</strong>，不是升级速度。</p>
         </div>
       </details>
     </div>
 
     <h2>🚪 自查门</h2>
     <div class="gate">
-      <span class="gate-label">✓ 6 个知识点 · 真的会了才勾</span>
+      <span class="gate-label">✓ 3 个知识点 · 真的会了才勾</span>
       <ul>
-        <li><label><input type="checkbox" data-key="farm_mine3_k1"> 我知道 <code>jump()</code> <strong>每个脚本只能调用一次</strong></label></li>
-        <li><label><input type="checkbox" data-key="farm_mine3_k2"> 我能说出 <code>measure()</code> 在<strong>玄武岩 / 藏宝图 / 黑烟 / 蘑菇</strong>上分别返回什么</label></li>
-        <li><label><input type="checkbox" data-key="farm_mine3_k3"> 我能用 <code>for</code> <strong>遍历字符串</strong>，逐个拿到字母</label></li>
-        <li><label><input type="checkbox" data-key="farm_mine3_k4"> 我能用 <code>if/elif</code> 把字母翻译成 <code>move()</code> 和 <code>dig()</code></label></li>
-        <li><label><input type="checkbox" data-key="farm_mine3_k5"> 我能说出 <code>push()</code> 的<strong>四条限制</strong>（只有蘑菇 / 不能往上 / 会挡 / 会掉落）</label></li>
-        <li><label><input type="checkbox" data-key="farm_mine3_k6"> 我知道蘑菇收获的条件是<strong>同类型上下叠起来</strong>，而蘑菇<strong>自己不肯叠</strong></label></li>
+        <li><label><input type="checkbox" data-key="farm_mine3_k1"> 我能说出 <code>jump()</code> 的规则（<strong>每脚本一次 / 200 ticks / 落点在表面下 3 格内</strong>），并知道它<strong>是调试工具、不能放进挂机循环</strong></label></li>
+        <li><label><input type="checkbox" data-key="farm_mine3_k2"> 我能解释<strong>为什么"只在煤上走"会漏煤</strong>，以及官方推荐的策略是什么</label></li>
+        <li><label><input type="checkbox" data-key="farm_mine3_k3"> 我能解释<strong>为什么相邻的煤会被毁掉且不产资源</strong>，以及"连根拔起整片煤脉"为什么做不到</label></li>
       </ul>
     </div>
 
@@ -323,34 +257,33 @@ quick_print("收获蘑菇", collected, "朵")</pre>
       <summary>🧠 换需求测试 · 真会了才过</summary>
       <div class="fold-body">
         <ul>
-          <li><strong>换路线</strong>：把藏宝图的路线<strong>打乱</strong>（自己写一串指令），<strong>还能走对吗</strong>？</li>
-          <li><strong>换安全</strong>：在走每一步<strong>之前</strong>加一句"脚下是不是路径块"的检查——<strong>写在哪</strong>？</li>
-          <li><strong>换统计</strong>：数一数路线里<strong>每种字母各出现了几次</strong>——用什么数据结构？</li>
-          <li><strong>换蘑菇</strong>：如果目标那朵<strong>类型不同</strong>，你该怎么办？（提示：<strong>放弃这一朵，继续找下一朵</strong>）</li>
-          <li><strong>口述题</strong>：<code>measure()</code> 在不同方块上返回不同的东西——<strong>为什么游戏要这么设计</strong>？<strong>这样设计有什么好处？</strong></li>
+          <li><strong>换目标</strong>：把煤换成<strong>黏土</strong>（下一章之前练过的）——代码要改几处？<strong>塌方损失会变吗？</strong>（提示：黏土是特殊地块）</li>
+          <li><strong>换农场大小</strong>：把世界从 4×4 扩到 8×8——<strong>每轮能挖到的煤会变多吗</strong>？为什么（提示：煤矿规模随农场大小增加）？</li>
+          <li><strong>换走法</strong>：把"先北后东"改成"先东后北"——<strong>漏掉的煤会变少吗</strong>？</li>
+          <li><strong>口述题</strong>：<code>jump()</code> 这么好用，为什么挂机机器里<strong>不能用</strong>？<strong>用"脚本有没有结束"来解释</strong>。</li>
+          <li><strong>口述题</strong>：你挖一块煤，旁边四块煤没了——<strong>这四块给你煤吗</strong>？那"把整层都挖一遍"为什么反而比"只挑煤挖"划算？</li>
         </ul>
       </div>
     </details>
 
     <div class="callout">
-      <p><span class="callout-label">📌 老师注记</span>这一单的核心是<strong>"先认地方，再问路"</strong>——<code>measure()</code> 在不同方块上语义完全不同，所以<strong>调用前必须先 <code>get_ground_type()</code> 确认脚下是什么</strong>。<br>
-      <strong>字符串迭代</strong>是这一单的语法新点，但它<strong>和遍历列表、遍历字典长得一模一样</strong>——<strong>让学生意识到"for 不只对列表有效"</strong>就够了。<br>
-      <strong>藏宝图的"一步都不能错"</strong>是天然的状态约束：<strong>走错就没了</strong>。这和 S6 迷宫的"踩空会失败"是同一种设计——<strong>游戏用"后果"来教会你写防御式代码</strong>。<br>
-      <strong>蘑菇那一单有难度</strong>：官方示例本身就有点绕（要记住深度、要挖坑、要推）。<strong>建议只当作挑战题</strong>，大部分学生做到藏宝图就够了。<br>
-      <strong>教学顺序建议</strong>：<strong>先做宝藏图再做蘑菇</strong>——前者是<strong>读指令</strong>（清晰、线性），后者是<strong>推方块</strong>（空间想象，难）。</p>
+      <p><span class="callout-label">📌 老师注记</span>这一章有<strong>两个真正的教学点</strong>：<br>
+      ① <strong><code>jump()</code> 的定位</strong>——它是<strong>调试工具</strong>（官方原话："调试程序，或者回头寻找刚刚错过的矿脉时，这特别有用"），<strong>不是采矿主循环</strong>。学生最容易犯的错就是把它塞进挂机循环，第二轮直接报错。<strong>让他们撞一次这个错，比讲十遍管用</strong>。<br>
+      ② <strong>塌方损失</strong>——煤<strong>不在</strong>特殊地块白名单里，所以<strong>"连根拔起"物理上做不到</strong>。这会打破上一章"把整片矿脉挖干净"的直觉。<strong>正确的工程思维是"尽量多拿、承认损失"</strong>，这比"完美主义"更接近真实世界。<br>
+      <strong>验收就看两行输出</strong>：累计煤在涨、程序没停。<strong>煤涨得慢是正常的</strong>——别让学生以为是 bug。<br>
+      <strong>下一章</strong>的铁矿<strong>是特殊地块</strong>（不会被相邻挖掘毁掉），<strong>泛洪填充在那里才真正成立</strong>——这个对比要留到下一章再点破。</p>
     </div>
 
   </article>
 
   <nav class="ch-nav">
-    <a href="mine-2.html" class="prev"><span class="arrow">←</span><span class="text">矿场订单 2 · 递归与炸药扫雷</span></a>
+    <a href="mine-2.html" class="prev"><span class="arrow">←</span><span class="text">矿场订单 2 · 水稻梯田</span></a>
     <a href="index.html" class="mid"><span class="arrow">⌂</span><span class="text">路线首页</span></a>
-    <a href="mine-4.html" class="next"><span class="text">矿场订单 4 · 自动解锁树</span><span class="arrow">→</span></a>
+    <a href="mine-4.html" class="next"><span class="text">矿场订单 4 · 铁矿与探查</span><span class="arrow">→</span></a>
   </nav>
 
   <div class="footer">
-    先认地方，再问路 · 字符串也能 for · 一步都不能错，所以要提前检查<br>
-    只有蘑菇能推 · 蘑菇不肯上下叠，所以要制造落差<br>
+    jump() 每个脚本只能跳一次 · 煤脉有只靠对角相连的 · 只有亲手挖的煤才产资源<br>
     由 GitHub Pages 提供服务 · 进度存本机浏览器（换设备不保留）
   </div>
 

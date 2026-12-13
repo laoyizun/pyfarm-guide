@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
-  <title>矿场订单 4 · 自动解锁树 · 编程农场</title>
+  <title>矿场订单 4 · 铁矿与探查 · 编程农场</title>
   <link rel="stylesheet" href="css/farm.css">
 </head>
 <body>
@@ -17,168 +17,181 @@
   </nav>
 
   <header class="ch-head">
-    <div class="ch-num">⛏️</div>
+    <div class="ch-num">🧲</div>
     <div class="ch-text">
       <div class="ch-eyebrow">编程矿场 DLC · 矿场订单 4</div>
-      <h1 class="ch-h">自动解锁树：让程序自己点科技树</h1>
-      <p class="ch-d">以前解锁科技都要<strong>手点</strong>。现在游戏给了你 <code>unlock()</code>——<strong>程序可以自己解锁</strong>。这一单要用<strong>字典</strong>读出价格、用<strong>循环</strong>把材料凑齐，<strong>自己走完一棵科技树</strong>。</p>
+      <h1 class="ch-h">铁矿与探查：让程序自己"闻"到矿脉，再连根拔起</h1>
+      <p class="ch-d">铁脉藏在石头层里，<strong>矿头很小，位置随机</strong>——靠瞎挖碰运气太慢。这一章教你<strong>用煤当探矿杖</strong>（<code>prospect_iron()</code>），然后用<strong>泛洪填充</strong>把整条矿脉连根拔起——<strong>铁矿不会被相邻挖掘毁掉，所以这一章的"连根拔起"是真的做得到</strong>。</p>
     </div>
   </header>
 
-  <div class="ch-top" data-stage-top="mine4" data-key-prefix="farm_mine4" data-total="5">
+  <div class="ch-top" data-stage-top="mine4" data-key-prefix="farm_mine4" data-total="3">
     <div class="ch-top-bar">
       <div class="ch-top-track"><div class="ch-top-fill" style="width: 0%"></div></div>
-      <span class="ch-top-text">已会 0 / 5 个知识点</span>
+      <span class="ch-top-text">已会 0 / 3 个知识点</span>
     </div>
   </div>
 
   <article class="ch-body">
 
     <div class="warn">
-      <p><span class="warn-label">📌 课前准备</span>这一单需要 <strong>《编程矿场》DLC</strong>，以及：<br>
-      ① 解锁 <strong>「自动解锁」(Auto_Unlock)</strong>——它给你 <code>unlock()</code> 这个命令；<br>
-      ② 解锁 <strong>「成本」(Costs)</strong>——它给你 <code>get_cost()</code>；<br>
-      ③ 想清楚一件事：<strong>你得先有材料，才能解锁下一个</strong>——所以这一单的核心是<strong>"循环 + 判断"</strong>。<br>
-      <strong>⚠️ 强烈建议先把矿场缩到 4×4</strong>，不然成本会高到跑不动。</p>
+      <p><span class="warn-label">📌 课前准备</span>这一章需要 <strong>《编程矿场》DLC</strong>，并且：<br>
+      ① 先做完 <a href="mine-3.html">矿场订单 3</a>（煤炭、矿脉结构、<code>clear()</code> 挂机模板）；<br>
+      ② 解锁 <strong>「铁矿」(Iron)</strong> 和 <strong>「铁矿探查」(Prospecting)</strong>——后者给你 <code>prospect_iron()</code>；<br>
+      ③ <strong>库存里要有煤</strong>：<code>prospect_iron()</code> <strong>每次调用耗 1 份煤</strong>，没煤它直接返回 <code>None</code>；<br>
+      ④ 订单 2 要用<strong>函数 + 字典</strong>（本体的「函数」和「字典」科技，对应站内 S4 与特殊订单 2）。<strong>没学到的话订单 2 先跳过。</strong></p>
+    </div>
+
+    <div class="stage-card">
+      <h4>📌 课前在矿场里做这些事</h4>
+      <ul>
+        <li>用 <code>set_world_size(4)</code> 把矿场缩到 4×4 —— <strong>铁脉矿头很小</strong>，田越小越好找。</li>
+        <li>先不用探矿杖，<strong>从地表一路挖到 <code>Grounds.Rock</code></strong>，体会"碰运气找铁"有多难。</li>
+        <li>备好煤，然后写 <code>d = prospect_iron()</code> + <code>quick_print(d)</code>，<strong>看它返回什么</strong>（一个方向，还是 <code>None</code>）。</li>
+        <li><strong>连着按方向走几步</strong>，看它是不是真的把你带到铁的正上方——<strong>到了就返回 <code>None</code></strong>。</li>
+      </ul>
     </div>
 
     <h2>📖 知识卡 · 5 张</h2>
 
-    <h3>① get_cost()：解锁要花什么，返回一个字典</h3>
-    <p>想知道解锁某样东西要花多少材料，问 <code>get_cost()</code>。</p>
-    <div class="code-wrap"><pre><code>cost = get_cost(Unlocks.Speed)
-# cost 是个字典：{Items.Hay: 50, Items.Wood: 20}
-# 键 = 材料，值 = 数量</code></pre></div>
-    <p class="tip"><strong>这是个 S4 学的字典！</strong>键是"要什么材料"，值是"要多少"——<strong>和 S4 混种的字典一模一样的用法</strong>。<br>
-    <strong>⚠️ 已满级时返回空字典 <code>{}</code></strong>（<strong>不是 <code>None</code></strong>）。</p>
+    <h3>① 地层顺序：铁在石头里</h3>
+    <p>官方原文：在 <code>Grounds.Dirt</code> 中找到煤炭后，<strong>继续向下穿过 <code>Grounds.Clay</code> 层，进入 <code>Grounds.Rock</code> 就能找到铁矿</strong>。</p>
+    <div class="code-wrap"><pre><code>while get_ground_type() != Grounds.Rock:
+    dig()              # 先钻到石头层
+while get_ground_type() != Grounds.Iron:
+    dig()              # 再往下找铁</code></pre></div>
+    <p class="tip"><strong>矿头很小，要运气</strong>——官方原话：继续<strong>升级铁矿</strong>可以增加矿脉的最大规模，让你更容易偶然遇到；<strong>想稳定找到铁矿，应该解锁「铁矿探查」</strong>。</p>
 
-    <h3>② num_items()：我手里有多少材料</h3>
-    <p>有了价格，还要知道自己有没有货。</p>
-    <div class="code-wrap"><pre><code>num_items(Items.Hay)    # 手里有多少干草</code></pre></div>
-    <p class="tip"><strong>注意</strong>：<code>get_cost()</code> 的<strong>键</strong>是 <code>Items.XXX</code>（材料），<strong>不是</strong> <code>Items.XXX_Seed</code> 这种种子。<br>
-    <strong>配对方式</strong>：<code>cost</code> 里的键<strong>直接就能传给</strong> <code>num_items()</code>。</p>
-
-    <h3>③ unlock()：程序自己解锁</h3>
-    <p>相当于你自己点科技树按钮。</p>
-    <div class="code-wrap"><pre><code>unlock(Unlocks.Speed)     # 解锁速度升级</code></pre></div>
+    <h3>② prospect_iron()：用煤换方向</h3>
+    <div class="code-wrap"><pre><code>d = prospect_iron()      # 返回 North / East / South / West
+if d != None:
+    move(d)              # 往铁的方向走一步</code></pre></div>
     <div class="warn">
-      <p><span class="warn-label">⚠️ 两个关键点</span>
-      ① <strong>它不管科技树的依赖关系</strong>——官方原话："<code>unlock()</code> does not care about tech tree dependencies. For example, it is possible to unlock <code>Unlocks.Fertilizer</code> before <code>Unlocks.Water</code>."<br>
-      <strong>这既是自由，也是陷阱</strong>——你可以乱解锁，但<strong>顺序选错了就解锁不了</strong>（比如没材料）。<br>
-      ② <strong>解锁需要材料</strong>。<strong>材料不够时会失败</strong>，所以<strong>解锁前必须先检查</strong>。</p>
+      <p><span class="warn-label">⚠️ 三条必须记住</span>
+      <strong>① 它返回的是【方向】</strong>：往哪边走一步能<strong>更接近</strong>最近的铁矿石。<br>
+      <strong>② 每次调用消耗 1 份煤炭。</strong><br>
+      <strong>③ 返回 <code>None</code> 有三种可能</strong>：已经在最近铁矿石的<strong>正上方</strong> / <strong>煤炭不足</strong> / <strong>探测范围内没有铁矿</strong>。<br>
+      <strong>⚠️ 别在条件里连着调两次</strong>：<code>if prospect_iron() != None: move(prospect_iron())</code> ——<strong>官方示例就是这么写的坑，每轮白耗 2 份煤</strong>。<strong>正确写法：先存进变量，再判断。</strong></p>
     </div>
 
-    <h3>④ 先检查，再解锁：把字典当购物清单</h3>
-    <p>这是这一单的核心套路——<strong>遍历价格字典，检查每一样材料够不够</strong>。</p>
-    <div class="code-wrap"><pre><code>cost = get_cost(Unlocks.Speed)
+    <h3>③ 距离是按"步数"算的，挖掘也算一步</h3>
+    <p>官方原文：最近的铁矿石<strong>按无人机必须行走的步数判断</strong>。如果铁矿石在无人机<strong>以东 2 格、以北 3 格</strong>处，距离就算作 <strong>5</strong>。</p>
+    <div class="warn">
+      <p><span class="warn-label">📌 挖掘也算一步</span><strong>如果这块铁矿埋在地下 7 个地块深处，距离就是 12</strong>——无人机需要先走五步到铁矿上方，<strong>再向下挖七次</strong>。<br>
+      <strong>所以"探矿杖指方向"只管水平</strong>：它告诉你往哪边走，<strong>往下挖多少得你自己来</strong>。</p>
+    </div>
 
-# 遍历字典的【键】（材料）
-for item in cost:
-    need = cost[item]        # 这一样要几个
-    have = num_items(item)   # 我有几个
+    <h3>④ 铁脉结构：这一章的好消息</h3>
+    <div class="warn">
+      <p><span class="warn-label">📌 官方原文</span>与煤矿脉不同，<strong>铁矿脉也会沿竖直方向延伸</strong>。<br>
+      矿脉内的铁矿地块<strong>始终直接相邻，绝不会只有对角连接</strong>。</p>
+    </div>
+    <p class="tip"><strong>再加上上一章那条规则</strong>：<strong>铁矿是"特殊功能地块"</strong>——<strong>不会因为相邻挖掘被移除</strong>（黏土、铁矿、石英都在白名单里）。<br>
+    <strong>这两条合起来是个好消息</strong>：<strong>煤做不到的"连根拔起"，铁可以</strong>——你挖一块，旁边的铁还在，可以一块一块挖干净。<br>
+    <strong>而且只需要查 4 个方向</strong>（正上、正下、正左、正右）：官方保证<strong>绝不会只有对角连接</strong>，查斜方向是白费时间。</p>
 
-    if have &lt; need:
-        quick_print("不够", item, "还差", need - have)
-        break</code></pre></div>
-    <p class="tip"><strong>这段代码是 S4 的直接应用</strong>：<br>
-    遍历字典<strong>只给键</strong>，所以要 <code>cost[item]</code> <strong>再查一次</strong>拿数量——<strong>这正是 S4 知识卡 ⑤ 讲的坑</strong>。<br>
-    <strong>口诀还是那句</strong>：<strong>键是"在哪"，值是"是什么"</strong>。这里键是"哪种材料"，值是"要几个"。</p>
+    <h3>⑤ 泛洪填充：把整条矿脉走一遍</h3>
+    <p>从一块铁出发，<strong>问四个方向"你也是铁吗"</strong>——是就走过去挖，挖完<strong>再问它的四个方向</strong>……直到没有新格子为止。<strong>这就是泛洪填充</strong>。</p>
+    <div class="code-wrap"><pre><code>back = {North: South, South: North, East: West, West: East}
 
-    <h3>⑤ 攒材料：一个 while 循环</h3>
-    <p>材料不够就得去种、去挖——<strong>然后再检查一次</strong>。</p>
-    <div class="code-wrap"><pre><code>while True:
-    cost = get_cost(Unlocks.Speed)
+def collect():
+    if get_ground_type() != Grounds.Iron:
+        return 0                      # ① 基准情况：不是铁，这条支线停
+    pos = (get_pos_x(), get_pos_y())
+    if pos in visited:
+        return 0                      # ② 这格来过了，别再走一遍
+    visited[pos] = True
 
-    ok = True
-    for item in cost:
-        if num_items(item) &lt; cost[item]:
-            ok = False
-            break
+    todo = []                         # ③ 先记下四个方向有没有铁
+    for dir in [North, East, South, West]:
+        if get_ground_type(dir) == Grounds.Iron:
+            append(todo, dir)
 
-    if ok:
-        unlock(Unlocks.Speed)
-        break
+    dig()                             # ④ 挖掉脚下这块
+    count = 1
 
-    # 不够 → 去攒材料
-    plant(Entities.Grass)
-    harvest()</code></pre></div>
-    <p class="tip"><strong>这就是一个完整的"购物循环"</strong>：<strong>看价格 → 不够就去赚 → 再看价格 → 够了就解锁</strong>。<br>
-    <strong>教学价值</strong>：这是学生第一次写<strong>"自己给自己发工资"</strong>的循环——<strong>从"被人指挥"到"自己安排"</strong>。</p>
+    for dir in todo:                  # ⑤ 挨个走过去继续挖
+        move(dir)
+        count = count + collect()
+        move(back[dir])               # ⑥ 走回来（关键！）
+    return count</code></pre></div>
+    <div class="warn">
+      <p><span class="warn-label">⚠️ 三个必须记住的点</span>
+      <strong>① <code>visited</code> 字典不能少</strong>——矿脉会连成环，不记就会<strong>来回绕圈、无限循环</strong>。递归<strong>不会</strong>自动帮你避免重复访问。<br>
+      <strong>② 走进去必须走回来</strong>——<code>back[dir]</code>。不回位的话，下一个方向就从错的位置出发了。<br>
+      <strong>③ 先看邻居、再挖脚下</strong>——挖掉脚下这块之后你会<strong>掉下去一格</strong>，那时再问邻居，问到的就<strong>不是矿脉那一层</strong>了。</p>
+    </div>
+    <p class="tip"><strong>递归版和"列表当栈"版是同一件事</strong>：栈版你自己记账（<code>append</code> / <code>pop</code>），递归版让计算机替你记账。<strong>两种都能用</strong>，先写哪种都行。</p>
 
     <h2>🚜 矿场订单</h2>
 
     <div class="order-card">
       <div class="order-card-head">
         <span class="order-tag">订单 1</span>
-        <h3>自己解锁「速度升级」</h3>
+        <h3>磁性导航：跟着探矿杖走到铁矿</h3>
       </div>
       <div class="order-req">
         <b>📋 客户要求</b>
-        客户不想自己点科技树，<strong>要你写个程序自己解锁</strong>。<br>
-        具体：<br>
-        <strong>① 查价格</strong>：用 <code>get_cost()</code> 拿到解锁「速度」要花什么；<br>
-        <strong>② 检查材料</strong>：遍历这个字典，<strong>每一样都够</strong>才算通过；<br>
-        <strong>③ 不够就去赚</strong>：用 <code>while</code> 循环，<strong>缺什么种什么</strong>；<br>
-        <strong>④ 够了就解锁</strong>，并用 <code>quick_print</code> 报告成功。
+        客户不想再靠运气瞎挖了，要你<strong>用探矿杖稳定找到铁矿</strong>。<br>
+        具体三件事：<br>
+        <strong>① 钻到石头层</strong>：一直 <code>dig()</code> 直到脚下是 <code>Grounds.Rock</code>；<br>
+        <strong>② 跟着探矿杖走</strong>：<code>prospect_iron()</code> 返回方向就往那边走一步，<strong>返回 <code>None</code> 就停</strong>（说明你已经在铁的正上方了）；<br>
+        <strong>③ 往下挖到铁并报账</strong>：一直 <code>dig()</code> 直到脚下是 <code>Grounds.Iron</code>，挖掉它，然后报出<strong>你这一趟花了多少份煤</strong>。
       </div>
-
       <div class="order-must">
-        <span class="order-must-chip">必须用 get_cost()</span>
-        <span class="order-must-chip">必须用 num_items()</span>
-        <span class="order-must-chip">必须遍历字典的键</span>
-        <span class="order-must-chip">必须用 while 循环攒材料</span>
-        <span class="order-must-chip">必须用 unlock() 解锁</span>
+        <span class="order-must-chip">必须用 prospect_iron()</span>
+        <span class="order-must-chip">必须先把返回值存进变量</span>
+        <span class="order-must-chip">必须判断 None</span>
+        <span class="order-must-chip">必须用累加器统计煤的消耗</span>
+        <span class="order-must-chip">必须 quick_print 报数</span>
       </div>
+      <p class="tip-task"><strong>最容易翻车的地方</strong>：<strong>在条件里连着调两次</strong> <code>prospect_iron()</code>——每轮白耗 2 份煤。<strong>先 <code>d = prospect_iron()</code>，再判断 <code>d</code></strong>。<br><strong><code>None</code> 的三种含义要分清</strong>：已在铁正上方（成功）/ 煤不够（要去采煤）/ 范围内没铁（换个位置再试）。<strong>不判断就是死循环</strong>。<br><strong>别忘了"挖掘也算一步"</strong>：探矿杖只管水平方向，<strong>往下挖多少得你自己来</strong>。</p>
 
       <details class="fold">
         <summary>🧩 起步骨架（点开前先自己想）</summary>
         <div class="fold-body">
-          <p><strong>只有下划线空位是要你填的</strong>。种植、收获这些<strong>老套路</strong>已经写好；真正要想清楚的是<strong>"怎么检查够不够"</strong>和<strong>"什么时候该停"</strong>。</p>
+          <p>骨架把<strong>钻石头层、报账</strong>给全了。要你填的正是本章的新知识点：<strong>"怎么问探矿杖"</strong>、<strong>"怎么判断它没话了"</strong>、<strong>"怎么数煤"</strong>。</p>
           <div class="scaffold">
             <span class="scaffold-label">从这段改起</span>
-<pre># ① 目标：解锁速度
-target = Unlocks.Speed
+<pre>coal_spent = 0
 
+# ① 先钻到石头层
+while get_ground_type() != <span class="blank">____________</span>:
+    dig()
+
+# ② 跟着探矿杖走，直到它返回 None
 while True:
-    # ② 查价格（一个字典：材料 → 数量）
-    cost = get_cost(<span class="blank">____________</span>)
+    d = <span class="blank">_______________</span>          # ⚠️ 先存变量，别在条件里调
+    coal_spent = coal_spent + 1
+    if d == <span class="blank">______</span>:
+        break                            # 已经在铁的正上方了
+    move(d)                             # 往铁的方向走一步
 
-    # ③ 一样一样检查
-    enough = True
-    for item in cost:
-        need = cost[item]
-        have = num_items(item)
-        if have &lt; need:
-            enough = False
-            quick_print("缺", item)
-            break
+# ③ 往下挖到铁，然后挖掉它
+while get_ground_type() != <span class="blank">____________</span>:
+    dig()
+dig()
 
-    # ④ 够了就解锁
-    if enough:
-        unlock(<span class="blank">____________</span>)
-        quick_print("解锁成功")
-        break
-
-    # ⑤ 不够就去种干草
-    plant(Entities.Grass)
-    harvest()</pre>
+# ④ 报账
+quick_print("找到铁了，花了煤", <span class="blank">__________</span>, "份")</pre>
           </div>
           <p class="tip"><strong>填空提示</strong>：<br>
-          ② 那个空是<strong>要查询的解锁</strong>（<code>get_cost()</code> 的参数）。<br>
-          ④ 那个空是<strong>同一个目标</strong>——<strong>用变量 <code>target</code> 就不用写两遍</strong>。<br>
-          <strong>⚠️ 这个骨架有个真问题</strong>：<strong>⑤ 只种干草</strong>。如果价格里有别的材料（比如木头），<strong>这个循环会永远种不满</strong>——<strong>死循环</strong>。<br>
-          <strong>这个坑留给学生自己发现</strong>：让他们跑一次，看它<strong>卡在"缺 XX"</strong>，然后问"<strong>怎么办？</strong>"</p>
+          ① 那个空是<strong>石头层的地层名</strong>（<code>Grounds.</code> 开头）。<br>
+          ② 第一个空是<strong>探矿杖的命令名</strong>；第二个空是<strong>"没话了"的那个值</strong>——<strong>注意不是 0</strong>。<br>
+          ③ 那个空是<strong>铁的地层名</strong>。<br>
+          ④ 那个空是<strong>你一路累加的变量名</strong>。</p>
+          <p class="tip"><strong>⚠️ 这个骨架还留了一个真问题</strong>：如果<strong>煤不够</strong>，<code>prospect_iron()</code> <strong>也返回 <code>None</code></strong>——你的循环会<strong>直接 break</strong>，然后在原地往下瞎挖，<strong>永远找不到铁</strong>。想想怎么区分"到了"和"煤没了"。</p>
         </div>
       </details>
 
       <details class="fold">
         <summary>🔧 常见报错 · 卡住了先看这里</summary>
         <div class="fold-body">
-          <p><b>一直卡在"缺某某"</b> → <strong>只会种一种材料</strong>。价格字典里有几样，就得种几样——<strong>缺什么种什么</strong>。</p>
-          <p><b>解锁没反应</b> → 材料<strong>真的不够</strong>。<code>unlock()</code> 会失败（返回 <code>False</code>）。<strong>先检查再解锁</strong>。</p>
-          <p><b>get_cost() 返回 None</b> → 传错了东西。<strong>要传 <code>Unlocks.XXX</code>，不是 <code>Items.XXX</code></strong>。</p>
-          <p><b>get_cost() 返回空字典 {}</b> → <strong>已经满级了</strong>。<strong>不是 None</strong>，是"不需要任何材料"。</p>
-          <p><b>循环里 print 卡住</b> → 改用 <code>quick_print()</code>，<code>print</code> 每次花 1 秒。</p>
+          <p><b>煤掉得飞快</b> → <strong>在条件里调了两次</strong> <code>prospect_iron()</code>。<strong>先存变量再判断</strong>。</p>
+          <p><b>一直原地打转 / 死循环</b> → 没判断 <code>None</code>，或者把 <code>None</code> 拿去 <code>move()</code> 了。</p>
+          <p><b>走完了却挖不到铁</b> → <strong>煤用完了</strong>。<code>prospect_iron()</code> 返回 <code>None</code> 有三种原因，<strong>煤不够是其中一种</strong>——先去采煤。</p>
+          <p><b>走了半天还在原地</b> → 探矿杖<strong>只管水平</strong>。铁在地下深处时，<strong>距离里包含"往下挖的步数"</strong>，但它不会告诉你往下挖——<strong>到了正上方再自己往下挖</strong>。</p>
+          <p><b>找不到铁</b> → 官方说矿头很小、要运气。<strong>升级铁矿</strong>能加大矿脉，<strong>换几个位置</strong>多试几次。</p>
         </div>
       </details>
     </div>
@@ -186,90 +199,111 @@ while True:
     <div class="order-card">
       <div class="order-card-head">
         <span class="order-tag">订单 2</span>
-        <h3>挑战题：自己解锁一整串科技</h3>
+        <h3>自动采铁机：探矿杖带路 + 泛洪连根拔起</h3>
       </div>
       <div class="order-req">
         <b>📋 客户要求</b>
-        一个还不够。客户要你<strong>自己走完一棵科技树</strong>——<strong>按顺序解锁 3 个东西</strong>：<br>
-        <strong>① 建一个列表</strong>，里面写你要解锁的顺序（例如 <code>[Unlocks.Speed, Unlocks.Expand, Unlocks.Iron]</code>）；<br>
-        <strong>② 逐个解锁</strong>——每个都要先查价格、凑材料、再解锁；<br>
-        <strong>③ 报告进度</strong>：每解锁一个就打印一条；
-        <br>
-        <strong>④ 注意</strong>：<code>unlock()</code> <strong>不管依赖关系</strong>，所以<strong>顺序由你决定</strong>——<strong>但选错顺序可能就解锁不了</strong>（材料不够）。
+        客户要一台<strong>能自己采铁的机器</strong>——他要去睡觉，醒来要看到铁堆起来。<br>
+        每轮做四件事，然后重来：<br>
+        <strong>① 从地表钻到石头层</strong>（<strong>不能用 <code>jump()</code></strong>——挂机程序一直在跑，一个脚本只能跳一次）；<br>
+        <strong>② 跟着探矿杖走到铁的正上方</strong>，再往下挖到铁（<strong>煤不够就跳过这一轮</strong>，别死循环）；<br>
+        <strong>③ 泛洪采完整条矿脉</strong>：<strong>只查 4 个方向</strong>（官方保证铁脉绝不会只有对角连接），用 <code>visited</code> 字典记住走过的格子，<strong>走进去必须走回来</strong>；<br>
+        <strong>④ 报账 + 重置</strong>：报出<strong>本轮采了几块、累计多少铁</strong>，然后 <code>clear()</code>，下一轮又有新的矿脉。<br>
+        <strong>验收标准</strong>：程序<strong>连续跑 5 分钟不用管</strong>，<code>Items.Iron</code> <strong>一直在涨</strong>，不报错、不卡死。
       </div>
-
       <div class="order-must">
-        <span class="order-must-chip">必须用列表存解锁顺序</span>
-        <span class="order-must-chip">必须用 for 遍历列表</span>
-        <span class="order-must-chip">每个都要走一遍"查价格→凑材料→解锁"</span>
-        <span class="order-must-chip">必须报告解了几个</span>
+        <span class="order-must-chip">整轮必须包在 while True 里</span>
+        <span class="order-must-chip">必须用 prospect_iron() 带路</span>
+        <span class="order-must-chip">必须处理 None（煤不够要跳过）</span>
+        <span class="order-must-chip">必须用函数 + visited 字典做泛洪</span>
+        <span class="order-must-chip">泛洪只查 4 个方向</span>
+        <span class="order-must-chip">每轮末尾必须 clear()</span>
+        <span class="order-must-chip">必须 quick_print 累计 num_items(Items.Iron)</span>
       </div>
+      <p class="tip-task"><strong>为什么铁能"连根拔起"而煤不行</strong>：铁矿是<strong>特殊功能地块，不会因为相邻挖掘被移除</strong>；煤不在白名单里，挖一块旁边四块就没了。<strong>所以上一章做不到的事，这一章做得到</strong>——泛洪填充在这里是<strong>真的</strong>。<br><strong>为什么只查 4 个方向</strong>：官方保证<strong>矿脉内的铁矿始终直接相邻，绝不会只有对角连接</strong>。查斜方向是白费时间。<br><strong>⚠️ 煤会被探矿杖耗光</strong>：<code>prospect_iron()</code> 每次耗 1 份煤。<strong>煤不够时它返回 <code>None</code>，你的循环必须能跳过这一轮</strong>，否则会卡死在原地。</p>
 
       <details class="fold">
         <summary>🧩 起步骨架（点开前先自己想）</summary>
         <div class="fold-body">
-          <p>这一单是<strong>把订单 1 的三段逻辑装进一个 for 循环</strong>——<strong>想想怎么把"一棵树"变成"一个循环体"</strong>。</p>
+          <p>骨架把<strong>泛洪函数的结构</strong>给全了（它和知识卡 ⑤ 是同一段）。要你填的是<strong>"怎么问探矿杖"</strong>、<strong>"怎么判断没煤了"</strong>、<strong>"报账"</strong>和<strong>"重置"</strong>。</p>
           <div class="scaffold">
             <span class="scaffold-label">从这段改起</span>
-<pre># ① 要解锁的三样（顺序自己定）
-targets = [Unlocks.Speed, Unlocks.Expand, Unlocks.Iron]
+<pre>back = {North: South, South: North, East: West, West: East}
+visited = {}
 
-done = 0
+def collect():
+    if get_ground_type() != Grounds.Iron:
+        return 0
+    pos = (get_pos_x(), get_pos_y())
+    if pos in visited:
+        return 0
+    visited[pos] = True
 
-# ② 一个一个来
-for target in targets:
-    # ③ 每一项都要凑够材料再解锁
+    todo = []
+    for dir in [North, East, South, West]:
+        if get_ground_type(dir) == Grounds.Iron:
+            append(todo, dir)
+
+    dig()
+    count = 1
+    for dir in todo:
+        move(dir)
+        count = count + collect()
+        move(back[dir])
+    return count
+
+while True:
+    # ① 从地表钻到石头层（⚠️ 挂机版不能用 jump）
+    while get_ground_type() != Grounds.Rock:
+        dig()
+
+    # ② 跟着探矿杖走到铁的正上方
+    ok = True
     while True:
-        cost = get_cost(<span class="blank">____________</span>)
-
-        enough = True
-        for item in cost:
-            if num_items(item) &lt; cost[item]:
-                enough = False
-                break
-
-        if enough:
-            <span class="blank">____________</span>(target)
-            done = done + 1
-            quick_print("解锁了", target)
+        d = <span class="blank">_______________</span>
+        if d == None:
             break
+        move(d)
+    # ③ 往下挖到铁（⚠️ 煤不够 / 范围内没铁时，这一格不是铁）
+    while get_ground_type() != Grounds.Iron and get_pos_z() &gt; -60:
+        dig()
 
-        # ④ 缺什么种什么（提示：要种的不止一种）
-        for item in cost:
-            if num_items(item) &lt; cost[item]:
-                <span class="blank">________________</span>
-
-# ⑤ 报告
-quick_print("一共解锁了", done, "个")</pre>
+    # ④ 泛洪采完整条矿脉，然后报账、重置
+    visited = {}
+    got = collect()
+    quick_print("本轮铁", got, "累计", <span class="blank">____________________</span>)
+    <span class="blank">______</span></pre>
           </div>
           <p class="tip"><strong>填空提示</strong>：<br>
-          ③ 第一个空是<strong>要查的解锁</strong>——<strong>这次是循环变量 <code>target</code></strong>，不是固定的；第二个空是<strong>解锁命令</strong>。<br>
-          ④ 那个空是<strong>"把缺的那种材料补上"</strong>——<strong>注意：种什么，取决于缺的是哪种材料</strong>。<br>
-          <strong>⚠️ ④ 这里是最难的一格</strong>：<strong>不同的材料要种不同的东西</strong>（干草种干草、木头要种树）。<br>
-          <strong>提示</strong>：想想<strong>怎么从"材料种类"知道"该种什么"</strong>——<strong>用 <code>if/elif</code> 判断材料的种类</strong>？</p>
+          ② 那个空是<strong>探矿杖的命令名</strong>——<strong>结果必须先存进变量</strong>，下一行才判断。<br>
+          ④ 第一个空是<strong>查铁库存</strong>（<code>num_items()</code> + 物品名）；第二个空是<strong>重置世界的命令</strong>。</p>
+          <p class="tip"><strong>⚠️ 骨架里留了两个真问题</strong>：<br>
+          ① <strong>煤不够时</strong> <code>prospect_iron()</code> 返回 <code>None</code>，骨架会<strong>直接往下瞎挖</strong>——加上深度上限只是不卡死，<strong>这一轮采不到铁</strong>。想想怎么<strong>先判断有没有煤</strong>（<code>num_items(Items.Coal)</code>）再决定要不要探矿。<br>
+          ② <code>collect()</code> 里<strong>先看邻居、再 <code>dig()</code></strong>——顺序反了就会问错高度。<strong>自己跑一遍，把顺序改错试试看会发生什么</strong>。</p>
         </div>
       </details>
 
       <details class="fold">
         <summary>🔧 常见报错 · 卡住了先看这里</summary>
         <div class="fold-body">
-          <p><b>第一个解锁了，第二个卡住</b> → <strong>材料不够而且你不会补</strong>。<strong>unlock() 不管依赖关系</strong>，但<strong>材料不够就是解锁不了</strong>——<strong>顺序要自己算</strong>。</p>
-          <p><b>永远解不完某一个</b> → <strong>缺的那种材料种不出来</strong>。比如价格要"木头"，但你只会种干草。</p>
-          <p><b>done 一直不变</b> → <code>done = done + 1</code> 写在了 <code>break</code> 后面（<strong>永远执行不到</strong>）。</p>
-          <p><b>解锁顺序能随便定吗？</b> → <strong>理论上能</strong>（<code>unlock()</code> 不看依赖），<strong>但材料不够就是解锁不了</strong>。所以<strong>先解锁便宜的</strong>更实际。</p>
+          <p><b>报 <code>jump</code> 错</b> → 挂机版<strong>不能写 <code>jump()</code></strong>。一个脚本只能跳一次，而 <code>while True</code> 里脚本一直不结束。</p>
+          <p><b>无限来回绕圈</b> → <strong>忘了 <code>visited</code></strong>，或者它的钥匙写错了（要用坐标元组 <code>(get_pos_x(), get_pos_y())</code>）。<strong>递归不会自动避免重复访问</strong>。</p>
+          <p><b>走进去之后位置全乱</b> → <strong>忘了 <code>move(back[dir])</code> 回位</strong>。每走进去一次，出来必须原路返回。</p>
+          <p><b>采到的铁比看到的少很多</b> → 你是不是<strong>先 <code>dig()</code> 再看邻居</strong>？挖掉脚下这块你就<strong>掉下去一格</strong>，那时问邻居问到的不是矿脉那一层。<strong>先记邻居，再挖脚下。</strong></p>
+          <p><b>一直在原地探矿、煤越掉越少</b> → <strong>煤不够</strong>。先 <code>num_items(Items.Coal)</code> 判断，没煤就<strong>跳过这一轮</strong>（或先去采煤）。</p>
+          <p><b>每轮都巨慢</b> → <code>dig()</code> 花的是<strong>真实秒数</strong>（硬度和钻头决定），<strong>和执行速度无关</strong>。想快就<strong>升级钻头</strong>。</p>
+          <p><b>查了斜方向却没多挖到铁</b> → <strong>这是对的</strong>。官方保证铁脉<strong>绝不会只有对角连接</strong>，4 个方向就够了。</p>
         </div>
       </details>
     </div>
 
     <h2>🚪 自查门</h2>
     <div class="gate">
-      <span class="gate-label">✓ 5 个知识点 · 真的会了才勾</span>
+      <span class="gate-label">✓ 3 个知识点 · 真的会了才勾</span>
       <ul>
-        <li><label><input type="checkbox" data-key="farm_mine4_k1"> 我能用 <code>get_cost()</code> 拿到解锁价格，并知道它返回的是<strong>字典</strong></label></li>
-        <li><label><input type="checkbox" data-key="farm_mine4_k2"> 我能用 <code>num_items()</code> 查材料库存，并和价格字典<strong>逐项比对</strong></label></li>
-        <li><label><input type="checkbox" data-key="farm_mine4_k3"> 我能说出 <code>unlock()</code> <strong>不管科技树依赖</strong>这件事的优点和陷阱</label></li>
-        <li><label><input type="checkbox" data-key="farm_mine4_k4"> 我能写出"看价格 → 不够就赚 → 再看 → 够了就解锁"的完整循环</label></li>
-        <li><label><input type="checkbox" data-key="farm_mine4_k5"> 我知道<strong>满级时 <code>get_cost()</code> 返回空字典 <code>{}</code> 而不是 <code>None</code></strong></label></li>
+        <li><label><input type="checkbox" data-key="farm_mine4_k1"> 我能说出 <code>prospect_iron()</code> <strong>返回什么、耗什么</strong>，以及返回 <code>None</code> 的<strong>三种可能</strong></label></li>
+        <li><label><input type="checkbox" data-key="farm_mine4_k2"> 我能解释<strong>"距离按步数算、挖掘也算一步"</strong>，并举出"东 2 北 3 埋深 7 → 12"这个例子</label></li>
+        <li><label><input type="checkbox" data-key="farm_mine4_k3"> 我能解释<strong>为什么铁脉泛洪只查 4 个方向</strong>，以及<strong>为什么铁能连根拔起而煤不能</strong></label></li>
       </ul>
     </div>
 
@@ -277,34 +311,33 @@ quick_print("一共解锁了", done, "个")</pre>
       <summary>🧠 换需求测试 · 真会了才过</summary>
       <div class="fold-body">
         <ul>
-          <li><strong>换目标</strong>：把"速度"改成"挖矿钻头"——<strong>要改几处</strong>？</li>
-          <li><strong>换顺序</strong>：解锁顺序<strong>能不能随便换</strong>？为什么——<strong>想想材料</strong>。</li>
-          <li><strong>换结构</strong>：把"查价格→检查"抽成<strong>一个函数</strong>，返回够不够——怎么写？</li>
-          <li><strong>换玩法</strong>：能不能<strong>先把所有要解锁的东西列出来</strong>，再<strong>按价格从低到高排序</strong>？（提示：<strong>列表 + sort</strong>）</li>
-          <li><strong>口述题</strong>：为什么 <code>unlock()</code> <strong>不检查依赖</strong>？这样设计有什么好处？<strong>对写程序的人是好事还是坏事？</strong></li>
+          <li><strong>换目标</strong>：把 <code>Grounds.Iron</code> 换成 <code>Grounds.Coal</code>——<strong>泛洪还能用吗</strong>？（提示：煤会被相邻挖掘毁掉，而且有只靠对角相连的）</li>
+          <li><strong>换方向数</strong>：把方向表从 4 个改成 8 个（加上斜向）——<strong>多挖到铁了吗</strong>？<strong>为什么？</strong></li>
+          <li><strong>换写法</strong>：把递归版 <code>collect()</code> 改成<strong>列表当栈</strong>的版本——<strong>哪几行要改</strong>？</li>
+          <li><strong>口述题</strong>：为什么必须<strong>先看邻居、再 <code>dig()</code> 脚下</strong>？<strong>用"你会掉下去一格"来解释</strong>。</li>
+          <li><strong>口述题</strong>：<code>visited</code> 字典的钥匙为什么用<strong>坐标元组</strong>？如果只用一个数字当钥匙会出什么问题？</li>
         </ul>
       </div>
     </details>
 
     <div class="callout">
-      <p><span class="callout-label">📌 老师注记</span>这一单是<strong>整条路线里唯一一次让学生"自己给自己发工资"</strong>——程序自己查价格、自己种材料、自己解锁。<strong>从"被人指挥"到"自己安排"</strong>，这是一个质变。<br>
-      <strong>它其实是 S4 字典的直接应用</strong>：<strong>遍历字典只给键</strong>、<strong>要再查一次拿值</strong>——<strong>这个坑 S4 讲过一遍，这里再撞一次</strong>。<strong>让学生自己发现"咦，S4 学的那个坑又出现了"</strong>。<br>
-      <strong>骨架故意留了一个真 bug</strong>：<strong>只会种干草</strong>。如果价格里有木头，<strong>循环会永远种不满</strong>——<strong>死循环</strong>。这是这一单真正的难点：<strong>缺什么种什么</strong>。<br>
-      <strong>难度提醒</strong>：这一单<strong>不限时但很吃 CPU</strong>——解锁价格随农场大小变化，<strong>务必把矿场缩到 4×4</strong>，否则跑到天亮也解锁不完。<br>
-      <strong>教学建议</strong>：<strong>先只解锁一样</strong>（订单 1），跑通了再上订单 2 的三个。<strong>顺序对了再教循环</strong>。</p>
+      <p><span class="callout-label">📌 老师注记</span>这一章是<strong>矿场前四章的收口</strong>，三个教学点：<br>
+      ① <strong>用资源换信息</strong>——<code>prospect_iron()</code> 每次耗 1 份煤，<strong>这是在教"信息是有成本的"</strong>。官方示例故意留了"连调两次"的坑，<strong>让学生撞一次</strong>，比讲十遍管用。<br>
+      ② <strong>泛洪填充在这里才是真的</strong>——铁矿是特殊地块、<strong>不会被相邻挖掘毁掉</strong>、<strong>绝不会只有对角连接</strong>。上一章煤做不到的"连根拔起"，这一章做得到。<strong>这个对比要让学生自己说出来</strong>。<br>
+      ③ <strong>递归 + <code>visited</code> + 回位</strong>——这是整条路线里<strong>第一次把递归放进真实场景</strong>。和特殊订单 3（DFS）的 <code>visited</code> <strong>是同一个东西</strong>，让学生把两边对上。<br>
+      <strong>验收就看两行输出</strong>：累计铁在涨、程序没停。<strong>如果学生函数/字典还没过关，订单 2 先跳过</strong>——基础不牢时硬推递归只会更晕。</p>
     </div>
 
   </article>
 
   <nav class="ch-nav">
-    <a href="mine-3.html" class="prev"><span class="arrow">←</span><span class="text">矿场订单 3 · 藏宝图与蘑菇</span></a>
+    <a href="mine-3.html" class="prev"><span class="arrow">←</span><span class="text">矿场订单 3 · 煤炭与跳转</span></a>
     <a href="index.html" class="mid"><span class="arrow">⌂</span><span class="text">路线首页</span></a>
     <a href="special-dino.html" class="next"><span class="text">特殊订单 4 · 恐龙帽</span><span class="arrow">→</span></a>
   </nav>
 
   <div class="footer">
-    让程序自己点科技树 · 字典当购物清单 · 先看价格再动手<br>
-    unlock() 不管依赖，但材料不够就是解锁不了<br>
+    探矿杖返回方向、每次耗 1 份煤 · 距离按步数算，挖掘也算一步 · 铁脉绝不只有对角连接<br>
     由 GitHub Pages 提供服务 · 进度存本机浏览器（换设备不保留）
   </div>
 
