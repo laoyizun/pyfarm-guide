@@ -1,0 +1,336 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>矿场订单 8 · 蘑菇 · 编程农场</title>
+  <link rel="stylesheet" href="css/farm.css">
+</head>
+<body>
+
+  <nav class="site-nav">
+    <div class="site-nav-inner">
+      <a href="index.html" class="site-nav-brand">编程农场 · 学生自学</a>
+      <span class="site-nav-stage">矿场订单 8</span>
+      <a href="index.html" class="site-nav-back">← 路线首页</a>
+    </div>
+  </nav>
+
+  <header class="ch-head">
+    <div class="ch-num">🍄</div>
+    <div class="ch-text">
+      <div class="ch-eyebrow">编程矿场 DLC · 矿场订单 8</div>
+      <h1 class="ch-h">蘑菇：把同类叠起来，它们会自己收获</h1>
+      <p class="ch-d">蘑菇是<strong>唯一需要"动手推"的资源</strong>——<code>dig()</code> 挖不出蘑菇。同类蘑菇喜欢长在一起，<strong>却不会叠着长</strong>；<strong>把两个同类蘑菇地块叠起来，它们就会自动收获</strong>。所以这一章教你<strong>挖坑、推地块、跟上</strong>。</p>
+    </div>
+  </header>
+
+  <div class="ch-top" data-stage-top="mine8" data-key-prefix="farm_mine8" data-total="3">
+    <div class="ch-top-bar">
+      <div class="ch-top-track"><div class="ch-top-fill" style="width: 0%"></div></div>
+      <span class="ch-top-text">已会 0 / 3 个知识点</span>
+    </div>
+  </div>
+
+  <article class="ch-body">
+
+    <div class="warn">
+      <p><span class="warn-label">📌 课前准备</span>这一章需要 <strong>《编程矿场》DLC</strong>，并且：<br>
+      ① 先做完 <a href="mine-1.html">矿场订单 1</a>（<code>dig()</code>、塌方规则）和 <a href="mine-7.html">矿场订单 7</a>（石英——蘑菇层在它后面）；<br>
+      ② 解锁 <strong>「蘑菇」(Mushrooms)</strong>，它会给你 <code>push()</code> 和 <code>can_push()</code>；<br>
+      ③ <strong>库存里最好有 <code>Items.Block</code></strong>：<code>place(Grounds.Dirt)</code> 填坑要消耗 1 个（<a href="mine-1.html">矿场订单 1</a> 的自动挖土机就产它）；<br>
+      ④ 订单 2 要用 <strong>双层 <code>for</code> + 深度上限</strong>，和前面几章的挂机是同一套套路。</p>
+    </div>
+
+    <div class="stage-card">
+      <h4>📌 课前在矿场里做这些事</h4>
+      <ul>
+        <li>用 <code>set_world_size(3)</code> 把矿场缩到 3×3 —— <strong>蘑菇要逐个推</strong>，田越小越快出结果。</li>
+        <li><strong>从地表一路往下挖</strong>，盯着 <code>quick_print(get_ground_type())</code>，找到 <code>Grounds.Mushroom</code> 层。</li>
+        <li>站到蘑菇上写 <code>quick_print(measure())</code>，<strong>看它返回什么</strong>（一个 0–5 的类型编号）。</li>
+        <li><strong>故意 <code>dig()</code> 一块蘑菇</strong>，看库存里有没有蘑菇——<strong>记住这个结果</strong>（提示：<code>Items.Mushroom</code> 的官方说明是"叠同类蘑菇地块获得"）。</li>
+      </ul>
+    </div>
+
+    <h2>📖 知识卡 · 5 张</h2>
+
+    <h3>① 找蘑菇层，<code>measure()</code> 给出类型编号 0–5</h3>
+    <p>官方原文：地下有许多种蘑菇成群生长。<strong>挖掘时寻找一层 <code>Grounds.Mushroom</code></strong>。随后，可以对地块使用 <code>measure()</code>，<strong>获取编号从 <code>0</code> 到 <code>5</code> 的蘑菇类型</strong>。</p>
+    <div class="code-wrap"><pre><code>while get_ground_type() != Grounds.Mushroom:
+    dig()                    # 挖到蘑菇层
+my_type = measure()          # 0 ~ 5，这个地块的蘑菇类型</code></pre></div>
+    <p class="tip"><strong>类型编号只用来"比对"</strong>——<strong>两个地块类型编号相同，就是同类</strong>。你不需要知道 0 和 5 分别长什么样。</p>
+
+    <h3>② 同类喜欢长在一起，但不会叠着长</h3>
+    <div class="warn">
+      <p><span class="warn-label">📌 官方原文</span>
+      同类蘑菇<strong>喜欢长在一起</strong>，却又<strong>很害羞，不会叠着长</strong>。用 <code>push(direction)</code> 推动无人机下方的蘑菇地块。<br>
+      <strong>将两个同类蘑菇地块叠起来，地块就会自动收获，产出蘑菇。</strong></p>
+    </div>
+    <div class="warn">
+      <p><span class="warn-label">⚠️ 这一章最反直觉的地方</span>
+      <strong>蘑菇不是挖出来的。</strong><code>Items.Mushroom</code> 的官方说明是"通过叠放匹配的蘑菇地块获得"。<br>
+      <strong>你 <code>dig()</code> 掉一块蘑菇，什么都不会得到</strong>——只会把它推走/毁掉。<br>
+      <strong>唯一拿到蘑菇的办法：让两个同类蘑菇地块叠在一起。</strong></p>
+    </div>
+
+    <h3>③ <code>push()</code> 与 <code>can_push()</code>：四条限制</h3>
+    <div class="warn">
+      <p><span class="warn-label">📌 官方原文</span>
+      使用 <code>can_push(direction)</code> 可以检查<strong>无人机下方的地块能否推动</strong>，以及<strong>指定方向上是否有东西挡路</strong>。<br>
+      <code>push(direction)</code> 会推动地块，<strong>并返回是否成功</strong>。<br>
+      <strong>只有蘑菇地块能被推动。地块不能向上推动；如果有其他地块挡路，推动也会失败。地块被推到空中后，会落到下方的第一个地块上。</strong></p>
+    </div>
+    <div class="warn">
+      <p><span class="warn-label">⚠️ 四条限制 · 逐条记住</span>
+      <strong>① 只有蘑菇地块能推</strong>——别的地块 <code>push()</code> 一律失败。<br>
+      <strong>② 不能向上推</strong>——想往上叠，得靠<strong>把下面的地块挖掉让它掉下去</strong>。<br>
+      <strong>③ 前面有地块挡路就失败</strong>——所以<strong>要先"腾出空间"</strong>。<br>
+      <strong>④ 推到空中会往下掉</strong>——<strong>落到下方的第一个地块上</strong>。<strong>这就是"叠起来"的原理</strong>：把它推到坑上方，它掉进坑里，落在下面那块蘑菇上。<br>
+      <strong>耗时</strong>：<code>push()</code> 成功 200 ticks / 失败 1 tick；<code>can_push()</code> 只要 1 tick。</p>
+    </div>
+
+    <h3>④ 官方手法：先腾空间，再推，再跟上</h3>
+    <p>官方示例的完整手法是<strong>四步</strong>：</p>
+    <div class="code-wrap"><pre><code>depth = get_pos_z()          # ① 记下蘑菇层的深度
+
+move(East)                    # ② 走到旁边，腾出空间
+while get_pos_z() &gt; depth - 1:
+    dig()                     #    挖一个坑，比蘑菇层深 1 格
+
+move(West)                    # ③ 回到蘑菇上方
+push(East)                    #    把蘑菇推进坑里
+move(East)                    # ④ 跟上地块</code></pre></div>
+    <p class="tip"><strong>为什么是"挖到 <code>depth - 1</code>"</strong>：坑要比蘑菇层<strong>深 1 格</strong>，蘑菇推进去才会<strong>掉到下面那格</strong>——<strong>下面那格如果是同类蘑菇，就自动收获了</strong>。<br><strong>为什么挖完要 <code>move(West)</code> 回来</strong>：<code>push()</code> 推的是<strong>无人机下方</strong>的地块，你必须<strong>回到蘑菇上方</strong>才能推它。</p>
+
+    <h3>⑤ <code>place(Grounds.Dirt)</code>：填坑要用 <code>Items.Block</code></h3>
+    <div class="warn">
+      <p><span class="warn-label">📌 官方原文（spoiler 提示）</span>
+      别忘了，可以调用 <code>place(Grounds.Dirt)</code> <strong>在无人机下方放置地块</strong>。这有助于<strong>填平坑洞</strong>，让你能将其他地块推过去。</p>
+    </div>
+    <div class="warn">
+      <p><span class="warn-label">⚠️ <code>place()</code> 要花东西</span>
+      <code>place(ground)</code> 会<strong>消耗 1 个 <code>Items.Block</code></strong>，<strong>成功返回 <code>True</code>，失败或没有地块时返回 <code>False</code></strong>。<br>
+      <strong>只有"可以手动放置"的地块能用</strong>（比如 <code>Grounds.Dirt</code>）。<br>
+      <strong>成功 200 ticks，失败 1 tick。</strong><br>
+      <strong>没有 <code>Items.Block</code> 就填不了坑</strong>——<a href="mine-1.html">矿场订单 1</a> 的自动挖土机产的就是它。</p>
+    </div>
+
+    <h2>🚜 矿场订单</h2>
+
+    <div class="order-card">
+      <div class="order-card-head">
+        <span class="order-tag">订单 1</span>
+        <h3>推蘑菇叠同类：亲手走一遍"挖坑 → 推 → 跟上"</h3>
+      </div>
+      <div class="order-req">
+        <b>📋 客户要求</b>
+        客户要你<strong>亲手把一块蘑菇推进坑里</strong>，确认程序真的能推动地块。<br>
+        具体五件事：<br>
+        <strong>① 挖到蘑菇层</strong>：一直 <code>dig()</code> 直到脚下是 <code>Grounds.Mushroom</code>；<br>
+        <strong>② 记下这一格的类型和深度</strong>：<code>my_type = measure()</code>、<code>depth = get_pos_z()</code>；<br>
+        <strong>③ 在东边腾出空间</strong>：<code>move(East)</code>，然后<strong>挖到比蘑菇层深 1 格</strong>；<br>
+        <strong>④ 回到蘑菇上方，先判断能不能推，再推</strong>：<code>can_push(East)</code> → <code>push(East)</code> → <code>move(East)</code> 跟上；<br>
+        <strong>⑤ 报账</strong>：报出<strong>推动是否成功</strong>和<strong>这一格的蘑菇类型</strong>。
+      </div>
+      <div class="order-must">
+        <span class="order-must-chip">必须用 measure() 记类型</span>
+        <span class="order-must-chip">必须先腾出空间再推</span>
+        <span class="order-must-chip">必须用 can_push() 先判断</span>
+        <span class="order-must-chip">必须 move 跟上地块</span>
+        <span class="order-must-chip">必须 quick_print 报结果</span>
+      </div>
+      <p class="tip-task"><strong>最容易翻车的地方</strong>：<strong>顺序</strong>——<strong>先 <code>move(East)</code> 挖坑 → <code>move(West)</code> 回来 → <code>push(East)</code> → <code>move(East)</code> 跟上</strong>。<strong>忘了 <code>move(West)</code> 回来，你推的就是坑里的地块（不是蘑菇）</strong>，必然失败。<br><strong><code>push()</code> 推的是无人机下方的地块</strong>——不是旁边的，也不是脚下的空气。<br><strong>别忘了 <code>can_push()</code></strong>：它只要 1 tick，<strong>而失败的 <code>push()</code> 也要花 1 tick</strong>——先判断能省下无谓的尝试。</p>
+
+      <details class="fold">
+        <summary>🧩 起步骨架（点开前先自己想）</summary>
+        <div class="fold-body">
+          <p>骨架把<strong>挖坑、回来、推、跟上、报账</strong>的完整顺序给全了（就是官方示例那四步）。要你填的正是本章的新知识点：<strong>"蘑菇层的地层名"</strong>、<strong>"怎么查类型"</strong>、<strong>"坑要挖多深"</strong>、<strong>"怎么判断能不能推"</strong>。</p>
+          <div class="scaffold">
+            <span class="scaffold-label">从这段改起</span>
+<pre># ① 挖到蘑菇层
+while get_ground_type() != <span class="blank">____________</span>:
+    dig()
+
+# ② 记下这一格的类型和深度
+my_type = <span class="blank">__________</span>
+depth = get_pos_z()
+
+# ③ 在东边腾出空间：挖一个坑，比蘑菇层深 1 格
+move(East)
+while get_pos_z() &gt; <span class="blank">__________</span>:
+    dig()
+
+# ④ 回到蘑菇上方，先判断能不能推，再推、跟上
+move(West)
+if <span class="blank">______________</span>:
+    push(East)                  # 推动蘑菇！
+    move(East)                  # 跟上地块
+    quick_print("推动成功，类型", my_type)
+else:
+    quick_print("推不动，类型", my_type)</pre>
+          </div>
+          <p class="tip"><strong>填空提示</strong>：<br>
+          ① 那个空是<strong>蘑菇层的地层名</strong>（<code>Grounds.</code> 开头）。<br>
+          ② 那个空是<strong>测量命令名</strong>——它在蘑菇上返回 <strong>0–5 的类型编号</strong>。<br>
+          ③ 那个空是<strong>"比 <code>depth</code> 深 1 格"的写法</strong>（用 <code>depth</code> 减去一个数字）。<br>
+          ④ 那个空是<strong>"能不能往东推"的判断命令</strong>（要带方向参数）。</p>
+          <p class="tip"><strong>⚠️ 这个骨架还留了一个真问题</strong>：<strong>骨架只管"推进坑里"，不管坑下面那块是不是同类蘑菇。</strong>官方说<strong>只有两个同类叠起来才会自动收获</strong>——<strong>如果坑下面那块是别的类型，推下去什么都不会发生。</strong>想想<strong>怎么用 <code>measure()</code> 先确认目标格的类型</strong>，再决定推不推。</p>
+        </div>
+      </details>
+
+      <details class="fold">
+        <summary>🔧 常见报错 · 卡住了先看这里</summary>
+        <div class="fold-body">
+          <p><b><code>push()</code> 一直返回 <code>False</code></b> → 三种可能：<strong>脚下不是蘑菇</strong>（只有蘑菇能推）/ <strong>前面有地块挡路</strong>（要先腾空间）/ <strong>你想往上推</strong>（不能向上推）。<strong>先用 <code>can_push()</code> 判断。</strong></p>
+          <p><b>推的是坑里的地块，不是蘑菇</b> → <strong>忘了 <code>move(West)</code> 回到蘑菇上方</strong>。<code>push()</code> 推的是<strong>无人机下方</strong>的地块。</p>
+          <p><b>推过去了但没收获</b> → <strong>坑下面那块不是同类蘑菇</strong>。官方说<strong>只有两个同类叠起来才自动收获</strong>——<strong>用 <code>measure()</code> 比对类型</strong>。</p>
+          <p><b>挖坑挖个没完</b> → 深度条件写错了。要的是 <strong>"还没到 <code>depth - 1</code> 就继续挖"</strong>：<code>get_pos_z() &gt; depth - 1</code>。</p>
+          <p><b>库存里一直没有蘑菇</b> → <strong>蘑菇不是挖出来的</strong>。<code>dig()</code> 蘑菇什么都得不到，<strong>只能靠叠同类地块</strong>。</p>
+          <p><b>推完不知道自己在哪</b> → <strong>忘了 <code>move(East)</code> 跟上</strong>。推完之后要跟到地块上方，才能继续观察和操作。</p>
+        </div>
+      </details>
+    </div>
+
+    <div class="order-card">
+      <div class="order-card-head">
+        <span class="order-tag">订单 2</span>
+        <h3>自动收蘑菇机：走遍整层，把同类叠起来</h3>
+      </div>
+      <div class="order-req">
+        <b>📋 客户要求</b>
+        客户要一台<strong>能自己收蘑菇的机器</strong>——他要去睡觉，醒来要看到蘑菇堆起来。<br>
+        每轮做四件事，然后重来：<br>
+        <strong>① 从地表挖到蘑菇层</strong>（<strong>不能用 <code>jump()</code></strong>——挂机程序一直在跑，一个脚本只能跳一次；<strong>要带深度上限</strong>，这一轮没有蘑菇层就跳过）；<br>
+        <strong>② 走遍全田</strong>（双层 <code>for</code>）：脚下是蘑菇就<strong>记下类型</strong> → <strong>在东边挖坑</strong> → <strong>回来推</strong> → <strong>跟上</strong> → <strong>回到原位继续遍历</strong>；<br>
+        <strong>③ 报账</strong>：报出<strong>累计多少蘑菇</strong>；<br>
+        <strong>④ <code>clear()</code> 重置世界</strong>，下一轮地下又是新的。<br>
+        <strong>验收标准</strong>：程序<strong>连续跑 5 分钟不用管</strong>，<code>Items.Mushroom</code> <strong>一直在涨</strong>，不报错、不卡死。
+      </div>
+      <div class="order-must">
+        <span class="order-must-chip">整轮必须包在 while True 里</span>
+        <span class="order-must-chip">挖蘑菇层必须有深度上限</span>
+        <span class="order-must-chip">必须用双层 for 走遍全田</span>
+        <span class="order-must-chip">必须用 can_push() 先判断</span>
+        <span class="order-must-chip">每轮末尾必须 clear()</span>
+        <span class="order-must-chip">必须 quick_print 累计 num_items(Items.Mushroom)</span>
+      </div>
+      <p class="tip-task"><strong>为什么这一章的挂机最难</strong>：前面几章的挂机都是<strong>"看到就 <code>dig()</code>"</strong>，这一章是<strong>"要动手把地块推过去"</strong>——<strong>多了一整套位置管理</strong>（挖坑要离开、推之前要回来、推完要跟上、跟完要回位）。<br><strong>⚠️ 骨架里的"真问题"就是类型比对</strong>：官方说<strong>只有同类叠起来才自动收获</strong>。<strong>不看类型盲推，大部分推送都是白推。</strong><br><strong>⚠️ 挂机版不能用 <code>jump()</code></strong>：一个脚本只能跳一次，而 <code>while True</code> 里脚本一直不结束。<br><strong>⚠️ 深度上限必须有</strong>：<strong>这一轮要是没有蘑菇层，不加上限会一直挖到基岩卡死。</strong></p>
+
+      <details class="fold">
+        <summary>🧩 起步骨架（点开前先自己想）</summary>
+        <div class="fold-body">
+          <p>骨架把<strong>挖坑、回来、推、跟上、回位</strong>的完整顺序给全了（和订单 1 一模一样）。要你填的是<strong>"蘑菇层的地层名"</strong>、<strong>"怎么判断能不能推"</strong>、<strong>"查蘑菇库存"</strong>和<strong>"重置世界"</strong>。</p>
+          <div class="scaffold">
+            <span class="scaffold-label">从这段改起</span>
+<pre>while True:
+    # ① 从地表挖到蘑菇层（⚠️ 挂机版不能用 jump；⚠️ 必须带深度上限）
+    while get_ground_type() != <span class="blank">____________</span> and get_pos_z() &gt; -80:
+        dig()
+    depth = get_pos_z()
+
+    # ② 走遍全田，把同类蘑菇叠起来
+    for i in range(get_world_size()):
+        for j in range(get_world_size()):
+            if get_ground_type() == Grounds.Mushroom:
+                my_type = measure()
+
+                # 在东边腾出空间：挖一个坑，比蘑菇层深 1 格
+                move(East)
+                while get_pos_z() &gt; depth - 1:
+                    dig()
+                move(West)
+
+                # 推过去、跟上、再回位
+                if <span class="blank">______________</span>:
+                    push(East)
+                    move(East)
+                    quick_print("推了类型", my_type)
+                    move(West)
+            move(North)
+        move(East)
+
+    # ③ 报账 + ④ 重置世界
+    quick_print("累计蘑菇", <span class="blank">____________________</span>)
+    <span class="blank">______</span></pre>
+          </div>
+          <p class="tip"><strong>填空提示</strong>：<br>
+          ① 那个空是<strong>蘑菇层的地层名</strong>（<code>Grounds.</code> 开头）。<br>
+          ② 那个空是<strong>"能不能往东推"的判断命令</strong>（要带方向参数）。<br>
+          ③ 第一个空是<strong>查蘑菇库存</strong>（<code>num_items()</code> + 物品名）；第二个空是<strong>重置世界的命令</strong>。</p>
+          <p class="tip"><strong>⚠️ 骨架里留了两个真问题</strong>：<br>
+          ① <strong>骨架完全没比对类型</strong>。官方说<strong>只有两个同类蘑菇叠起来才会自动收获</strong>——<strong>盲推的话大部分推送都是白推</strong>。想想<strong>怎么在推之前用 <code>measure()</code> 确认坑下面那块的类型</strong>。<br>
+          ② <strong>坑挖在哪一格？</strong>骨架固定往东挖，但<strong>遍历的时候你每一格都在变</strong>——<strong>东边那一格可能已经被你挖过、或者已经是蘑菇了</strong>。跑一遍看看会发生什么，<strong>再想想怎么让"挖坑"的位置可控</strong>。</p>
+        </div>
+      </details>
+
+      <details class="fold">
+        <summary>🔧 常见报错 · 卡住了先看这里</summary>
+        <div class="fold-body">
+          <p><b>报 <code>jump</code> 错</b> → 挂机版<strong>不能写 <code>jump()</code></strong>。一个脚本只能跳一次，而 <code>while True</code> 里脚本一直不结束。</p>
+          <p><b>一直在挖、永远不停</b> → <strong>没写深度上限</strong>，或者写反了。这一轮要是没有蘑菇层，<strong>不加上限会一直挖到基岩</strong>。</p>
+          <p><b>累计蘑菇一直是 0</b> → <strong>没比对类型，盲推没用</strong>。官方说<strong>只有同类叠起来才自动收获</strong>。<strong>推之前先 <code>measure()</code> 确认坑下面那块的类型。</strong></p>
+          <p><b>位置越走越乱</b> → <strong>推完忘了 <code>move(West)</code> 回位</strong>。遍历靠的是双层 <code>for</code> + <code>move(North)</code>/<code>move(East)</code>，<strong>每一格处理完必须回到原位</strong>。</p>
+          <p><b>东边那格已经挖过 / 已经是蘑菇</b> → <strong>固定往东挖坑的副作用</strong>。遍历时每一格都在变，<strong>挖坑位置要跟着调整</strong>。</p>
+          <p><b>坑挖得不对，蘑菇推不下去</b> → 深度条件写错了。要的是 <strong>"还没到 <code>depth - 1</code> 就继续挖"</strong>。</p>
+          <p><b>第二轮开始什么都没了</b> → <strong>忘了 <code>clear()</code></strong>。<code>clear()</code> 会重置世界，下一轮地下才有新的蘑菇层。</p>
+        </div>
+      </details>
+    </div>
+
+    <div class="warn">
+      <p><span class="warn-label">⚠️ 老师请先实测一件事</span>
+      <strong>蘑菇层在 <code>clear()</code> 之后会不会重新长出？</strong>前面几章的挂机都建立在"地下资源用完 → <code>clear()</code> 重置 → 下一轮有新资源"上（<a href="mine-2.html">水稻文档</a>明确说了黏土层可以这样重置）。<br>
+      <strong>蘑菇是"成群生长"的生物性地块，官方没有明说 <code>clear()</code> 之后会不会重新长出。</strong><br>
+      <strong>如果实测发现不会重新长出</strong>，订单 2 就要改成<strong>"单轮把当前世界的蘑菇全部叠起来收获"</strong>，验收标准也从"持续增长"改成<strong>"单轮产量"</strong>。<br>
+      <strong>上课前请在游戏里跑一次 <code>clear()</code> 再挖到蘑菇层确认。</strong></p>
+    </div>
+
+    <h2>🚪 自查门</h2>
+    <div class="gate">
+      <span class="gate-label">✓ 3 个知识点 · 真的会了才勾</span>
+      <ul>
+        <li><label><input type="checkbox" data-key="farm_mine8_k1"> 我能说出 <code>measure()</code> <strong>在蘑菇上返回什么</strong>，以及<strong>蘑菇是怎么拿到的（不是挖出来的）</strong></label></li>
+        <li><label><input type="checkbox" data-key="farm_mine8_k2"> 我能说出 <code>push()</code> 的<strong>四条限制</strong>，以及<strong>为什么要先挖坑再推</strong></label></li>
+        <li><label><input type="checkbox" data-key="farm_mine8_k3"> 我能解释 <code>place(Grounds.Dirt)</code> <strong>是干什么的、消耗什么</strong>，以及<strong>为什么必须比对类型</strong></label></li>
+      </ul>
+    </div>
+
+    <details class="fold">
+      <summary>🧠 换需求测试 · 真会了才过</summary>
+      <div class="fold-body">
+        <ul>
+          <li><strong>换方向</strong>：把"往东推"改成"往北推"——<strong>要改哪几行</strong>？<strong>为什么不能改成"往上推"</strong>？</li>
+          <li><strong>换坑深</strong>：把 <code>depth - 1</code> 改成 <code>depth - 2</code> 和 <code>depth</code>——<strong>各会发生什么</strong>？（提示：坑太浅蘑菇落不进去，坑太深它掉到更下面去了）</li>
+          <li><strong>换手段</strong>：不用 <code>push()</code>，<strong>能不能靠"把下面那块挖掉，让上面的蘑菇自己掉下来"来叠</strong>？<strong>这样需要什么条件？</strong></li>
+          <li><strong>口述题</strong>：<strong>为什么蘑菇是整条矿场路线里唯一"不能靠 <code>dig()</code> 拿"的资源</strong>？<strong>这对挂机程序意味着什么？</strong></li>
+          <li><strong>口述题</strong>：<code>place(Grounds.Dirt)</code> <strong>消耗什么</strong>？<strong>为什么这一章的课前准备里让你先跑一遍 <a href="mine-1.html">矿场订单 1</a> 的自动挖土机？</strong></li>
+        </ul>
+      </div>
+    </details>
+
+    <div class="callout">
+      <p><span class="callout-label">📌 老师注记</span>这一章是<strong>矿场前八章里唯一需要"物理操作"的一章</strong>，三个教学点：<br>
+      ① <strong>先破除"挖就有"的直觉</strong>——<code>dig()</code> 蘑菇<strong>什么都得不到</strong>。让学生<strong>在课前准备里故意挖一块</strong>，亲眼看到库存不变，<strong>这个撞墙比讲十遍管用</strong>。<br>
+      ② <strong>位置管理是这一章的真难点</strong>——挖坑要<strong>离开</strong>、推之前要<strong>回来</strong>、推完要<strong>跟上</strong>、跟完要<strong>回位</strong>。<strong>这四步顺序错了全盘皆错</strong>。<strong>让学生把四步写在纸上</strong>再写代码。<br>
+      ③ <strong>类型比对是骨架故意留的坑</strong>——官方说<strong>只有同类叠起来才自动收获</strong>，<strong>盲推大部分是白推</strong>。<strong>让学生先跑一次"盲推版"看累计是不是 0</strong>，再自己补上类型比对。<br>
+      <strong>验收就看两行</strong>：累计蘑菇在涨、程序没停。<strong>如果一直是 0，多半是没比对类型或坑深不对。</strong><br>
+      <strong>⚠️ 上课前务必先实测 <code>clear()</code> 后蘑菇层是否重新长出</strong>——这一条不确认，订单 2 的挂机地基不牢。</p>
+    </div>
+
+  </article>
+
+  <nav class="ch-nav">
+    <a href="mine-7.html" class="prev"><span class="arrow">←</span><span class="text">矿场订单 7 · 石英</span></a>
+    <a href="index.html" class="mid"><span class="arrow">⌂</span><span class="text">路线首页</span></a>
+    <a href="special-dino.html" class="next"><span class="text">特殊订单 4 · 恐龙帽</span><span class="arrow">→</span></a>
+  </nav>
+
+  <div class="footer">
+    measure() 在蘑菇上返回 0–5 类型 · 只有蘑菇能推、不能向上推 · 两个同类叠起来自动收获<br>
+    由 GitHub Pages 提供服务 · 进度存本机浏览器（换设备不保留）
+  </div>
+
+  <script src="js/main.js"></script>
+</body>
+</html>

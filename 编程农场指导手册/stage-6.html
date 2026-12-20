@@ -60,7 +60,7 @@ facing = (facing - 1) % 4     # 左转一次 → 又回北
 # % 4 保证下标永远在 0~3 之间</code></pre></div>
 
     <h3>③ can_move：探墙但不真正走</h3>
-    <p><code>can_move(方向)</code> 返回 True/False，<strong>失败的 <code>move()</code> 也要花 1 tick</strong>——但 <code>can_move</code> 不花，所以常用 <code>can_move</code> 先试。</p>
+    <p><code>can_move(方向)</code> 返回 True/False，<strong>只花 1 tick</strong>；而 <code>move()</code> 走成功要 <strong>200 ticks</strong>，撞墙失败也要 1 tick——所以先用 <code>can_move</code> 探路，别拿 <code>move()</code> 去撞墙。</p>
     <div class="code-wrap"><pre><code>if can_move(East):
     move(East)        # 走得通才走
 else:
@@ -140,7 +140,7 @@ harvest()              # 到了！收宝箱</code></pre></div>
       <ul>
         <li><label><input type="checkbox" data-key="farm_s6_k1"> 我能把四个方向装进列表并用下标访问</label></li>
         <li><label><input type="checkbox" data-key="farm_s6_k2"> 我能用 <code>(facing + 1) % 4</code> 实现不会越界的转向</label></li>
-        <li><label><input type="checkbox" data-key="farm_s6_k3"> 我能解释 <code>can_move</code> 和失败的 <code>move</code> 各花多少 tick</label></li>
+        <li><label><input type="checkbox" data-key="farm_s6_k3"> 我能说出 <code>can_move</code> 花 1 tick、<code>move</code> 成功 200 ticks / 失败 1 tick</label></li>
         <li><label><input type="checkbox" data-key="farm_s6_k4"> 我能写出 <code>tx, ty = measure()</code> 的解包</label></li>
         <li><label><input type="checkbox" data-key="farm_s6_k5"> 我能给一个"探索"循环写出明确的终止条件</label></li>
       </ul>

@@ -1,0 +1,309 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>矿场订单 6 · 特殊土壤与石化南瓜 · 编程农场</title>
+  <link rel="stylesheet" href="css/farm.css">
+</head>
+<body>
+
+  <nav class="site-nav">
+    <div class="site-nav-inner">
+      <a href="index.html" class="site-nav-brand">编程农场 · 学生自学</a>
+      <span class="site-nav-stage">矿场订单 6</span>
+      <a href="index.html" class="site-nav-back">← 路线首页</a>
+    </div>
+  </nav>
+
+  <header class="ch-head">
+    <div class="ch-num">🎃</div>
+    <div class="ch-text">
+      <div class="ch-eyebrow">编程矿场 DLC · 矿场订单 6</div>
+      <h1 class="ch-h">特殊土壤与石化南瓜：不用耕的土，和挖出来的南瓜</h1>
+      <p class="ch-d">地下除了黏土，还有两种<strong>更稀少的薄层</strong>——<strong>珍珠岩</strong>和<strong>壤土</strong>。种在上面的作物<strong>产量翻倍</strong>，而且<strong>可以直接种，不用 <code>till()</code></strong>。同一片地下还埋着<strong>石化南瓜</strong>——官方明说<strong>"没有万无一失的寻找方法"</strong>，所以这一章教你<strong>遍历整层</strong>。</p>
+    </div>
+  </header>
+
+  <div class="ch-top" data-stage-top="mine6" data-key-prefix="farm_mine6" data-total="3">
+    <div class="ch-top-bar">
+      <div class="ch-top-track"><div class="ch-top-fill" style="width: 0%"></div></div>
+      <span class="ch-top-text">已会 0 / 3 个知识点</span>
+    </div>
+  </div>
+
+  <article class="ch-body">
+
+    <div class="warn">
+      <p><span class="warn-label">📌 课前准备</span>这一章需要 <strong>《编程矿场》DLC</strong>，并且：<br>
+      ① 先做完 <a href="mine-5.html">矿场订单 5</a>（竹子的完整流程——订单 1 要用它做产量对比）；<br>
+      ② 解锁 <strong>「特殊土壤」(Special_Soils)</strong> 和 <strong>「石化南瓜」(Petrified_Pumpkins)</strong>；<br>
+      ③ <strong>库存里要有水稻</strong>：订单 1 要种竹子，种竹子消耗水稻；<br>
+      ④ 订单 2 要用 <strong>双层 <code>for</code> + 深度上限</strong>，和 <a href="mine-2.html">矿场订单 2</a> 的自动梯田机是同一套套路。</p>
+    </div>
+
+    <div class="stage-card">
+      <h4>📌 课前在矿场里做这些事</h4>
+      <ul>
+        <li>用 <code>set_world_size(3)</code> 把矿场缩到 3×3 —— <strong>薄层很稀少</strong>，田越小越好找。</li>
+        <li><strong>从地表一路往下挖</strong>，盯着 <code>quick_print(get_ground_type())</code> 看——<strong>珍珠岩和壤土长什么样、在第几层</strong>。</li>
+        <li>找到 <code>Grounds.Perlite</code> 后，<strong>故意先 <code>till()</code> 一次再种</strong>，看产量有没有翻倍——<strong>记住这个结果</strong>。</li>
+        <li>再挖深一点，找 <code>Grounds.Petrified_Pumpkin</code>，<strong>看它是不是一整块 3×3×3 或 5×5×5</strong>。</li>
+      </ul>
+    </div>
+
+    <h2>📖 知识卡 · 4 张</h2>
+
+    <h3>① 珍珠岩与壤土：更稀少的薄层，产量翻倍</h3>
+    <div class="warn">
+      <p><span class="warn-label">📌 官方原文</span>
+      此解锁项新增两种地下地块：<strong>珍珠岩和壤土</strong>（<code>Grounds.Perlite</code> 和 <code>Grounds.Loam</code>）。<br>
+      <strong>收获种在这些土壤上的作物时，产量会翻倍。</strong><br>
+      珍珠岩和壤土与黏土类似，<strong>会在地下形成薄层，但更稀有一些</strong>。</p>
+    </div>
+    <p class="tip">所以它们和 <a href="mine-2.html">矿场订单 2</a> 的黏土层是同一类东西——<strong>地下薄层</strong>，只是<strong>更稀少、但产量翻倍</strong>。找法一样：<strong>往下挖，盯着 <code>get_ground_type()</code></strong>。</p>
+
+    <h3>② 谁适合种在哪</h3>
+    <div class="warn">
+      <p><span class="warn-label">📌 官方原文 · 别搞混</span>
+      <strong>珍珠岩</strong>适合喜欢疏松土壤的植物：<strong>仙人掌、竹子、灌木和树木</strong>。种植在珍珠岩上时，这些植株的产量翻倍。<br>
+      <strong>壤土</strong>适合<strong>胡萝卜和向日葵</strong>。种植在壤土上时，这些植株的产量翻倍。</p>
+    </div>
+    <p class="tip"><strong>种错了不会报错，只是没有翻倍。</strong>比如把胡萝卜种在珍珠岩上——能种活，但产量不翻倍。<strong>想拿翻倍，就得按这张表配对。</strong></p>
+
+    <h3>③ 可以直接种植——<strong>千万别 <code>till()</code></strong></h3>
+    <div class="warn">
+      <p><span class="warn-label">📌 官方原文</span>
+      珍珠岩和壤土还有一个好处：<strong>可以直接种植</strong>，不像 <code>Grounds.Grassland</code>，需要先用 <code>till()</code> 变为 <code>Grounds.Soil</code>。</p>
+    </div>
+    <div class="warn">
+      <p><span class="warn-label">⚠️ 这一章最大的坑</span>
+      前面几章你写惯了 <code>if get_ground_type() != Grounds.Soil: till()</code>。<br>
+      <strong>在珍珠岩上照抄这一行，脚下就从珍珠岩变成了普通土壤——产量翻倍就没了。</strong><br>
+      <strong>正确做法：找到 <code>Grounds.Perlite</code> / <code>Grounds.Loam</code>，直接 <code>plant()</code>，中间不要 <code>till()</code>。</strong><br>
+      <strong>顺手复习上一章那条</strong>：<code>till()</code> 是<strong>开关</strong>——脚下已经是土壤时再 <code>till()</code>，它会<strong>变回草地</strong>。</p>
+    </div>
+
+    <h3>④ 石化南瓜：官方明说"没有万无一失的找法"</h3>
+    <div class="warn">
+      <p><span class="warn-label">📌 官方原文</span>
+      地下也能找到南瓜。它们已经变硬、石化，但对我们来说仍然够用。<strong>使用 <code>dig()</code> 挖掘它们可以获得南瓜。</strong><br>
+      石化南瓜会以 <strong>3×3×3 或 5×5×5 的地块群</strong>出现在地下。<br>
+      <strong>没有万无一失的寻找方法，只能期待无人机恰好挖中。</strong><br>
+      它们出现在<strong>岩石和铁矿层下方的硬质泥土中</strong>，<strong>高度与石英大致相同</strong>（如果你已解锁石英）。</p>
+    </div>
+    <p class="tip"><strong>"没有万无一失的寻找方法"这句话就是这一章订单 2 的全部考点</strong>——既然碰运气不行，那就<strong>老老实实把整层走一遍</strong>。这和 <a href="mine-2.html">矿场订单 2</a> 的自动梯田机、<a href="mine-3.html">矿场订单 3</a> 的自动采煤机是<strong>同一个套路</strong>：双层 <code>for</code> 走遍全田 + 每格往下挖一段 + 深度上限。</p>
+
+    <h2>🚜 矿场订单</h2>
+
+    <div class="order-card">
+      <div class="order-card-head">
+        <span class="order-tag">订单 1</span>
+        <h3>不用耕的土：亲手验证"产量翻倍"</h3>
+      </div>
+      <div class="order-req">
+        <b>📋 客户要求</b>
+        客户听说<strong>珍珠岩能让竹子产量翻倍</strong>，但他不信——要你<strong>做个对比实验</strong>。<br>
+        具体三件事：<br>
+        <strong>① 第一株种在普通土壤上</strong>：判断地面、不是土壤才 <code>till()</code> → 种竹子 → <strong>摘满三个果实</strong> → <code>hover(0)</code> 收整株 → <strong>记下这一株的产量 <code>a</code></strong>；<br>
+        <strong>② 第二株种在珍珠岩上</strong>：从地表往下挖到 <code>Grounds.Perlite</code> → <strong>直接 <code>plant()</code>，中间不许 <code>till()</code></strong> → 同样摘满三个果实 → 收整株 → <strong>记下产量 <code>b</code></strong>；<br>
+        <strong>③ 报账</strong>：把 <code>a</code> 和 <code>b</code> 一起 <code>quick_print</code> 出来。<br>
+        <strong>验收标准</strong>：<code>b</code> 明显是 <code>a</code> 的<strong>两倍左右</strong>。
+      </div>
+      <div class="order-must">
+        <span class="order-must-chip">必须先判断再 till()（第一株）</span>
+        <span class="order-must-chip">珍珠岩上绝对不许 till()</span>
+        <span class="order-must-chip">两株都必须摘满 3 个果实</span>
+        <span class="order-must-chip">必须用 num_items() 前后差值算产量</span>
+        <span class="order-must-chip">必须 quick_print 两个数</span>
+      </div>
+      <p class="tip-task"><strong>这一单只改一个地方</strong>：上一章的竹子流程<strong>一个字都不用改</strong>，只把第二株的"耕不耕地"换掉。<strong>如果 <code>b</code> 没有翻倍，99% 是你在珍珠岩上 <code>till()</code> 了。</strong><br><strong>产量怎么算</strong>：<code>plant()</code> 之前 <code>before = num_items(Items.Bamboo)</code>，收完之后 <code>num_items(Items.Bamboo) - before</code> 就是这一株的产量。<br><strong>⚠️ 地下空间</strong>：珍珠岩是地下薄层，竹子要往上长。<strong>如果竹子长不高或者飞不进去，把周围再挖开几格</strong>——反正挖的时候四周的地块本来就会被塌方带走。</p>
+
+      <details class="fold">
+        <summary>🧩 起步骨架（点开前先自己想）</summary>
+        <div class="fold-body">
+          <p>骨架把<strong>两株竹子的完整流程</strong>都给了（和上一章一模一样）。要你填的正是这一章的新知识点：<strong>"珍珠岩的地层名"</strong>、<strong>"直接种、不要耕"</strong>、<strong>"产量怎么算"</strong>。</p>
+          <div class="scaffold">
+            <span class="scaffold-label">从这段改起</span>
+<pre># ===== 第一株：普通土壤 =====
+if get_ground_type() != <span class="blank">____________</span>:
+    till()
+plant(Entities.Bamboo)
+for k in range(3):
+    hover(measure())
+    move(East)
+    for w in range(3):
+        do_a_flip()
+    move(West)
+    move(East)
+before = num_items(Items.Bamboo)
+hover(0)
+move(West)
+move(East)
+a = num_items(Items.Bamboo) - before
+
+# ===== 第二株：珍珠岩 =====
+while get_ground_type() != <span class="blank">____________</span>:
+    dig()
+# ⚠️ 珍珠岩可以直接种，千万别 till()
+<span class="blank">____________________</span>
+for k in range(3):
+    hover(measure())
+    move(East)
+    for w in range(3):
+        do_a_flip()
+    move(West)
+    move(East)
+before = num_items(Items.Bamboo)
+hover(0)
+move(West)
+move(East)
+b = <span class="blank">__________________________</span>
+
+quick_print("普通土壤", a, "珍珠岩", b)</pre>
+          </div>
+          <p class="tip"><strong>填空提示</strong>：<br>
+          ① 第一个空是<strong>土壤的地层名</strong>；第二个空是<strong>珍珠岩的地层名</strong>（都是 <code>Grounds.</code> 开头，<strong>别写成一样的</strong>）。<br>
+          ② 那个空是<strong>一行种竹子的命令</strong>——<strong>它前面不许有 <code>till()</code></strong>。<br>
+          ③ 那个空是<strong>"收完之后减收之前"</strong>的写法，和上面 <code>a</code> 的算法是同一个式子。</p>
+          <p class="tip"><strong>⚠️ 骨架里留了一个真问题</strong>：第一株种在<strong>地表</strong>，第二株种在<strong>地下</strong>——<strong>竹子要往上长，地下有没有空间？</strong>如果第二株长不高，把珍珠岩周围再 <code>dig()</code> 开几格试试。<strong>顺便观察：挖的时候四周的地块发生了什么？</strong>（提示：回到 <a href="mine-1.html">矿场订单 1</a> 的塌方规则）</p>
+        </div>
+      </details>
+
+      <details class="fold">
+        <summary>🔧 常见报错 · 卡住了先看这里</summary>
+        <div class="fold-body">
+          <p><b><code>b</code> 和 <code>a</code> 差不多，没翻倍</b> → <strong>你在珍珠岩上 <code>till()</code> 了</strong>。珍珠岩被耕成普通土壤，产量翻倍就没了。<strong>找到 <code>Grounds.Perlite</code> 直接 <code>plant()</code>。</strong></p>
+          <p><b>根本挖不到珍珠岩</b> → 官方说它<strong>比黏土更稀少</strong>。<strong>多换几个位置</strong>、<strong>把田缩小</strong>（<code>set_world_size(3)</code>）再找。</p>
+          <p><b>第二株竹子长不高 / 飞不进去</b> → 地下空间不够。<strong>把珍珠岩周围再挖开几格</strong>。</p>
+          <p><b>产量算出来是负数或 0</b> → <code>before</code> 记的时机不对。<strong>必须在 <code>plant()</code> 之后、收获之前</strong>记 <code>before</code>。</p>
+          <p><b>第二株种不进去</b> → 脚下不是珍珠岩。<strong>用 <code>quick_print(get_ground_type())</code> 确认</strong>，别凭感觉。</p>
+          <p><b>两株产量都低</b> → <strong>没摘满三个果实</strong>，或者用了 <code>harvest()</code> 而不是 <code>hover(0)</code> + 飞入。<strong>回到 <a href="mine-5.html">矿场订单 5</a> 复习。</strong></p>
+        </div>
+      </details>
+    </div>
+
+    <div class="order-card">
+      <div class="order-card-head">
+        <span class="order-tag">订单 2</span>
+        <h3>自动收南瓜机：没有捷径，就把整层走一遍</h3>
+      </div>
+      <div class="order-req">
+        <b>📋 客户要求</b>
+        客户要一台<strong>能自己收石化南瓜的机器</strong>——他要去睡觉，醒来要看到南瓜堆起来。<br>
+        每轮做四件事，然后重来：<br>
+        <strong>① 从地表钻到石头层</strong>（<strong>不能用 <code>jump()</code></strong>——挂机程序一直在跑，一个脚本只能跳一次），<strong>记下这一层的深度 <code>z</code></strong>；<br>
+        <strong>② 走遍全田</strong>（双层 <code>for</code>），每格<strong>往下再挖一小段</strong>，<strong>遇到 <code>Grounds.Petrified_Pumpkin</code> 就 <code>dig()</code> 掉并计数</strong>；<br>
+        <strong>③ 报账</strong>：报出<strong>本轮挖到几块、累计多少南瓜</strong>；<br>
+        <strong>④ <code>clear()</code> 重置世界</strong>，下一轮地下又是新的。<br>
+        <strong>验收标准</strong>：程序<strong>连续跑 5 分钟不用管</strong>，<code>Items.Pumpkin</code> <strong>一直在涨</strong>，不报错、不卡死。
+      </div>
+      <div class="order-must">
+        <span class="order-must-chip">整轮必须包在 while True 里</span>
+        <span class="order-must-chip">必须用双层 for 走遍全田</span>
+        <span class="order-must-chip">每格必须有深度上限</span>
+        <span class="order-must-chip">必须判断 Petrified_Pumpkin 并计数</span>
+        <span class="order-must-chip">每轮末尾必须 clear()</span>
+        <span class="order-must-chip">必须 quick_print 累计 num_items(Items.Pumpkin)</span>
+      </div>
+      <p class="tip-task"><strong>为什么是"遍历整层"而不是"找矿脉"</strong>：官方原文<strong>"没有万无一失的寻找方法，只能期待无人机恰好挖中"</strong>。既然碰运气不行，<strong>唯一可靠的办法就是把整层走一遍</strong>。<br><strong>⚠️ 深度上限要自己调</strong>：官方说石化南瓜在<strong>岩石和铁矿层下方的硬质泥土里</strong>，<strong>高度与石英大致相同</strong>。骨架里的 <code>z - 4</code> 只是个起点——<strong>如果一轮下来几乎挖不到，把上限调大</strong>。<br><strong>⚠️ 挂机版不能用 <code>jump()</code></strong>：<code>jump()</code> 每个脚本只能执行一次，而挂机程序是一个 <code>while True</code>，<strong>脚本一直不结束</strong>。</p>
+
+      <details class="fold">
+        <summary>🧩 起步骨架（点开前先自己想）</summary>
+        <div class="fold-body">
+          <p>骨架把<strong>双层遍历、计数、报账</strong>的结构给全了（和 <a href="mine-2.html">矿场订单 2</a> 的自动梯田机是同一套）。要你填的是<strong>"石头层的地层名"</strong>、<strong>"深度上限"</strong>、<strong>"查南瓜库存"</strong>和<strong>"重置世界"</strong>。</p>
+          <div class="scaffold">
+            <span class="scaffold-label">从这段改起</span>
+<pre>while True:
+    # ① 从地表钻到石头层（⚠️ 挂机版不能用 jump）
+    while get_ground_type() != <span class="blank">____________</span>:
+        dig()
+    z = get_pos_z()
+
+    got = 0
+    # ② 走遍全田，每格再往下找石化南瓜
+    for i in range(get_world_size()):
+        for j in range(get_world_size()):
+            while get_pos_z() &gt; <span class="blank">_______</span> and get_ground_type() != Grounds.Petrified_Pumpkin:
+                dig()
+            if get_ground_type() == Grounds.Petrified_Pumpkin:
+                dig()
+                got = got + 1
+            move(North)
+        move(East)
+
+    # ③ 报账 + ④ 重置世界
+    quick_print("本轮南瓜", got, "累计", <span class="blank">____________________</span>)
+    <span class="blank">______</span></pre>
+          </div>
+          <p class="tip"><strong>填空提示</strong>：<br>
+          ① 那个空是<strong>石头层的地层名</strong>（<code>Grounds.</code> 开头）。<br>
+          ② 那个空是<strong>深度上限</strong>——用 <code>z</code> 减去一个数字。<strong>数字太小挖不到，太大会一直挖到基岩</strong>，自己试。<br>
+          ③ 第一个空是<strong>查南瓜库存</strong>（<code>num_items()</code> + 物品名）；第二个空是<strong>重置世界的命令</strong>。</p>
+          <p class="tip"><strong>⚠️ 骨架里留了两个真问题</strong>：<br>
+          ① <strong>深度上限是个谜</strong>——官方只说南瓜在"岩石和铁矿层下方的硬质泥土里"，<strong>没给具体深度</strong>。<strong>先跑一轮看 <code>got</code> 是不是 0</strong>，是 0 就把上限调大。<br>
+          ② <strong>每格挖的深度不一样</strong>——走完一格之后你停在不同深度，<strong>下一格的 <code>get_pos_z() &gt; z - 4</code> 判断就不准了</strong>。想想<strong>怎么让每一格都从同一个深度出发</strong>。</p>
+        </div>
+      </details>
+
+      <details class="fold">
+        <summary>🔧 常见报错 · 卡住了先看这里</summary>
+        <div class="fold-body">
+          <p><b>报 <code>jump</code> 错</b> → 挂机版<strong>不能写 <code>jump()</code></strong>。一个脚本只能跳一次，而 <code>while True</code> 里脚本一直不结束。</p>
+          <p><b>一轮下来 <code>got</code> 一直是 0</b> → <strong>深度上限太浅</strong>。官方说南瓜在岩石和铁矿层<strong>下方</strong>的硬质泥土里，<strong>把 <code>z - 4</code> 改大</strong>（比如 <code>z - 8</code>）再试。</p>
+          <p><b>一直在挖、永远不停</b> → <strong>深度上限写错了</strong>，或者写成 <code>&lt;</code> 了。要的是 <strong>"还没到上限就继续挖"</strong>：<code>get_pos_z() &gt; z - 4</code>。</p>
+          <p><b>挖到的南瓜比看到的多 / 少</b> → <strong>没判断就 <code>dig()</code></strong>。必须 <code>if get_ground_type() == Grounds.Petrified_Pumpkin</code> 再挖并计数。</p>
+          <p><b>第二轮开始什么都没了</b> → <strong>忘了 <code>clear()</code></strong>。<code>clear()</code> 会重置世界，下一轮地下才有新的石化南瓜。</p>
+          <p><b>每轮都巨慢</b> → <code>dig()</code> 花的是<strong>真实秒数</strong>（硬度和钻头决定），<strong>和执行速度无关</strong>。想快就<strong>升级钻头</strong>、<strong>把田缩小</strong>。</p>
+          <p><b>位置越走越乱</b> → 每格挖完深度不一样，<strong>下一格出发深度就不对</strong>。想想怎么让每格都从同一深度开始。</p>
+        </div>
+      </details>
+    </div>
+
+    <h2>🚪 自查门</h2>
+    <div class="gate">
+      <span class="gate-label">✓ 3 个知识点 · 真的会了才勾</span>
+      <ul>
+        <li><label><input type="checkbox" data-key="farm_mine6_k1"> 我能说出<strong>珍珠岩和壤土分别适合哪些作物</strong>，以及<strong>种对了会怎样</strong></label></li>
+        <li><label><input type="checkbox" data-key="farm_mine6_k2"> 我能解释<strong>为什么在珍珠岩上绝对不能 <code>till()</code></strong>，以及照抄"不是 Soil 就 till()"会发生什么</label></li>
+        <li><label><input type="checkbox" data-key="farm_mine6_k3"> 我能说出<strong>石化南瓜在哪、多大一块、怎么拿到</strong>，以及<strong>为什么这一章只能遍历整层</strong></label></li>
+      </ul>
+    </div>
+
+    <details class="fold">
+      <summary>🧠 换需求测试 · 真会了才过</summary>
+      <div class="fold-body">
+        <ul>
+          <li><strong>换作物</strong>：把珍珠岩上的竹子换成<strong>胡萝卜</strong>——<strong>产量还翻倍吗</strong>？<strong>为什么？</strong>（提示：壤土才适合胡萝卜）</li>
+          <li><strong>换土壤</strong>：把 <code>Grounds.Perlite</code> 换成 <code>Grounds.Loam</code>，作物换成 <code>Entities.Carrot</code>——<strong>要改哪几行</strong>？</li>
+          <li><strong>换深度</strong>：把 <code>z - 4</code> 改成 <code>z - 1</code> 和 <code>z - 12</code> 各跑一轮——<strong>本轮南瓜数差多少</strong>？<strong>哪个更慢？</strong></li>
+          <li><strong>口述题</strong>：官方说石化南瓜<strong>"没有万无一失的寻找方法"</strong>——<strong>这句话为什么直接决定了订单 2 的写法</strong>？</li>
+          <li><strong>口述题</strong>：珍珠岩和黏土<strong>都是地下薄层</strong>，<strong>找法一样吗</strong>？<strong>种法一样吗？</strong></li>
+        </ul>
+      </div>
+    </details>
+
+    <div class="callout">
+      <p><span class="callout-label">📌 老师注记</span>这一章是<strong>"复用旧套路 + 只改一个新规则"</strong>的典型，三个教学点：<br>
+      ① <strong>订单 1 故意做成对比实验</strong>——同一套竹子流程，<strong>只把"耕不耕地"换掉</strong>，让学生<strong>亲眼看到 <code>b</code> 是 <code>a</code> 的两倍</strong>。<strong>如果没翻倍，就是他在珍珠岩上 <code>till()</code> 了</strong>，这个撞墙比讲十遍管用。<br>
+      ② <strong>订单 2 的核心是那句"没有万无一失的寻找方法"</strong>——官方把话说死了，<strong>所以只能遍历整层</strong>。<strong>让学生自己说出这句话为什么决定了程序写法</strong>，说明他真的读懂了需求。<br>
+      ③ <strong>深度上限是这一章唯一需要"试参数"的地方</strong>——官方没给具体深度，<strong>这正是真实工程里的常态</strong>。让学生自己跑几轮、把上限调出来，比直接给答案有价值。<br>
+      <strong>验收就看两行</strong>：累计南瓜在涨、程序没停。<strong>如果一轮下来几乎挖不到，多半是深度上限太浅</strong>。</p>
+    </div>
+
+  </article>
+
+  <nav class="ch-nav">
+    <a href="mine-5.html" class="prev"><span class="arrow">←</span><span class="text">矿场订单 5 · 竹子</span></a>
+    <a href="index.html" class="mid"><span class="arrow">⌂</span><span class="text">路线首页</span></a>
+    <a href="mine-7.html" class="next"><span class="text">矿场订单 7 · 石英</span><span class="arrow">→</span></a>
+  </nav>
+
+  <div class="footer">
+    珍珠岩适合仙人掌/竹子/灌木/树木 · 壤土适合胡萝卜/向日葵 · 产量翻倍但不用 till()<br>
+    由 GitHub Pages 提供服务 · 进度存本机浏览器（换设备不保留）
+  </div>
+
+  <script src="js/main.js"></script>
+</body>
+</html>

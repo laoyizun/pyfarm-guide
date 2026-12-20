@@ -78,7 +78,13 @@ flowers.append(8)          # 第二朵有 8 片
 flowers.append(3)          # 第三朵有 3 片
 quick_print(len(flowers))  # 3，列表长度
 quick_print(max(flowers))  # 8，最大值
-quick_print(sum(flowers))  # 16，总和</code></pre></div>
+
+# 游戏里没有 sum()，求和要自己累加
+total = 0
+for p in flowers:
+    total = total + p
+quick_print(total)         # 16，总和</code></pre></div>
+    <p class="tip"><strong>⚠️ 游戏里没有 <code>sum()</code></strong>——真实 Python 有，但这个游戏没实现，写了直接报错。要对列表求和，就用上面这种"先设 0、再遍历累加"的写法。<code>len()</code> 和 <code>max()</code> 都有，可以放心用。</p>
 
     <h3>⑤ for x in list：遍历列表</h3>
     <p>这是把"列表学完"的关键用法：<strong>遍历</strong>就是把列表里每个东西挨个拿出来一次。</p>

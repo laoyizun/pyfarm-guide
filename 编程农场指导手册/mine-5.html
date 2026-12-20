@@ -1,0 +1,312 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>矿场订单 5 · 竹子 · 编程农场</title>
+  <link rel="stylesheet" href="css/farm.css">
+</head>
+<body>
+
+  <nav class="site-nav">
+    <div class="site-nav-inner">
+      <a href="index.html" class="site-nav-brand">编程农场 · 学生自学</a>
+      <span class="site-nav-stage">矿场订单 5</span>
+      <a href="index.html" class="site-nav-back">← 路线首页</a>
+    </div>
+  </nav>
+
+  <header class="ch-head">
+    <div class="ch-num">🎋</div>
+    <div class="ch-text">
+      <div class="ch-eyebrow">编程矿场 DLC · 矿场订单 5</div>
+      <h1 class="ch-h">竹子：学会"摘果实"，产量是竹节数的平方</h1>
+      <p class="ch-d">竹子<strong>每秒长高 1 格</strong>，但每长几格就<strong>结出果实、停止生长</strong>——得让无人机<strong>飞进去把果实摘掉</strong>，它才继续长。摘满三个果实后它不再长高，这时<strong>一口气从底部飞进去收整株</strong>——<strong>产量 = 被破坏竹节数的平方</strong>，所以"长高再收"比"长一点就收"高好几倍。</p>
+    </div>
+  </header>
+
+  <div class="ch-top" data-stage-top="mine5" data-key-prefix="farm_mine5" data-total="3">
+    <div class="ch-top-bar">
+      <div class="ch-top-track"><div class="ch-top-fill" style="width: 0%"></div></div>
+      <span class="ch-top-text">已会 0 / 3 个知识点</span>
+    </div>
+  </div>
+
+  <article class="ch-body">
+
+    <div class="warn">
+      <p><span class="warn-label">📌 课前准备</span>这一章需要 <strong>《编程矿场》DLC</strong>，并且：<br>
+      ① 先做完 <a href="mine-2.html">矿场订单 2</a>（水稻——<strong>种竹子要消耗水稻</strong>）；<br>
+      ② 解锁 <strong>「竹子」(Bamboo)</strong>，它会给你 <code>hover()</code> 和 <code>get_hover()</code>；<br>
+      ③ <strong>库存里要有水稻</strong>：种竹子要花水稻，没水稻 <code>plant()</code> 直接失败；<br>
+      ④ 订单 2 要用 <strong>for 循环 + 双层遍历 + <code>continue</code></strong>。前面章节都学过，这里是复用。</p>
+    </div>
+
+    <div class="stage-card">
+      <h4>📌 课前在矿场里做这些事</h4>
+      <ul>
+        <li>用 <code>set_world_size(3)</code> 把农场缩到 3×3 —— <strong>竹子要逐株照看</strong>，田越小越快出结果。</li>
+        <li>先写 <code>till()</code> + <code>plant(Entities.Bamboo)</code> + <code>quick_print(measure())</code>，<strong>看 <code>measure()</code> 返回什么</strong>（一个高度数字）。</li>
+        <li><strong>盯着竹子看它长</strong>：每秒 1 格，长到某个高度就<strong>停住</strong>——那就是结出果实了。</li>
+        <li>试一次 <code>harvest()</code> 和一次 <code>hover(0)</code> + <code>move</code> 飞入，<strong>比一比两者产量差多少</strong>。</li>
+      </ul>
+    </div>
+
+    <h2>📖 知识卡 · 5 张</h2>
+
+    <h3>① 竹子必须种在耕过的土壤上，种它要花水稻</h3>
+    <p>官方原文：竹子必须种在耕过的土壤（<code>Grounds.Soil</code>）上，<strong>种植需要消耗水稻</strong>。</p>
+    <div class="code-wrap"><pre><code>if get_ground_type() != Grounds.Soil:
+    till()                  # 先耕成 Soil
+plant(Entities.Bamboo)     # 种下去（消耗水稻）</code></pre></div>
+    <div class="warn">
+      <p><span class="warn-label">⚠️ <code>till()</code> 是个开关，不是"变土壤"</span>
+      官方原文：<code>till()</code> 把脚下耕成土壤，<strong>如果脚下已经是土壤，它会把它变回草地</strong>。<br>
+      <strong>所以一定要先判断</strong>：<code>if get_ground_type() != Grounds.Soil: till()</code>。<br>
+      <strong>写成无条件 <code>till()</code>，第二次经过这一格时就把土壤耕回草地了</strong>，竹子就种不进去。</p>
+    </div>
+
+    <h3>② 每秒长 1 格；结出果实就停；结满三个果实不再长高</h3>
+    <div class="warn">
+      <p><span class="warn-label">📌 官方原文</span>
+      <strong>竹子每秒长高 1 个地块。</strong><br>
+      竹子<strong>每长几格就会结出果实</strong>。此时竹子会<strong>停止生长</strong>，需要让无人机飞入竹子破坏果实。<br>
+      竹子可以一直向上生长，<strong>直到结出第三个果实</strong>；<strong>此后即使摘除果实，也不会再长高</strong>。</p>
+    </div>
+    <p class="tip">所以一株竹子的<strong>完整一生</strong>是：种下 → 长 → 结第 1 个果实（停）→ 摘掉 → 长 → 结第 2 个（停）→ 摘掉 → 长 → 结第 3 个（停）→ 摘掉 → <strong>不再长高</strong> → 这时收整株产量最高。</p>
+
+    <h3>③ <code>measure()</code> 告诉你下一个果实在多高</h3>
+    <p>官方原文：使用 <code>measure()</code> 测量竹子，可以查看<strong>下一个果实会出现的高度</strong>。<code>measure()</code> <strong>从 0 开始计数</strong>，因此 <code>hover(measure())</code> 会将无人机带到果实所在的高度。</p>
+    <div class="code-wrap"><pre><code>hover(measure())   # 悬停到"下一个果实"所在的高度</code></pre></div>
+    <p class="tip"><strong>注意是"下一个果实会出现的高度"</strong>，不是"现在的高度"。所以要在<strong>竹子还没长到那儿之前</strong>就悬停好，等它长上去再飞进去。</p>
+
+    <h3>④ <code>hover()</code>：悬停高度 0–18，默认 1</h3>
+    <div class="warn">
+      <p><span class="warn-label">📌 官方原文 · 五条</span>
+      <strong>① 取值 0 到 18</strong>，无人机的<strong>默认悬停高度为 1</strong>。<br>
+      <strong>② <code>hover</code> 不能向下降入实体内部。</strong>如果无人机<strong>已经位于竹子上方</strong>，就<strong>不能通过 <code>hover(0)</code> 进入竹子</strong>——想从底部飞入，必须<strong>先站到竹子旁边</strong>。<br>
+      <strong>③ 成功到达指定高度返回 <code>True</code>，否则返回 <code>False</code>。</strong>（成功 200 ticks，失败 1 tick）<br>
+      <strong>④ 悬停时使用 <code>dig</code>、<code>harvest</code> 或 <code>plant</code>，无人机会恢复默认悬停高度 1。</strong>所以<strong>每次 <code>plant()</code> 之后都要重新 <code>hover()</code></strong>。<br>
+      <strong>⑤ 悬停高度不会影响 <code>get_pos_z()</code></strong>——它始终返回<strong>无人机下方地块</strong>的 z 坐标。<code>get_hover()</code> 可以查当前悬停高度。</p>
+    </div>
+
+    <h3>⑤ 产量 = 被破坏竹节数的平方</h3>
+    <p>官方原文：虽然可以使用 <code>harvest()</code>，但<strong>更推荐将悬停高度设为 <code>0</code>（<code>hover(0)</code>），再让无人机飞入竹子</strong>。这样能<strong>一次收获整株竹子</strong>。</p>
+    <div class="code-wrap"><pre><code>hover(0)      # 降到最底部（⚠️ 无人机必须在竹子旁边，不能在它上方）
+move(West)     # 飞入竹子 → 整株收获</code></pre></div>
+    <div class="warn">
+      <p><span class="warn-label">📌 两种收法的区别</span>
+      <strong>整株收</strong>：<code>hover(0)</code> + 飞入 → <strong>一次收完</strong>，竹子没了。<br>
+      <strong>部分收</strong>：<code>hover(3)</code> + 飞入 → <strong>只收该高度及以上的所有竹节</strong>，<strong>竹子仍然存活</strong>；但这样收过的竹子<strong>会重新长出果实</strong>，你还得再摘。<br>
+      <strong>无论哪种方式，产量都等于被破坏竹节数量的平方</strong>——所以<strong>竹子越高，产量越好</strong>。<br>
+      <strong>⚠️ <code>harvest()</code> 只会收默认高度那一节</strong>，产量低得多——这就是为什么要用 <code>hover(0)</code> + 飞入。</p>
+    </div>
+
+    <h2>🚜 矿场订单</h2>
+
+    <div class="order-card">
+      <div class="order-card-head">
+        <span class="order-tag">订单 1</span>
+        <h3>第一颗果实：种下去，等它长，飞进去摘掉</h3>
+      </div>
+      <div class="order-req">
+        <b>📋 客户要求</b>
+        客户要你<strong>亲手走一遍竹子的完整流程</strong>，确认程序真的能摘到果实。<br>
+        具体五件事：<br>
+        <strong>① 把脚下耕成土壤</strong>：<strong>先判断</strong>，不是土壤才 <code>till()</code>；<br>
+        <strong>② 种下竹子</strong>（会消耗水稻）；<br>
+        <strong>③ 悬停到下一个果实的高度</strong>：<code>hover(measure())</code>；<br>
+        <strong>④ 移开一格等它长</strong>（用 <code>do_a_flip()</code> 等），然后<strong>飞进去摘掉果实</strong>，再移开；<br>
+        <strong>⑤ 报账</strong>：报出<strong>摘完之后下一个果实会在多高</strong>——数字应该比刚才大，说明竹子确实长高了。
+      </div>
+      <div class="order-must">
+        <span class="order-must-chip">必须先判断再 till()</span>
+        <span class="order-must-chip">必须用 hover(measure())</span>
+        <span class="order-must-chip">必须移开等待再飞入</span>
+        <span class="order-must-chip">必须 quick_print 报高度</span>
+      </div>
+      <p class="tip-task"><strong>最容易翻车的地方</strong>：<strong>摘果的顺序</strong>——先 <code>hover(measure())</code> 悬停好，<strong>再移开等它长</strong>，<strong>最后飞进去</strong>。顺序反了就摘不到。<br><strong>别在竹子正上方 <code>hover(0)</code></strong>：官方明说<strong>不能向下降入实体内部</strong>，想从底部收整株必须<strong>站到竹子旁边</strong>。<br><strong><code>plant()</code> 会把悬停高度重置回 1</strong>，所以种完之后要重新 <code>hover()</code>。</p>
+
+      <details class="fold">
+        <summary>🧩 起步骨架（点开前先自己想）</summary>
+        <div class="fold-body">
+          <p>骨架把<strong>等待、摘果、移开</strong>给全了。要你填的正是本章的新知识点：<strong>"什么地面才能种"</strong>、<strong>"竹子的实体名"</strong>、<strong>"怎么知道果实在多高"</strong>、<strong>"从哪边飞进去"</strong>。</p>
+          <div class="scaffold">
+            <span class="scaffold-label">从这段改起</span>
+<pre># ① 脚下必须是 Soil 才能种竹子
+if get_ground_type() != <span class="blank">____________</span>:
+    till()
+
+# ② 种下去（消耗水稻）
+plant(<span class="blank">__________________</span>)
+
+# ③ 悬停到"下一个果实"的高度
+hover(<span class="blank">__________</span>)
+
+# ④ 移开，等竹子长到那个高度
+move(East)
+for i in range(3):
+    do_a_flip()                     # 固定等 1 秒，竹子每秒长 1 格
+
+# ⑤ 飞进去摘掉果实，再移开
+move(<span class="blank">______</span>)
+move(East)
+
+# ⑥ 报账：下一个果实现在会在多高
+quick_print("下一个果实高度", measure())</pre>
+          </div>
+          <p class="tip"><strong>填空提示</strong>：<br>
+          ① 那个空是<strong>土壤的地层名</strong>（<code>Grounds.</code> 开头）——<strong>注意别写成 <code>Grassland</code></strong>。<br>
+          ② 那个空是<strong>竹子的实体名</strong>（<code>Entities.</code> 开头）。<br>
+          ③ 那个空是<strong>测量命令名</strong>——它返回下一个果实的高度。<br>
+          ④ 那个空是<strong>反方向</strong>（你刚才往东移开了）。</p>
+          <p class="tip"><strong>⚠️ 这个骨架还留了一个真问题</strong>：<code>measure()</code> 报的是<strong>"下一个果实会出现的高度"</strong>，不是"现在的高度"。<strong>如果你悬停得太早、竹子还没长到那儿就飞进去，会发生什么？</strong>自己跑一遍，把 <code>do_a_flip()</code> 的次数改成 0 试试看。</p>
+        </div>
+      </details>
+
+      <details class="fold">
+        <summary>🔧 常见报错 · 卡住了先看这里</summary>
+        <div class="fold-body">
+          <p><b>竹子种不进去</b> → 脚下不是 <code>Grounds.Soil</code>。<strong>先判断再 <code>till()</code></strong>；如果你写的是无条件 <code>till()</code>，第二次经过会把土壤耕回草地。</p>
+          <p><b>报"水稻不够"</b> → 种竹子消耗水稻。<strong>先去 <a href="mine-2.html">矿场订单 2</a> 跑一会儿自动梯田机</strong>攒水稻。</p>
+          <p><b>摘不到果实</b> → <strong>顺序错了</strong>：要先 <code>hover(measure())</code>，<strong>再移开等</strong>，<strong>最后飞进去</strong>。飞进去的时候悬停高度必须正好是果实高度。</p>
+          <p><b><code>hover()</code> 返回 <code>False</code></b> → <strong>不能向下降入实体内部</strong>。无人机在竹子正上方时 <code>hover(0)</code> 会失败——<strong>先站到旁边</strong>。</p>
+          <p><b>摘完之后悬停高度变回 1 了</b> → 这是对的。<strong>官方明说 <code>dig</code> / <code>harvest</code> / <code>plant</code> 都会把悬停高度重置成默认的 1</strong>。</p>
+          <p><b>竹子不长了</b> → <strong>它结出果实了</strong>。竹子结出果实就停止生长，<strong>摘掉果实才会继续长</strong>。</p>
+        </div>
+      </details>
+    </div>
+
+    <div class="order-card">
+      <div class="order-card-head">
+        <span class="order-tag">订单 2</span>
+        <h3>竹田自动收割机：摘满三个果实，再整株收</h3>
+      </div>
+      <div class="order-req">
+        <b>📋 客户要求</b>
+        客户要一台<strong>能自己种竹子、摘果实、收整株的机器</strong>——他要去睡觉，醒来要看到竹子堆起来。<br>
+        每轮做四件事，然后重来：<br>
+        <strong>① 走遍全田</strong>（双层 <code>for</code>），每格先判断地面、不是土壤才 <code>till()</code>；<br>
+        <strong>② 种下竹子</strong>——<strong>水稻不够就跳过这一格</strong>（<code>continue</code>），别让程序卡住；<br>
+        <strong>③ 摘满三个果实</strong>：每一轮都是 <code>hover(measure())</code> → 移开 → 等 → 飞入摘掉 → 移开；<br>
+        <strong>④ 从底部整株收</strong>：<code>hover(0)</code> + 飞入（<strong>无人机必须在竹子旁边</strong>），然后<strong>报累计竹子</strong>。<br>
+        <strong>验收标准</strong>：程序<strong>连续跑 5 分钟不用管</strong>，<code>Items.Bamboo</code> <strong>一直在涨</strong>，不报错、不卡死，<strong>而且单株产量明显高于"长一点就收"</strong>。
+      </div>
+      <div class="order-must">
+        <span class="order-must-chip">整轮必须包在 while True 里</span>
+        <span class="order-must-chip">必须用双层 for 走遍全田</span>
+        <span class="order-must-chip">水稻不够必须 continue 跳过</span>
+        <span class="order-must-chip">必须摘满 3 次果实再整株收</span>
+        <span class="order-must-chip">整株收必须 hover(0) + 从旁边飞入</span>
+        <span class="order-must-chip">必须 quick_print 累计 num_items(Items.Bamboo)</span>
+      </div>
+      <p class="tip-task"><strong>为什么必须摘满三个果实</strong>：官方明说<strong>竹子结出第三个果实后就不再长高</strong>，而<strong>产量 = 被破坏竹节数的平方</strong>。摘两次就收，竹子还没长到最高，产量会差好几倍。<br><strong>为什么整株收要用 <code>hover(0)</code> + 飞入</strong>：<code>harvest()</code> 只收默认高度那一节；<code>hover(0)</code> 飞入才是<strong>一次收整株</strong>。<br><strong>⚠️ 收之前必须站在竹子旁边</strong>：官方明说<strong>不能向下降入实体内部</strong>，在竹子正上方 <code>hover(0)</code> 会失败。<br><strong>⚠️ 这一章的挂机不用 <code>clear()</code></strong>：竹子种在地表，收完整株直接重种就行。前四章每轮末尾要 <code>clear()</code>，是因为<strong>地下资源要用完才刷新</strong>；地表作物没有这个问题（<code>clear()</code> 也可用，只是白花 200 ticks）。</p>
+
+      <details class="fold">
+        <summary>🧩 起步骨架（点开前先自己想）</summary>
+        <div class="fold-body">
+          <p>骨架把<strong>双层遍历、摘果、整株收</strong>的完整流程给全了。要你填的是<strong>"什么地面才能种"</strong>、<strong>"水稻不够怎么跳过"</strong>、<strong>"怎么降到最底部"</strong>和<strong>"报账"</strong>。</p>
+          <div class="scaffold">
+            <span class="scaffold-label">从这段改起</span>
+<pre>while True:
+    for i in range(get_world_size()):
+        for j in range(get_world_size()):
+
+            # ① 脚下必须是 Soil 才能种竹子
+            if get_ground_type() != <span class="blank">____________</span>:
+                till()
+
+            # ② 水稻不够就跳过这一格
+            if num_items(Items.Rice) &lt; 1:
+                <span class="blank">________</span>
+
+            plant(Entities.Bamboo)
+
+            # ③ 摘三次果实（结满三个后竹子不再长高）
+            for k in range(3):
+                hover(measure())          # 悬停到下一个果实的高度
+                move(East)                # 移开，让竹子长
+                for w in range(3):
+                    do_a_flip()           # 等
+                move(West)                # 飞进去摘掉果实
+                move(East)                # 再移开
+
+            # ④ 从底部飞入，一次收整株（⚠️ 无人机在竹子旁边才能 hover(0)）
+            <span class="blank">________</span>
+            move(West)
+            move(East)
+
+            move(North)
+        move(East)
+
+    quick_print("累计竹子", <span class="blank">____________________</span>)</pre>
+          </div>
+          <p class="tip"><strong>填空提示</strong>：<br>
+          ① 那个空是<strong>土壤的地层名</strong>（<code>Grounds.</code> 开头）。<br>
+          ② 那个空是<strong>跳过本次循环的语句</strong>（一个关键字）。<br>
+          ④ 第一个空是<strong>把悬停高度设成最底部</strong>的命令；第二个空是<strong>查竹子库存</strong>（<code>num_items()</code> + 物品名）。</p>
+          <p class="tip"><strong>⚠️ 骨架里留了一个真问题</strong>：<code>for w in range(3): do_a_flip()</code> 是<strong>固定等 3 秒</strong>。竹子每秒长 1 格，<strong>但 <code>measure()</code> 报的高度不一定正好是 3 格之后</strong>——如果竹子还没长到那个高度你就飞进去，<strong>这一轮果实就白摘了</strong>。想想怎么改：<strong>能不能多等一会儿，或者用 <code>measure()</code> 再确认一次？</strong></p>
+        </div>
+      </details>
+
+      <details class="fold">
+        <summary>🔧 常见报错 · 卡住了先看这里</summary>
+        <div class="fold-body">
+          <p><b>产量比预想低很多</b> → <strong>没摘满三个果实就收了</strong>。竹子结出第三个果实后就不再长高，<strong>产量是竹节数的平方</strong>，差一格就差很多。</p>
+          <p><b>整株收只收到一点点</b> → 你是不是用了 <code>harvest()</code>？<strong>它只收默认高度那一节</strong>。要 <code>hover(0)</code> + 飞入。</p>
+          <p><b><code>hover(0)</code> 返回 <code>False</code>、竹子还在</b> → <strong>无人机在竹子正上方</strong>。官方明说<strong>不能向下降入实体内部</strong>，必须先 <code>move</code> 到旁边再 <code>hover(0)</code>。</p>
+          <p><b>第二圈开始种不进去</b> → <strong>无条件 <code>till()</code> 把土壤耕回草地了</strong>。必须 <code>if get_ground_type() != Grounds.Soil: till()</code>。</p>
+          <p><b>报"水稻不够"然后卡住</b> → 骨架里没写 <code>continue</code>，或者写了但没跳过 <code>plant()</code>。<strong>水稻用完时这一格要整格跳过</strong>。</p>
+          <p><b>摘果摘不到、但竹子一直在长</b> → <strong>等待时间不够</strong>，竹子还没长到 <code>measure()</code> 报的高度。<strong>把 <code>do_a_flip()</code> 的次数调大</strong>试试。</p>
+          <p><b>每轮巨慢</b> → 竹子<strong>每秒只长 1 格</strong>，这是<strong>真实时间</strong>，和执行速度无关。<strong>把田缩小</strong>（<code>set_world_size(3)</code>）比什么都管用。</p>
+        </div>
+      </details>
+    </div>
+
+    <h2>🚪 自查门</h2>
+    <div class="gate">
+      <span class="gate-label">✓ 3 个知识点 · 真的会了才勾</span>
+      <ul>
+        <li><label><input type="checkbox" data-key="farm_mine5_k1"> 我能说出<strong>竹子必须种在什么地面上、种它要消耗什么</strong>，以及<strong>为什么 <code>till()</code> 必须先判断</strong></label></li>
+        <li><label><input type="checkbox" data-key="farm_mine5_k2"> 我能解释 <code>measure()</code> <strong>返回什么、从几开始计数</strong>，以及<strong>为什么不能在竹子正上方 <code>hover(0)</code></strong></label></li>
+        <li><label><input type="checkbox" data-key="farm_mine5_k3"> 我能解释<strong>产量怎么算</strong>，以及<strong>为什么"摘满三个果实再整株收"比"长一点就收"产量高好几倍</strong></label></li>
+      </ul>
+    </div>
+
+    <details class="fold">
+      <summary>🧠 换需求测试 · 真会了才过</summary>
+      <div class="fold-body">
+        <ul>
+          <li><strong>换收法</strong>：把 <code>hover(0)</code> 改成 <code>hover(3)</code>——<strong>收完之后竹子还在吗</strong>？<strong>产量少多少</strong>？官方说这样收过的竹子<strong>会重新长出果实</strong>，你还要做什么？</li>
+          <li><strong>换次数</strong>：把 <code>for k in range(3)</code> 改成 <code>range(1)</code>——<strong>程序还能跑完吗</strong>？<strong>产量差多少</strong>？<strong>为什么？</strong></li>
+          <li><strong>换等待</strong>：把 <code>for w in range(3): do_a_flip()</code> 改成 <code>range(1)</code>——<strong>果实还摘得到吗</strong>？<strong>怎么用 <code>measure()</code> 判断该等多久？</strong></li>
+          <li><strong>口述题</strong>：<code>plant()</code> 之后悬停高度会变回 1，<strong>这对摘果有什么影响</strong>？<strong>为什么每摘一次都要重新 <code>hover(measure())</code>？</strong></li>
+          <li><strong>口述题</strong>：这一章的挂机<strong>为什么不用 <code>clear()</code></strong>，而前四章都要？<strong>用"地下资源要刷新、地表作物不用"来解释。</strong></li>
+        </ul>
+      </div>
+    </details>
+
+    <div class="callout">
+      <p><span class="callout-label">📌 老师注记</span>这一章是<strong>地表作物第一次进矿场路线</strong>，三个教学点：<br>
+      ① <strong>先看清机制再优化</strong>——<strong>产量 = 竹节数的平方</strong>，所以"长一点就收"和"长满再收"差好几倍。<strong>让学生自己跑一次 <code>harvest()</code> 和一次 <code>hover(0)</code> 飞入</strong>，比讲十遍管用。<br>
+      ② <strong><code>till()</code> 是开关不是"变土壤"</strong>——已经耕过的地再 <code>till()</code> 会变回草地。<strong>这是本站第二次撞这个坑</strong>（本体路线也踩过），务必让学生自己撞一次。<br>
+      ③ <strong>挂机模式在这里第一次不用 <code>clear()</code></strong>——前四章每轮末尾都要 <code>clear()</code>（地下资源要刷新），竹子种在地表不需要。<strong>让学生自己说出这个区别</strong>，说明他真的理解了 <code>clear()</code> 的作用。<br>
+      <strong>验收就看两行</strong>：累计竹子在涨、<strong>单株产量明显高于"长一点就收"</strong>。如果产量很低，多半是没摘满三个果实或用了 <code>harvest()</code>。</p>
+    </div>
+
+  </article>
+
+  <nav class="ch-nav">
+    <a href="mine-4.html" class="prev"><span class="arrow">←</span><span class="text">矿场订单 4 · 铁矿与探查</span></a>
+    <a href="index.html" class="mid"><span class="arrow">⌂</span><span class="text">路线首页</span></a>
+    <a href="mine-6.html" class="next"><span class="text">矿场订单 6 · 特殊土壤与石化南瓜</span><span class="arrow">→</span></a>
+  </nav>
+
+  <div class="footer">
+    竹子每秒长 1 格 · 结满三个果实不再长高 · 产量 = 被破坏竹节数的平方<br>
+    由 GitHub Pages 提供服务 · 进度存本机浏览器（换设备不保留）
+  </div>
+
+  <script src="js/main.js"></script>
+</body>
+</html>

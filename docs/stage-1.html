@@ -84,11 +84,11 @@ else:
     <div class="order-card">
       <div class="order-card-head">
         <span class="order-tag">订单 1</span>
-        <h3>1×1：单格反复收草</h3>
+        <h3>原地不动：单格反复收草</h3>
       </div>
       <div class="order-req">
         <b>📋 客户要求</b>
-        把世界大小调到 1×1（<code>set_world_size(1)</code>），无人机站在唯一的一格里，<strong>不停地收草</strong>，直到库存超过 50。
+        把世界调到最小的 3×3（<code>set_world_size(3)</code>），无人机<strong>站在原地一步都不走</strong>，<strong>不停地收草</strong>，直到库存超过 50。
       </div>
       <div class="order-must">
         <span class="order-must-chip">必须用 while True</span>
@@ -100,7 +100,7 @@ else:
         <div class="fold-body">
           <div class="scaffold">
             <span class="scaffold-label">从这段改起</span>
-<pre>set_world_size(<span class="blank">__________</span>)   # 1×1
+<pre>set_world_size(<span class="blank">__________</span>)   # 最小只能填 3
 while True:
     if <span class="blank">__________</span>():
         <span class="blank">__________</span>()</pre>
@@ -112,11 +112,11 @@ while True:
     <div class="order-card">
       <div class="order-card-head">
         <span class="order-tag">订单 2</span>
-        <h3>1×3：走 3 步扫一行</h3>
+        <h3>只扫一行：走 3 步绕回原位</h3>
       </div>
       <div class="order-req">
         <b>📋 客户要求</b>
-        把世界大小调到 1×3，无人机在 3 格上扫一遍。每格都收一次草，<strong>走 3 步就回到原位</strong>。库存涨到 30 算交付。
+        世界还是 3×3，但这一单<strong>只扫最下面那一行</strong>（y = 0）。每格都收一次草，<strong>往东走 3 步就绕回原位</strong>。库存涨到 30 算交付。
       </div>
       <div class="order-must">
         <span class="order-must-chip">必须用 while True</span>
@@ -125,15 +125,15 @@ while True:
         <span class="order-must-chip">不许用 for</span>
       </div>
       <figure class="order-fig">
-        <img src="images/s1-1x3-bush.svg" alt="1×3 全田种植灌木示意图：一行 3 格全是灌木，无人机走 3 步扫一遍回到原位" loading="lazy">
-        <figcaption>图：1×3 田里 3 格都是灌木。无人机在 0 → 1 → 2 → 0 之间扫，每到一格先收草再走 1 步。</figcaption>
+        <img src="images/s1-1x3-bush.svg" alt="只扫一行示意图：3×3 田里最下面一行 3 格都是灌木，无人机往东走 3 步绕回原位" loading="lazy">
+        <figcaption>图：3×3 田里只扫最下面这一行。无人机在 0 → 1 → 2 → 0 之间绕，每到一格先收草再走 1 步。</figcaption>
       </figure>
       <details class="fold">
         <summary>起步骨架（点开前先自己想）</summary>
         <div class="fold-body">
           <div class="scaffold">
             <span class="scaffold-label">从这段改起</span>
-<pre>set_world_size(1, 3)             # 1 行 3 列
+<pre>set_world_size(<span class="blank">__________</span>)   # 3×3；世界只能是正方形
 while True:
     if <span class="blank">__________</span>():
         <span class="blank">__________</span>()

@@ -77,10 +77,15 @@ while changed:                 # 还要继续
     <p>蛇形扫描需要"这一行从左到右、下一行从右到左"。把 4 个方向排进列表，<strong>反向 = 下标加 2 再取模 4</strong>：</p>
     <div class="code-wrap"><pre><code>dirs = [North, East, South, West]   # 下标 0 1 2 3
 
-dir = East                        # dir = dirs[1]
-i = dirs.index(dir)               # i = 1
-dir = dirs[(i + 2) % 4]           # (1 + 2) % 4 = 3 → West</code></pre></div>
+i = 1                             # 现在的朝向是东（dirs[1]）
+i = (i + 2) % 4                   # (1 + 2) % 4 = 3 → 下标 3
+dir = dirs[i]                     # dirs[3] = West</code></pre></div>
     <p class="tip"><strong>为什么是 +2？</strong> 列表是"北→东→南→西"绕一圈，<strong>对面</strong>就是隔 2 个（北↔南、东↔西）。加 2 会算出 3 或 5，<strong>取模 4</strong>把 5 变回 1，下标永远在 0~3。</p>
+    <div class="warn">
+      <p><span class="warn-label">⚠️ 游戏里没有 index()</span>真实 Python 可以写 <code>dirs.index(East)</code> 反查下标，<strong>这个游戏没实现</strong>，写了直接报错。<br>
+      游戏的列表<strong>只有 5 个方法</strong>：<code>append</code> / <code>insert</code> / <code>pop</code> / <code>remove</code> / <code>len</code>——<code>index()</code>、<code>sort()</code>、<code>count()</code> <strong>全都不存在</strong>。<br>
+      所以要记"现在朝哪"，就<strong>直接记下标</strong>（<code>i = 1</code>），别指望从方向反查。</p>
+    </div>
 
     <h2>🚜 农场订单 · 闯关任务</h2>
 
