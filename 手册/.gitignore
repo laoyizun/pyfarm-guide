@@ -1,6 +1,0 @@
-.DS_Store
-node_modules/
-*.db
-.trae-html-share-packages/
-*-backup.html
-*.zip

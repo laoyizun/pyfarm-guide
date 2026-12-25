@@ -23,3 +23,11 @@ preview-figures.html
 *.log
 *.tmp
 .tmp/
+
+# 手册/ 是独立仓库（ai-agent-study-handbook），不并入 pyfarm-guide
+/手册/
+
+# 分享包缓存与截图
+.trae-html-share-packages/
+.screenshots/
+/备份/
