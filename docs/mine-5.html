@@ -140,20 +140,22 @@ if get_ground_type() != <span class="blank">____________</span>:
 # ② 种下去（消耗水稻）
 plant(<span class="blank">__________________</span>)
 
-# ③ 悬停到"下一个果实"的高度
-hover(<span class="blank">__________</span>)
+# ③ 站在竹子上，先量"第一个果实"的高度（measure() 量的是脚下那一格）
+before = <span class="blank">__________</span>
 
-# ④ 移开，等竹子长到那个高度
+# ④ 悬停到那个高度，再移开等竹子长上来
+hover(before)
 move(East)
 for i in range(3):
     do_a_flip()                     # 固定等 1 秒，竹子每秒长 1 格
 
-# ⑤ 飞进去摘掉果实，再移开
+# ⑤ 飞进去摘掉果实（摘完仍站在竹子上）
 move(<span class="blank">______</span>)
-move(East)
 
-# ⑥ 报账：下一个果实现在会在多高
-quick_print("下一个果实高度", measure())</pre>
+# ⑥ 站在竹子上再量一次，然后移开；报账的数字要比刚才大
+after = measure()
+move(East)
+quick_print("摘前", before, "摘后", after)</pre>
           </div>
           <p class="tip"><strong>填空提示</strong>：<br>
           ① 那个空是<strong>土壤的地层名</strong>（<code>Grounds.</code> 开头）——<strong>注意别写成 <code>Grassland</code></strong>。<br>
@@ -169,7 +171,7 @@ quick_print("下一个果实高度", measure())</pre>
         <div class="fold-body">
           <p><b>竹子种不进去</b> → 脚下不是 <code>Grounds.Soil</code>。<strong>先判断再 <code>till()</code></strong>；如果你写的是无条件 <code>till()</code>，第二次经过会把土壤耕回草地。</p>
           <p><b>报"水稻不够"</b> → 种竹子消耗水稻。<strong>先去 <a href="mine-2.html">矿场订单 2</a> 跑一会儿自动梯田机</strong>攒水稻。</p>
-          <p><b>摘不到果实</b> → <strong>顺序错了</strong>：要先 <code>hover(measure())</code>，<strong>再移开等</strong>，<strong>最后飞进去</strong>。飞进去的时候悬停高度必须正好是果实高度。</p>
+          <p><b>摘不到果实</b> → <strong>顺序或位置错了</strong>：要先<strong>站在竹子上</strong> <code>measure()</code> 存下高度，<strong>再移开</strong>用 <code>hover(存下的高度)</code> 等它长，<strong>最后飞进去</strong>。人站到邻格再 <code>measure()</code>，量到的是邻格，不是竹子。</p>
           <p><b><code>hover()</code> 返回 <code>False</code></b> → <strong>不能向下降入实体内部</strong>。无人机在竹子正上方时 <code>hover(0)</code> 会失败——<strong>先站到旁边</strong>。</p>
           <p><b>摘完之后悬停高度变回 1 了</b> → 这是对的。<strong>官方明说 <code>dig</code> / <code>harvest</code> / <code>plant</code> 都会把悬停高度重置成默认的 1</strong>。</p>
           <p><b>竹子不长了</b> → <strong>它结出果实了</strong>。竹子结出果实就停止生长，<strong>摘掉果实才会继续长</strong>。</p>
@@ -223,15 +225,17 @@ quick_print("下一个果实高度", measure())</pre>
             plant(Entities.Bamboo)
 
             # ③ 摘三次果实（结满三个后竹子不再长高）
+            #    ⚠️ measure() 量的是脚下那一格：只能在竹子那一列量
             for k in range(3):
-                hover(measure())          # 悬停到下一个果实的高度
-                move(East)                # 移开，让竹子长
+                height = measure()        # 站在竹子上：下一个果实在多高
+                move(East)                # 移到邻格
+                hover(height)             # 在邻格用存下的高度（别在邻格 measure）
                 for w in range(3):
                     do_a_flip()           # 等
-                move(West)                # 飞进去摘掉果实
-                move(East)                # 再移开
+                move(West)                # 飞进去摘掉果实（摘完人停在竹子上）
 
-            # ④ 从底部飞入，一次收整株（⚠️ 无人机在竹子旁边才能 hover(0)）
+            # ④ 先离开竹子，再从底部飞入，一次收整株（⚠️ 无人机在竹子旁边才能 hover(0)）
+            move(East)
             <span class="blank">________</span>
             move(West)
             move(East)

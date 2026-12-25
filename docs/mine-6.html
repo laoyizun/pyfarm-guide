@@ -117,7 +117,7 @@
         <span class="order-must-chip">必须用 num_items() 前后差值算产量</span>
         <span class="order-must-chip">必须 quick_print 两个数</span>
       </div>
-      <p class="tip-task"><strong>这一单只改一个地方</strong>：上一章的竹子流程<strong>一个字都不用改</strong>，只把第二株的"耕不耕地"换掉。<strong>如果 <code>b</code> 没有翻倍，99% 是你在珍珠岩上 <code>till()</code> 了。</strong><br><strong>产量怎么算</strong>：<code>plant()</code> 之前 <code>before = num_items(Items.Bamboo)</code>，收完之后 <code>num_items(Items.Bamboo) - before</code> 就是这一株的产量。<br><strong>⚠️ 地下空间</strong>：珍珠岩是地下薄层，竹子要往上长。<strong>如果竹子长不高或者飞不进去，把周围再挖开几格</strong>——反正挖的时候四周的地块本来就会被塌方带走。</p>
+      <p class="tip-task"><strong>这一单只改一个地方</strong>：上一章的竹子流程<strong>一个字都不用改</strong>，只把第二株的"耕不耕地"换掉。<strong>如果 <code>b</code> 没有翻倍，99% 是你在珍珠岩上 <code>till()</code> 了。</strong><br><strong>产量怎么算</strong>：<strong>在整株收之前</strong>（<code>plant()</code> 之后、<code>hover(0)</code> 飞入之前）记 <code>before = num_items(Items.Bamboo)</code>，收完之后 <code>num_items(Items.Bamboo) - before</code> 就是这一株整株的产量。<br><strong>⚠️ 地下空间</strong>：珍珠岩是地下薄层，竹子要往上长。<strong>如果竹子长不高或者飞不进去，把周围再挖开几格</strong>——反正挖的时候四周的地块本来就会被塌方带走。</p>
 
       <details class="fold">
         <summary>🧩 起步骨架（点开前先自己想）</summary>
@@ -129,13 +129,15 @@
 if get_ground_type() != <span class="blank">____________</span>:
     till()
 plant(Entities.Bamboo)
+# ⚠️ measure() 只在竹子那一列量：先站在原地量，移开后再 hover(量到的值)
 for k in range(3):
-    hover(measure())
+    height = measure()
     move(East)
+    hover(height)
     for w in range(3):
         do_a_flip()
-    move(West)
-    move(East)
+    move(West)                  # 飞进去摘果，摘完停在竹子上
+move(East)                      # 整株收之前先离开竹子
 before = num_items(Items.Bamboo)
 hover(0)
 move(West)
@@ -148,12 +150,13 @@ while get_ground_type() != <span class="blank">____________</span>:
 # ⚠️ 珍珠岩可以直接种，千万别 till()
 <span class="blank">____________________</span>
 for k in range(3):
-    hover(measure())
+    height = measure()
     move(East)
+    hover(height)
     for w in range(3):
         do_a_flip()
-    move(West)
-    move(East)
+    move(West)                  # 飞进去摘果，摘完停在竹子上
+move(East)                      # 整株收之前先离开竹子
 before = num_items(Items.Bamboo)
 hover(0)
 move(West)
@@ -211,26 +214,26 @@ quick_print("普通土壤", a, "珍珠岩", b)</pre>
       <details class="fold">
         <summary>🧩 起步骨架（点开前先自己想）</summary>
         <div class="fold-body">
-          <p>骨架把<strong>双层遍历、计数、报账</strong>的结构给全了（和 <a href="mine-2.html">矿场订单 2</a> 的自动梯田机是同一套）。要你填的是<strong>"石头层的地层名"</strong>、<strong>"深度上限"</strong>、<strong>"查南瓜库存"</strong>和<strong>"重置世界"</strong>。</p>
+          <p>骨架把<strong>双层遍历、计数、报账</strong>的结构给全了（和 <a href="mine-2.html">矿场订单 2</a> 的自动梯田机是同一套）。要你填的是<strong>"石头层的地层名"</strong>、<strong>"往下挖几层"</strong>、<strong>"查南瓜库存"</strong>和<strong>"重置世界"</strong>。</p>
           <div class="scaffold">
             <span class="scaffold-label">从这段改起</span>
 <pre>while True:
     # ① 从地表钻到石头层（⚠️ 挂机版不能用 jump）
     while get_ground_type() != <span class="blank">____________</span>:
         dig()
-    z = get_pos_z()
 
     got = 0
-    # ② 走遍全田，每格再往下找石化南瓜
-    for i in range(get_world_size()):
-        for j in range(get_world_size()):
-            while get_pos_z() &gt; <span class="blank">_______</span> and get_ground_type() != Grounds.Petrified_Pumpkin:
-                dig()
-            if get_ground_type() == Grounds.Petrified_Pumpkin:
-                dig()
-                got = got + 1
-            move(North)
-        move(East)
+    # ② 一层一层往下推：整片田走完，才整体再下一层
+    #    ⚠️ 层循环必须在最外层，否则每格各自往下挖，就成了阶梯采样
+    <span class="blank">_______</span> = 4
+    for d in range(step):
+        for i in range(get_world_size()):
+            for j in range(get_world_size()):
+                if get_ground_type() == Grounds.Petrified_Pumpkin:
+                    got = got + 1
+                dig()                    # 这一格只下挖一层
+                move(North)
+            move(East)
 
     # ③ 报账 + ④ 重置世界
     quick_print("本轮南瓜", got, "累计", <span class="blank">____________________</span>)
@@ -238,11 +241,9 @@ quick_print("普通土壤", a, "珍珠岩", b)</pre>
           </div>
           <p class="tip"><strong>填空提示</strong>：<br>
           ① 那个空是<strong>石头层的地层名</strong>（<code>Grounds.</code> 开头）。<br>
-          ② 那个空是<strong>深度上限</strong>——用 <code>z</code> 减去一个数字。<strong>数字太小挖不到，太大会一直挖到基岩</strong>，自己试。<br>
+          ② 那个空是<strong>"全田往下挖几层"的变量名</strong>（下面 <code>range()</code> 里用的就是它）——<strong>层数自己试</strong>：太小挖不到，太大会一路挖到基岩。<br>
           ③ 第一个空是<strong>查南瓜库存</strong>（<code>num_items()</code> + 物品名）；第二个空是<strong>重置世界的命令</strong>。</p>
-          <p class="tip"><strong>⚠️ 骨架里留了两个真问题</strong>：<br>
-          ① <strong>深度上限是个谜</strong>——官方只说南瓜在"岩石和铁矿层下方的硬质泥土里"，<strong>没给具体深度</strong>。<strong>先跑一轮看 <code>got</code> 是不是 0</strong>，是 0 就把上限调大。<br>
-          ② <strong>每格挖的深度不一样</strong>——走完一格之后你停在不同深度，<strong>下一格的 <code>get_pos_z() &gt; z - 4</code> 判断就不准了</strong>。想想<strong>怎么让每一格都从同一个深度出发</strong>。</p>
+          <p class="tip"><strong>⚠️ 骨架里留了一个真问题</strong>：<strong>层数是谜</strong>——官方只说南瓜在"岩石和铁矿层下方的硬质泥土里"，<strong>没给具体深度</strong>。<strong>先跑一轮看 <code>got</code> 是不是 0</strong>，是 0 就把层数调大。<br><strong>顺便想一想</strong>：骨架把层循环放在<strong>最外层</strong>，全田高度才始终对齐。<strong>如果把 <code>for d in range(step)</code> 挪到内层会怎样？</strong>（提示：每格各自往下挖，就变成阶梯采样，只扫到一条斜线）</p>
         </div>
       </details>
 
@@ -250,12 +251,12 @@ quick_print("普通土壤", a, "珍珠岩", b)</pre>
         <summary>🔧 常见报错 · 卡住了先看这里</summary>
         <div class="fold-body">
           <p><b>报 <code>jump</code> 错</b> → 挂机版<strong>不能写 <code>jump()</code></strong>。一个脚本只能跳一次，而 <code>while True</code> 里脚本一直不结束。</p>
-          <p><b>一轮下来 <code>got</code> 一直是 0</b> → <strong>深度上限太浅</strong>。官方说南瓜在岩石和铁矿层<strong>下方</strong>的硬质泥土里，<strong>把 <code>z - 4</code> 改大</strong>（比如 <code>z - 8</code>）再试。</p>
-          <p><b>一直在挖、永远不停</b> → <strong>深度上限写错了</strong>，或者写成 <code>&lt;</code> 了。要的是 <strong>"还没到上限就继续挖"</strong>：<code>get_pos_z() &gt; z - 4</code>。</p>
+          <p><b>一轮下来 <code>got</code> 一直是 0</b> → <strong>层数太浅</strong>。官方说南瓜在岩石和铁矿层<strong>下方</strong>的硬质泥土里，<strong>把 <code>step</code> 改大</strong>（4 → 6 或 8）再试。</p>
+          <p><b>一直在挖、永远不停</b> → <strong>层循环没在最外层</strong>，或者层数写成了很大的数。要的是<strong>整片田每层只挖一格</strong>：<code>for d in range(step)</code> 在最外，里面才是 <code>for i</code> 和 <code>for j</code>。</p>
           <p><b>挖到的南瓜比看到的多 / 少</b> → <strong>没判断就 <code>dig()</code></strong>。必须 <code>if get_ground_type() == Grounds.Petrified_Pumpkin</code> 再挖并计数。</p>
           <p><b>第二轮开始什么都没了</b> → <strong>忘了 <code>clear()</code></strong>。<code>clear()</code> 会重置世界，下一轮地下才有新的石化南瓜。</p>
           <p><b>每轮都巨慢</b> → <code>dig()</code> 花的是<strong>真实秒数</strong>（硬度和钻头决定），<strong>和执行速度无关</strong>。想快就<strong>升级钻头</strong>、<strong>把田缩小</strong>。</p>
-          <p><b>位置越走越乱</b> → 每格挖完深度不一样，<strong>下一格出发深度就不对</strong>。想想怎么让每格都从同一深度开始。</p>
+          <p><b>位置越走越乱</b> → <strong>层循环被放进了内层</strong>，每格往下挖的次数不一样。把 <code>for d in range(step)</code> 提到最外层，全田高度才对得齐。</p>
         </div>
       </details>
     </div>
@@ -276,7 +277,7 @@ quick_print("普通土壤", a, "珍珠岩", b)</pre>
         <ul>
           <li><strong>换作物</strong>：把珍珠岩上的竹子换成<strong>胡萝卜</strong>——<strong>产量还翻倍吗</strong>？<strong>为什么？</strong>（提示：壤土才适合胡萝卜）</li>
           <li><strong>换土壤</strong>：把 <code>Grounds.Perlite</code> 换成 <code>Grounds.Loam</code>，作物换成 <code>Entities.Carrot</code>——<strong>要改哪几行</strong>？</li>
-          <li><strong>换深度</strong>：把 <code>z - 4</code> 改成 <code>z - 1</code> 和 <code>z - 12</code> 各跑一轮——<strong>本轮南瓜数差多少</strong>？<strong>哪个更慢？</strong></li>
+          <li><strong>换层数</strong>：把 <code>step</code> 改成 1 和 12 各跑一轮——<strong>本轮南瓜数差多少</strong>？<strong>哪个更慢？</strong></li>
           <li><strong>口述题</strong>：官方说石化南瓜<strong>"没有万无一失的寻找方法"</strong>——<strong>这句话为什么直接决定了订单 2 的写法</strong>？</li>
           <li><strong>口述题</strong>：珍珠岩和黏土<strong>都是地下薄层</strong>，<strong>找法一样吗</strong>？<strong>种法一样吗？</strong></li>
         </ul>
@@ -287,8 +288,8 @@ quick_print("普通土壤", a, "珍珠岩", b)</pre>
       <p><span class="callout-label">📌 老师注记</span>这一章是<strong>"复用旧套路 + 只改一个新规则"</strong>的典型，三个教学点：<br>
       ① <strong>订单 1 故意做成对比实验</strong>——同一套竹子流程，<strong>只把"耕不耕地"换掉</strong>，让学生<strong>亲眼看到 <code>b</code> 是 <code>a</code> 的两倍</strong>。<strong>如果没翻倍，就是他在珍珠岩上 <code>till()</code> 了</strong>，这个撞墙比讲十遍管用。<br>
       ② <strong>订单 2 的核心是那句"没有万无一失的寻找方法"</strong>——官方把话说死了，<strong>所以只能遍历整层</strong>。<strong>让学生自己说出这句话为什么决定了程序写法</strong>，说明他真的读懂了需求。<br>
-      ③ <strong>深度上限是这一章唯一需要"试参数"的地方</strong>——官方没给具体深度，<strong>这正是真实工程里的常态</strong>。让学生自己跑几轮、把上限调出来，比直接给答案有价值。<br>
-      <strong>验收就看两行</strong>：累计南瓜在涨、程序没停。<strong>如果一轮下来几乎挖不到，多半是深度上限太浅</strong>。</p>
+      ③ <strong>"往下挖几层"是这一章唯一需要"试参数"的地方</strong>——官方没给具体深度，<strong>这正是真实工程里的常态</strong>。让学生自己跑几轮、把层数调出来，比直接给答案有价值。<br>
+      <strong>验收就看两行</strong>：累计南瓜在涨、程序没停。<strong>如果一轮下来几乎挖不到，多半是层数太浅</strong>。</p>
     </div>
 
   </article>

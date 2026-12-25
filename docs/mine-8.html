@@ -164,9 +164,9 @@ while get_pos_z() &gt; <span class="blank">__________</span>:
 # ④ 回到蘑菇上方，先判断能不能推，再推、跟上
 move(West)
 if <span class="blank">______________</span>:
-    push(East)                  # 推动蘑菇！
+    ok = push(East)             # push() 会返回"推没推动"，把它存下来
     move(East)                  # 跟上地块
-    quick_print("推动成功，类型", my_type)
+    quick_print("推动结果", ok, "类型", my_type)
 else:
     quick_print("推不动，类型", my_type)</pre>
           </div>
