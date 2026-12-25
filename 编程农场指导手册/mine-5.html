@@ -189,8 +189,8 @@ quick_print("摘前", before, "摘后", after)</pre>
         客户要一台<strong>能自己种竹子、摘果实、收整株的机器</strong>——他要去睡觉，醒来要看到竹子堆起来。<br>
         每轮做四件事，然后重来：<br>
         <strong>① 走遍全田</strong>（双层 <code>for</code>），每格先判断地面、不是土壤才 <code>till()</code>；<br>
-        <strong>② 种下竹子</strong>——<strong>水稻不够就跳过这一格</strong>（<code>continue</code>），别让程序卡住；<br>
-        <strong>③ 摘满三个果实</strong>：每一轮都是 <code>hover(measure())</code> → 移开 → 等 → 飞入摘掉 → 移开；<br>
+        <strong>② 种下竹子</strong>——<strong>水稻不够就跳过这一格</strong>（<strong>先把这一格走完再 <code>continue</code></strong>），别让程序卡住；<br>
+        <strong>③ 摘满三个果实</strong>：每一轮都是 <strong>站在竹子上 <code>measure()</code></strong> → 移开 → 用<strong>存下的高度</strong> <code>hover</code> → 等 → 飞入摘掉（<strong>摘掉后停在竹子上</strong>，下一轮才能接着量）；<br>
         <strong>④ 从底部整株收</strong>：<code>hover(0)</code> + 飞入（<strong>无人机必须在竹子旁边</strong>），然后<strong>报累计竹子</strong>。<br>
         <strong>验收标准</strong>：程序<strong>连续跑 5 分钟不用管</strong>，<code>Items.Bamboo</code> <strong>一直在涨</strong>，不报错、不卡死，<strong>而且单株产量明显高于"长一点就收"</strong>。
       </div>
@@ -219,7 +219,10 @@ quick_print("摘前", before, "摘后", after)</pre>
                 till()
 
             # ② 水稻不够就跳过这一格
+            #    ⚠️ 必须先走完这一格再 continue：continue 会跳过循环剩下的语句，
+            #       包括末尾的 move(North)——人就停在原地，后面的遍历全乱
             if num_items(Items.Rice) &lt; 1:
+                move(North)
                 <span class="blank">________</span>
 
             plant(Entities.Bamboo)
@@ -260,7 +263,7 @@ quick_print("摘前", before, "摘后", after)</pre>
           <p><b>整株收只收到一点点</b> → 你是不是用了 <code>harvest()</code>？<strong>它只收默认高度那一节</strong>。要 <code>hover(0)</code> + 飞入。</p>
           <p><b><code>hover(0)</code> 返回 <code>False</code>、竹子还在</b> → <strong>无人机在竹子正上方</strong>。官方明说<strong>不能向下降入实体内部</strong>，必须先 <code>move</code> 到旁边再 <code>hover(0)</code>。</p>
           <p><b>第二圈开始种不进去</b> → <strong>无条件 <code>till()</code> 把土壤耕回草地了</strong>。必须 <code>if get_ground_type() != Grounds.Soil: till()</code>。</p>
-          <p><b>报"水稻不够"然后卡住</b> → 骨架里没写 <code>continue</code>，或者写了但没跳过 <code>plant()</code>。<strong>水稻用完时这一格要整格跳过</strong>。</p>
+          <p><b>报"水稻不够"然后卡住 / 后面全乱</b> → 骨架里没写 <code>continue</code>，或者写了但<strong><code>continue</code> 排在 <code>move(North)</code> 之前</strong>——<code>continue</code> 会跳过这一轮剩下的语句，<strong>连位移一起跳过，人就停在原地</strong>，后面的遍历全错。<strong>先把这一格走完（<code>move(North)</code>），再 <code>continue</code>。</strong></p>
           <p><b>摘果摘不到、但竹子一直在长</b> → <strong>等待时间不够</strong>，竹子还没长到 <code>measure()</code> 报的高度。<strong>把 <code>do_a_flip()</code> 的次数调大</strong>试试。</p>
           <p><b>每轮巨慢</b> → 竹子<strong>每秒只长 1 格</strong>，这是<strong>真实时间</strong>，和执行速度无关。<strong>把田缩小</strong>（<code>set_world_size(3)</code>）比什么都管用。</p>
         </div>

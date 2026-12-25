@@ -39,7 +39,7 @@
       ① 先做完 <a href="mine-5.html">矿场订单 5</a>（竹子的完整流程——订单 1 要用它做产量对比）；<br>
       ② 解锁 <strong>「特殊土壤」(Special_Soils)</strong> 和 <strong>「石化南瓜」(Petrified_Pumpkins)</strong>；<br>
       ③ <strong>库存里要有水稻</strong>：订单 1 要种竹子，种竹子消耗水稻；<br>
-      ④ 订单 2 要用 <strong>双层 <code>for</code> + 深度上限</strong>，和 <a href="mine-2.html">矿场订单 2</a> 的自动梯田机是同一套套路。</p>
+      ④ 订单 2 要用 <strong>双层 <code>for</code> + 一层一层往下挖</strong>，和 <a href="mine-2.html">矿场订单 2</a> 的自动梯田机是同一套套路。</p>
     </div>
 
     <div class="stage-card">
@@ -92,7 +92,7 @@
       <strong>没有万无一失的寻找方法，只能期待无人机恰好挖中。</strong><br>
       它们出现在<strong>岩石和铁矿层下方的硬质泥土中</strong>，<strong>高度与石英大致相同</strong>（如果你已解锁石英）。</p>
     </div>
-    <p class="tip"><strong>"没有万无一失的寻找方法"这句话就是这一章订单 2 的全部考点</strong>——既然碰运气不行，那就<strong>老老实实把整层走一遍</strong>。这和 <a href="mine-2.html">矿场订单 2</a> 的自动梯田机、<a href="mine-3.html">矿场订单 3</a> 的自动采煤机是<strong>同一个套路</strong>：双层 <code>for</code> 走遍全田 + 每格往下挖一段 + 深度上限。</p>
+    <p class="tip"><strong>"没有万无一失的寻找方法"这句话就是这一章订单 2 的全部考点</strong>——既然碰运气不行，那就<strong>老老实实把整层走一遍</strong>。这和 <a href="mine-2.html">矿场订单 2</a> 的自动梯田机、<a href="mine-3.html">矿场订单 3</a> 的自动采煤机是<strong>同一个套路</strong>：双层 <code>for</code> 走遍全田 + <strong>一层一层往下推</strong>（每层每格只挖 1 格）+ 层数自己试。</p>
 
     <h2>🚜 矿场订单</h2>
 
@@ -195,8 +195,8 @@ quick_print("普通土壤", a, "珍珠岩", b)</pre>
         <b>📋 客户要求</b>
         客户要一台<strong>能自己收石化南瓜的机器</strong>——他要去睡觉，醒来要看到南瓜堆起来。<br>
         每轮做四件事，然后重来：<br>
-        <strong>① 从地表钻到石头层</strong>（<strong>不能用 <code>jump()</code></strong>——挂机程序一直在跑，一个脚本只能跳一次），<strong>记下这一层的深度 <code>z</code></strong>；<br>
-        <strong>② 走遍全田</strong>（双层 <code>for</code>），每格<strong>往下再挖一小段</strong>，<strong>遇到 <code>Grounds.Petrified_Pumpkin</code> 就 <code>dig()</code> 掉并计数</strong>；<br>
+        <strong>① 从地表钻到石头层</strong>（<strong>不能用 <code>jump()</code></strong>——挂机程序一直在跑，一个脚本只能跳一次），<strong>不用记深度</strong>，下面靠"一层一层往下推"控制；<br>
+        <strong>② 一层一层往下推</strong>：<strong>层循环在最外层</strong>，整片田走完才整体下一层，<strong>每格每层只挖 1 格</strong>；<strong>遇到 <code>Grounds.Petrified_Pumpkin</code> 就计数</strong>；<br>
         <strong>③ 报账</strong>：报出<strong>本轮挖到几块、累计多少南瓜</strong>；<br>
         <strong>④ <code>clear()</code> 重置世界</strong>，下一轮地下又是新的。<br>
         <strong>验收标准</strong>：程序<strong>连续跑 5 分钟不用管</strong>，<code>Items.Pumpkin</code> <strong>一直在涨</strong>，不报错、不卡死。
@@ -204,12 +204,12 @@ quick_print("普通土壤", a, "珍珠岩", b)</pre>
       <div class="order-must">
         <span class="order-must-chip">整轮必须包在 while True 里</span>
         <span class="order-must-chip">必须用双层 for 走遍全田</span>
-        <span class="order-must-chip">每格必须有深度上限</span>
+        <span class="order-must-chip">层循环必须在最外层</span>
         <span class="order-must-chip">必须判断 Petrified_Pumpkin 并计数</span>
         <span class="order-must-chip">每轮末尾必须 clear()</span>
         <span class="order-must-chip">必须 quick_print 累计 num_items(Items.Pumpkin)</span>
       </div>
-      <p class="tip-task"><strong>为什么是"遍历整层"而不是"找矿脉"</strong>：官方原文<strong>"没有万无一失的寻找方法，只能期待无人机恰好挖中"</strong>。既然碰运气不行，<strong>唯一可靠的办法就是把整层走一遍</strong>。<br><strong>⚠️ 深度上限要自己调</strong>：官方说石化南瓜在<strong>岩石和铁矿层下方的硬质泥土里</strong>，<strong>高度与石英大致相同</strong>。骨架里的 <code>z - 4</code> 只是个起点——<strong>如果一轮下来几乎挖不到，把上限调大</strong>。<br><strong>⚠️ 挂机版不能用 <code>jump()</code></strong>：<code>jump()</code> 每个脚本只能执行一次，而挂机程序是一个 <code>while True</code>，<strong>脚本一直不结束</strong>。</p>
+      <p class="tip-task"><strong>为什么是"遍历整层"而不是"找矿脉"</strong>：官方原文<strong>"没有万无一失的寻找方法，只能期待无人机恰好挖中"</strong>。既然碰运气不行，<strong>唯一可靠的办法就是把整层走一遍</strong>。<br><strong>⚠️ 层数要自己调</strong>：官方说石化南瓜在<strong>岩石和铁矿层下方的硬质泥土里</strong>，<strong>高度与石英大致相同</strong>。骨架里的 <code>step = 4</code> 只是个起点——<strong>如果一轮下来几乎挖不到，把层数调大</strong>。<br><strong>⚠️ 挂机版不能用 <code>jump()</code></strong>：<code>jump()</code> 每个脚本只能执行一次，而挂机程序是一个 <code>while True</code>，<strong>脚本一直不结束</strong>。</p>
 
       <details class="fold">
         <summary>🧩 起步骨架（点开前先自己想）</summary>
