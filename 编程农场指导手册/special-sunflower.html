@@ -1,0 +1,365 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>特殊订单 5 · 向日葵能量机 · 编程农场</title>
+  <link rel="stylesheet" href="css/farm.css">
+</head>
+<body>
+
+  <nav class="site-nav">
+    <div class="site-nav-inner">
+      <a href="index.html" class="site-nav-brand">编程农场 · 学生自学</a>
+      <span class="site-nav-stage">特殊订单 5</span>
+      <a href="index.html" class="site-nav-back">← 路线首页</a>
+    </div>
+  </nav>
+
+  <header class="ch-head">
+    <div class="ch-num">🌻</div>
+    <div class="ch-text">
+      <div class="ch-eyebrow">特殊订单 5 · 机制综合</div>
+      <h1 class="ch-h">向日葵：按花瓣从大到小收，每一朵都是 8 倍</h1>
+      <p class="ch-d">向日葵不教新语法，它教<strong>规则</strong>：田里<strong>至少 10 株</strong>、<strong>收花瓣最多的那朵</strong>才有 <strong>8 倍能量</strong>；顺序收错，<strong>下一朵还会被连累</strong>。S3 学的"只收最多的那一朵"其实是<strong>亏的</strong>——这一单把它补全。</p>
+    </div>
+  </header>
+
+  <div class="ch-top" data-stage-top="sp5" data-key-prefix="farm_sp" data-key-start="17" data-total="5">
+    <div class="ch-top-bar">
+      <div class="ch-top-track"><div class="ch-top-fill" style="width: 0%"></div></div>
+      <span class="ch-top-text">已会 0 / 5 个知识点</span>
+    </div>
+  </div>
+
+  <article class="ch-body">
+
+    <div class="warn">
+      <p><span class="warn-label">📌 课前准备</span>这一单是<strong>本体玩法</strong>（不需要矿场 DLC），但需要：<br>
+      ① 解锁 <strong>「向日葵」（Sunflowers）</strong>——官方文档链是 种植 → 胡萝卜 → 浇水 → <strong>向日葵</strong>；<br>
+      ② 解锁 <strong>「实用工具」（Utilities）</strong>——<code>max()</code> / <code>min()</code> / <code>abs()</code> 要靠它，没解锁直接报错；<br>
+      ③ <strong>库存里要有胡萝卜</strong>——种向日葵要消耗胡萝卜（实际数量以 <code>get_cost(Entities.Sunflower)</code> 为准）；<br>
+      ④ 订单 2 要用 <strong>排序</strong>（<a href="stage-5.html">S5</a> 的冒泡排序）和你在 <a href="special-goto.html">特殊订单 2</a> 写的 <code>goto(x, y)</code>；<br>
+      ⑤ <strong>田至少要能种 10 株</strong>：<code>set_world_size(4)</code> 就是 4×4 = 16 株，够用。</p>
+    </div>
+
+    <div class="stage-card">
+      <h4>📌 课前在游戏里做这些事</h4>
+      <ul>
+        <li>先 <code>set_world_size(4)</code>，然后 <strong>种一株</strong>向日葵，<code>quick_print(measure())</code> 看它返回什么（一个整数）。</li>
+        <li><strong>刚种下就量</strong>——不用等它长熟，看能不能读到花瓣数。</li>
+        <li>种满 16 株，把每株的花瓣数都打出来，看<strong>数字范围</strong>（官方说 7~15）和<strong>有没有重复</strong>。</li>
+        <li>试一次<strong>没长熟就 <code>harvest()</code></strong>——官方明说：收不了的东西会被<strong>直接摧毁</strong>。</li>
+      </ul>
+    </div>
+
+    <h2>📖 知识卡 · 5 张</h2>
+
+    <h3>① 8 倍能量的两个条件：≥10 株 + 收花瓣最多的那朵</h3>
+    <div class="warn">
+      <p><span class="warn-label">📌 官方原文</span><strong>如果农场上至少有 10 株向日葵，并且你收获了花瓣数量最多的那一株，就能获得 8 倍的能量！</strong><br>
+      收获一株成熟的向日葵会产出能量；<strong>不满足这两个条件就只能拿普通产量</strong>。</p>
+    </div>
+    <p>种法<strong>和胡萝卜、南瓜完全一样</strong>——必须种在耕过的土壤上：</p>
+    <div class="code-wrap"><pre><code># 向日葵必须种在 Grounds.Soil 上
+if get_ground_type() != Grounds.Soil:
+    till()
+plant(Entities.Sunflower)</code></pre></div>
+    <p class="tip"><strong>⚠️ <code>till()</code> 是开关，不是"变土壤"</strong>：官方原文说脚下<strong>已经是土壤时再 <code>till()</code>，会把它变回草地</strong>。所以要么先判断，要么每轮开头用 <code>clear()</code> 把田恢复成草地。<br><strong>向日葵不吃伴生那一套</strong>——官方明说只有草、灌木、树、胡萝卜四种有伴生偏好。</p>
+
+    <h3>② 惩罚链：顺序收错，下一朵也拿不到加成</h3>
+    <div class="warn">
+      <p><span class="warn-label">📌 官方原文</span><strong>如果你收获一株向日葵时，农场上还有另一株花瓣更多的向日葵，那么你接下来收获的向日葵也只能获得普通数量的能量（没有 8 倍加成）。</strong></p>
+    </div>
+    <p>这一条是这一单<strong>最容易翻车</strong>的地方：<strong>收错一朵，会连累下一朵</strong>。所以"随便走一圈挨个收"是<strong>最亏</strong>的做法——中途只要撞上一朵不是最多的，后面那一朵也一起变成普通产量。</p>
+
+    <h3>③ 花瓣 7~15、可以并列、未成熟也能量</h3>
+    <div class="warn">
+      <p><span class="warn-label">📌 官方原文 · 四条</span>
+      <strong>① <code>measure()</code> 返回无人机下方那株向日葵的花瓣数量。</strong><br>
+      <strong>② 向日葵最少有 7 片花瓣，最多有 15 片。</strong><br>
+      <strong>③ 向日葵在完全成熟前就能测量花瓣数量，也会计入至少 10 株向日葵的要求。</strong><br>
+      <strong>④ 几株向日葵可能拥有相同数量的花瓣</strong>，所以可能不止一株是最多的——<strong>这种情况下收哪一株都一样</strong>。</p>
+    </div>
+    <div class="code-wrap"><pre><code>petals = measure()        # 脚下是向日葵 → 花瓣数（7~15）
+quick_print(petals)
+
+quick_print(measure())    # 脚下是空地或别的作物 → None</code></pre></div>
+    <p class="tip"><strong>第 ③ 条最省时间</strong>：<strong>刚种下就能量花瓣、就计入 10 株</strong>——不用等长熟再回来量一遍。<br><strong>⚠️ 但收获必须等成熟</strong>：官方明说 <code>harvest()</code> 收不了的东西会<strong>被直接摧毁</strong>，未成熟的向日葵一收就没了。<br><strong>⚠️ <code>measure()</code> 在空地上返回 <code>None</code></strong>，所以<strong>量花瓣要在种的时候量</strong>，收完之后再量就全是 <code>None</code> 了。</p>
+
+    <h3>④ 能量是干什么的：两倍速，每 30 次行动耗 1 点</h3>
+    <div class="warn">
+      <p><span class="warn-label">📌 官方原文</span>
+      <strong>只要有能量，无人机就会以两倍的速度运行。</strong><br>
+      <strong>无人机每 30 次行动（如移动、收获、种植……）消耗 1 点能量。</strong><br>
+      <strong>执行其他代码语句也会消耗能量，但比无人机行动少得多。</strong><br>
+      总的来说，<strong>所有可以通过提升速度来加速的东西都可以使用能量进行加速</strong>。</p>
+    </div>
+    <div class="code-wrap"><pre><code>quick_print("能量", num_items(Items.Power))   # 官方提醒：Power 可能是小数</code></pre></div>
+    <p class="tip"><strong>这就是"为什么要种向日葵"</strong>：能量是<strong>全局加速器</strong>，你所有脚本都跟着变快。<br><strong>「向日葵」这个科技升级只提高能量产量，不改任何机制</strong>——所以这一单的规则升级后依然成立。<br>矿场 DLC 里的<strong>壤土（<code>Grounds.Loam</code>）让向日葵产量翻倍</strong>，见 <a href="mine-6.html">矿场订单 6</a>。</p>
+
+    <h3>⑤ 只收最多那朵是亏的：要从大到小全收</h3>
+    <p>S3 的做法是"扫一遍，<strong>只收花瓣最多的那一朵</strong>"。但按官方规则，<strong>收掉最多的那朵之后，次多的那朵就变成了"全场最多"</strong>——<strong>接着收它照样拿 8 倍</strong>。</p>
+    <p>所以正确做法是：<strong>把花瓣数从大到小排好，按这个顺序依次收</strong>——每一朵在被收的那一刻都是全场最多，<strong>每一朵都是 8 倍</strong>。</p>
+    <div class="warn">
+      <p><span class="warn-label">⚠️ 游戏里没有 <code>sort()</code></span>
+      列表只有 <code>append</code> / <code>insert</code> / <code>pop</code> / <code>remove</code> / <code>len</code> 五个方法，<strong>没有 <code>sort()</code>，也没有 <code>sum()</code> 和 <code>index()</code></strong>。<br>
+      <strong>排序要自己写</strong>——就是 <a href="stage-5.html">S5</a> 练过的冒泡排序，只是把"比大小"换成"比花瓣数"：</p>
+    </div>
+    <div class="code-wrap"><pre><code># 每株记成一个元组：(花瓣数, x, y)
+flowers = [(12, 0, 0), (7, 1, 0), (15, 2, 0)]
+
+# 降序：花瓣少的往后挪（游戏没有 sort()，自己写）
+for a in range(len(flowers)):
+    for b in range(len(flowers) - 1):
+        if flowers[b][0] &lt; flowers[b + 1][0]:
+            temp = flowers[b]
+            flowers[b] = flowers[b + 1]
+            flowers[b + 1] = temp
+
+quick_print(flowers)     # 花瓣多的排在前面</code></pre></div>
+    <p class="tip"><strong>元组可以像列表一样索引</strong>（<code>flowers[b][0]</code> 取出花瓣数），<strong>但不能改</strong>——所以交换时要整条换，不能写 <code>flowers[b][0] = 15</code>。</p>
+
+    <h2>🚜 农场订单 · 闯关任务</h2>
+
+    <div class="order-card">
+      <div class="order-card-head">
+        <span class="order-tag">订单 1</span>
+        <h3>实测：8 倍到底怎么拿</h3>
+      </div>
+      <div class="order-req">
+        <b>📋 客户要求</b>
+        客户说"收最多的那朵有 8 倍"，你<strong>不信</strong>——他要你<strong>亲手做三次实验</strong>，用数字说话。<br>
+        <strong>① 种满全田</strong>（<code>set_world_size(4)</code> → 16 株），<strong>刚种下就 <code>measure()</code></strong>，把花瓣数全打出来；<br>
+        <strong>② 等全田成熟</strong>（<strong>收未成熟的会被直接摧毁</strong>）；<br>
+        <strong>③ 实验 A</strong>：去收<strong>花瓣最多</strong>的那一朵 —— 记录收之前 / 收之后的能量；<br>
+        <strong>④ 实验 B</strong>：再收一朵<strong>不是最多</strong>的（此时场上还有花瓣更多的）—— 记录能量；<br>
+        <strong>⑤ 实验 C</strong>：<strong>紧接着</strong>再收一朵 —— 看它是不是<strong>被上一朵连累</strong>成普通产量；<br>
+        <strong>⑥ 实验 D</strong>：<code>clear()</code> 之后<strong>只种 5 株</strong>，再收最多的那朵 —— 看<strong>没有 10 株</strong>还有没有 8 倍。<br>
+        <strong>验收标准</strong>：四组数字能<strong>口述清楚"哪一次是 8 倍、为什么"</strong>。
+      </div>
+      <div class="order-must">
+        <span class="order-must-chip">必须种满 ≥10 株</span>
+        <span class="order-must-chip">必须刚种下就 measure()</span>
+        <span class="order-must-chip">必须 quick_print 收前收后的能量</span>
+        <span class="order-must-chip">必须做完 A / B / C / D 四次实验</span>
+        <span class="order-must-chip">必须能口述"哪一次是 8 倍、为什么"</span>
+      </div>
+      <p class="tip-task"><strong>这一单不用 <code>goto</code></strong>——看打印出来的花瓣表，<strong>自己数出目标在哪一格，手写几行 <code>move()</code> 走过去</strong>就行。先把机制看清楚，订单 2 才写得明白。<br><strong>⚠️ 实验顺序别乱</strong>：先做 A（收最多的），再做 B（收一朵不是最多的），紧接着做 C——<strong>B 就是用来触发惩罚链的</strong>，顺序反了就测不出来。</p>
+
+      <details class="fold">
+        <summary>🧩 起步骨架（点开前先自己想）</summary>
+        <div class="fold-body">
+          <p>骨架把<strong>种田、等待、报账</strong>给全了。要你填的是<strong>"量花瓣的命令"</strong>，以及<strong>三次实验各自走到哪一格</strong>——那几格<strong>只有你看懂花瓣表之后才填得出来</strong>。</p>
+          <div class="scaffold">
+            <span class="scaffold-label">从这段改起</span>
+<pre># ① 田至少 10 格：4×4 = 16 株
+set_world_size(4)
+
+# ② 种满全田，刚种下就量花瓣（未成熟也能量）
+petals = []
+for i in range(get_world_size()):
+    for j in range(get_world_size()):
+        till()
+        plant(Entities.Sunflower)
+        petals.append(<span class="blank">__________</span>)
+        move(North)
+    move(East)
+
+quick_print("全田花瓣数", petals)
+quick_print("最多的花瓣数", max(petals))
+
+# ③ 等全田成熟（⚠️ 收未成熟的会被直接摧毁）
+for i in range(get_world_size()):
+    for j in range(get_world_size()):
+        while not can_harvest():
+            pass
+        move(North)
+    move(East)
+
+# ④ 实验 A：去收"花瓣最多"的那一朵
+#    看上面打印的花瓣表，数出它在哪一格，自己写几行 move() 走过去
+<span class="blank">________________________</span>
+quick_print("A 收之前", num_items(Items.Power))
+harvest()
+quick_print("A 收之后", num_items(Items.Power))
+
+# ⑤ 实验 B：再收一朵"不是最多"的（此时场上还有花瓣更多的）
+<span class="blank">________________________</span>
+quick_print("B 收之前", num_items(Items.Power))
+harvest()
+quick_print("B 收之后", num_items(Items.Power))
+
+# ⑥ 实验 C：紧接着再收一朵 —— 看它是不是被连累成普通产量
+<span class="blank">________________________</span>
+quick_print("C 收之前", num_items(Items.Power))
+harvest()
+quick_print("C 收之后", num_items(Items.Power))</pre>
+          </div>
+          <p class="tip"><strong>填空提示</strong>：<br>
+          ② 那个空是<strong>量花瓣的命令名</strong>——它返回脚下那株向日葵的花瓣数。<br>
+          ④⑤⑥ 那三个空是<strong>几行 <code>move()</code></strong>：<strong>A 走到花瓣最多的那格</strong>，<strong>B 走到一朵不是最多的</strong>，<strong>C 随便走一格</strong>。<br>
+          <strong>实验 D 自己加</strong>：<code>clear()</code> → 只种 5 株 → 等熟 → 收最多的那朵 → 记能量。</p>
+          <p class="tip"><strong>⚠️ 骨架里留了一个真问题</strong>：<strong>A 收完之后，"最多的那朵"已经没了</strong>——所以 <strong>B 要收的"不是最多"是相对剩下的那些</strong>，你得<strong>重新看剩下的花瓣数</strong>，不能照抄 A 的判断。<br>另外<strong>官方没写清楚"10 株"算不算正在收的那一株</strong>——实验 D 顺便把它测出来。</p>
+        </div>
+      </details>
+
+      <details class="fold">
+        <summary>🔧 常见报错 · 卡住了先看这里</summary>
+        <div class="fold-body">
+          <p><b>报 <code>NameError: max</code> 之类</b> → <strong>还没解锁「实用工具」（Utilities）</strong>。官方明说 <code>min()</code> / <code>max()</code> / <code>abs()</code> 要靠它解锁。</p>
+          <p><b>第二圈种不进去</b> → <strong>无条件 <code>till()</code> 把土壤耕回草地了</strong>。要么先 <code>if get_ground_type() != Grounds.Soil:</code>，要么开头 <code>clear()</code>。</p>
+          <p><b>花瓣数全是 <code>None</code></b> → 你在<strong>空地上 <code>measure()</code></strong> 了。<code>measure()</code> 只在向日葵上返回花瓣数，<strong>空地返回 <code>None</code></strong>。</p>
+          <p><b>向日葵突然没了</b> → 你<strong>收了未成熟的</strong>。官方明说 <code>harvest()</code> 收不了的东西会<strong>被直接摧毁</strong>。等它熟了再收。</p>
+          <p><b>能量一点没涨</b> → <strong>没解锁向日葵 / 库存不够</strong>，或者<strong>这朵没成熟</strong>。先确认 <code>plant()</code> 返回 <code>True</code>。</p>
+          <p><b>能量涨得比预想少</b> → <strong>顺序收错了</strong>。收的时候场上还有花瓣更多的，<strong>这一朵和下一朵都只有普通产量</strong>。</p>
+          <p><b>数字对不上"8 倍"</b> → <strong>去查你实际跑出来的倍数</strong>：游戏内指南写 8 倍，但代码编辑器里 <code>Entities.Sunflower</code> 的悬浮说明写的是 <strong>5x</strong>。<strong>这一单本来就是用来裁决这个矛盾的</strong>——以你实测出来的为准。</p>
+        </div>
+      </details>
+    </div>
+
+    <div class="order-card">
+      <div class="order-card-head">
+        <span class="order-tag">订单 2</span>
+        <h3>全自动能量机：降序全收，每一朵都是 8 倍</h3>
+      </div>
+      <div class="order-req">
+        <b>📋 客户要求</b>
+        客户要一台<strong>能自己种、自己量、自己排序、自己按顺序收的能量机</strong>——他要去睡觉，醒来要看到能量涨起来。<br>
+        每轮做五件事，然后重来：<br>
+        <strong>① <code>clear()</code></strong> 把田恢复成草地（<strong>不然第二轮的 <code>till()</code> 会把土壤耕回草地</strong>）；<br>
+        <strong>② 走遍全田</strong>（双层 <code>for</code>），每格 <code>till()</code> + <code>plant()</code>，<strong>刚种下就把 <code>(花瓣数, x, y)</code> 记进列表</strong>；<br>
+        <strong>③ 等全田成熟</strong>（<strong>收未成熟的会被摧毁</strong>）；<br>
+        <strong>④ 把列表按花瓣数从大到小排好</strong>（<strong>游戏没有 <code>sort()</code>，自己写</strong>）；<br>
+        <strong>⑤ 按顺序 <code>goto</code> 过去收</strong>，最后<strong>报累计能量</strong>。<br>
+        <strong>验收标准</strong>：程序<strong>连续跑 5 分钟不用管</strong>，<code>Items.Power</code> <strong>一直在涨</strong>，不报错、不卡死；<strong>并且产量明显高于"乱序收"的版本</strong>（最多差 8 倍）。
+      </div>
+      <div class="order-must">
+        <span class="order-must-chip">整轮必须包在 while True 里</span>
+        <span class="order-must-chip">每轮开头必须 clear()</span>
+        <span class="order-must-chip">必须边种边记 (花瓣数, x, y)</span>
+        <span class="order-must-chip">必须自己写降序排序（不能用 sort）</span>
+        <span class="order-must-chip">必须按排好的顺序 goto + harvest</span>
+        <span class="order-must-chip">必须 quick_print 累计 num_items(Items.Power)</span>
+      </div>
+      <p class="tip-task"><strong>为什么必须降序</strong>：官方规则是"收获时它得是<strong>全场花瓣最多</strong>的"才有 8 倍。<strong>从大到小收，每一朵在被收的那一刻都是全场最多</strong>；乱序收，中途撞上一朵不是最多的，<strong>这一朵和下一朵都掉回普通产量</strong>。<br><strong>为什么必须 <code>clear()</code></strong>：<code>till()</code> 是开关——<strong>第二轮走到已经耕过的格子上再 <code>till()</code>，土壤会变回草地</strong>，向日葵就种不进去了。<br><strong>为什么必须边种边记</strong>：<strong>未成熟就能量花瓣</strong>，而且<strong>收完之后 <code>measure()</code> 返回 <code>None</code>——量花瓣只有种的时候这一次机会。</p>
+
+      <details class="fold">
+        <summary>🧩 起步骨架（点开前先自己想）</summary>
+        <div class="fold-body">
+          <p>骨架把<strong>种田、等待、排序、报账</strong>的完整流程给全了。要你填的是<strong>"量花瓣的命令"</strong>、<strong>"降序该用哪个比较符"</strong>、<strong>"怎么走到 (x, y)"</strong>和<strong>"怎么查能量库存"</strong>。</p>
+          <div class="scaffold">
+            <span class="scaffold-label">从这段改起</span>
+<pre>while True:
+    clear()                       # 每轮回到全草地，till() 才不会把土耕回草地
+
+    flowers = []                  # 每株记 (花瓣数, x, y)
+
+    # ① 全田耕 + 种 + 立刻量花瓣
+    for i in range(get_world_size()):
+        for j in range(get_world_size()):
+            till()
+            plant(Entities.Sunflower)
+            flowers.append((<span class="blank">__________</span>, get_pos_x(), get_pos_y()))
+            move(North)
+        move(East)
+
+    # ② 等全田成熟（⚠️ 收未成熟的会被直接摧毁）
+    for i in range(get_world_size()):
+        for j in range(get_world_size()):
+            while not can_harvest():
+                pass
+            move(North)
+        move(East)
+
+    # ③ 按花瓣数从大到小排好（游戏没有 sort()，自己写）
+    for a in range(len(flowers)):
+        for b in range(len(flowers) - 1):
+            if flowers[b][0] <span class="blank">____</span> flowers[b + 1][0]:
+                temp = flowers[b]
+                flowers[b] = flowers[b + 1]
+                flowers[b + 1] = temp
+
+    # ④ 按顺序走过去收：每一朵收的时候，它都是"全场最多"
+    for f in flowers:
+        petals, x, y = f
+        <span class="blank">__________</span>          # 走到 (x, y) —— 用你自己写的 goto
+        harvest()
+
+    # ⑤ 报账
+    quick_print("累计能量", <span class="blank">____________________</span>)</pre>
+          </div>
+          <p class="tip"><strong>填空提示</strong>：<br>
+          ① 那个空是<strong>量花瓣的命令名</strong>。<br>
+          ③ 那个空是<strong>比较符</strong>——<strong>降序</strong>要让花瓣多的排前面，想清楚是 <code>&lt;</code> 还是 <code>&gt;</code>。<br>
+          ④ 那个空是<strong>你在 <a href="special-goto.html">特殊订单 2</a> 写的 <code>goto(x, y)</code></strong>（如果是拆成独立文件 import 进来的，记得带上文件名）。<br>
+          ⑤ 那个空是<strong>查能量库存</strong>（<code>num_items()</code> + 物品名）。</p>
+          <p class="tip"><strong>⚠️ 骨架里留了一个真问题</strong>：<strong>10 株门槛会随着收获一路减少</strong>——4×4 = 16 株，<strong>收掉 7 朵之后田里只剩 9 株</strong>，最后那几朵还能拿 8 倍吗？<br><strong>官方没写清楚"至少 10 株"算不算正在收的那一株</strong>。<strong>自己跑一遍，看最后几朵的产量有没有掉</strong>；如果掉了，就<strong>边收边补种</strong>，或者把田种大一点。</p>
+        </div>
+      </details>
+
+      <details class="fold">
+        <summary>🔧 常见报错 · 卡住了先看这里</summary>
+        <div class="fold-body">
+          <p><b>第二轮开始种不进去</b> → <strong>没写 <code>clear()</code>，或者写了但 <code>till()</code> 是无条件的</strong>。已经耕过的地再 <code>till()</code> 会变回草地。</p>
+          <p><b>产量只有普通水平</b> → <strong>排序方向反了</strong>（写成了升序），或者<strong>田里不足 10 株</strong>。降序 = 花瓣多的排前面。</p>
+          <p><b>报 <code>sort</code> 不存在</b> → <strong>游戏里没有 <code>sort()</code></strong>，列表只有 <code>append</code> / <code>insert</code> / <code>pop</code> / <code>remove</code> / <code>len</code> 五个方法。排序必须自己写双层 <code>for</code>。</p>
+          <p><b>报 <code>NoneType</code> 之类的错</b> → <strong>花瓣数里混进了 <code>None</code></strong>。<code>measure()</code> 只在向日葵上返回数字，<strong>空地返回 <code>None</code></strong>——量花瓣必须趁种着的时候量。</p>
+          <p><b>收着收着向日葵没了</b> → <strong>收了未成熟的</strong>。官方明说收不了的东西会<strong>被直接摧毁</strong>。</p>
+          <p><b><code>goto</code> 报错</b> → <strong>还没做 <a href="special-goto.html">特殊订单 2</a></strong>。把那一单写的 <code>goto</code> 搬过来，或者 import 进来（import 后要写成 <code>文件名.goto(x, y)</code>）。</p>
+          <p><b>每轮巨慢</b> → <strong>田太大</strong>。用 <code>set_world_size(4)</code> 缩小；<strong>有能量时无人机会自动两倍速</strong>，能量攒起来之后会越跑越快。</p>
+          <p><b>程序卡在 <code>while not can_harvest(): pass</code></b> → 脚下那格<strong>根本没有向日葵</strong>（种失败了）。先确认 <code>plant()</code> 成功——库存不够或地面不对都会让 <code>plant()</code> 失败。</p>
+        </div>
+      </details>
+    </div>
+
+    <h2>🚪 自查门</h2>
+    <div class="gate">
+      <span class="gate-label">✓ 5 个知识点 · 真的会了才勾</span>
+      <ul>
+        <li><label><input type="checkbox" data-key="farm_sp_k17"> 我能说出拿 8 倍能量的<strong>两个条件</strong>（≥10 株 + 收花瓣最多的那朵）</label></li>
+        <li><label><input type="checkbox" data-key="farm_sp_k18"> 我能解释<strong>惩罚链</strong>：收的时候场上还有花瓣更多的，<strong>这一朵和下一朵</strong>都只有普通产量</label></li>
+        <li><label><input type="checkbox" data-key="farm_sp_k19"> 我能说出花瓣<strong>7~15</strong>、<strong>可能并列</strong>、<strong>未成熟也能 <code>measure()</code> 且计入 10 株</strong>，以及空地上 <code>measure()</code> 返回 <code>None</code></label></li>
+        <li><label><input type="checkbox" data-key="farm_sp_k20"> 我能说出<strong>能量是干什么的</strong>（两倍速、每 30 次行动耗 1 点），以及向日葵科技升级<strong>只加产量不改机制</strong></label></li>
+        <li><label><input type="checkbox" data-key="farm_sp_k21"> 我能解释<strong>为什么"降序全收"比"只收最多那朵"产量高</strong>，并能<strong>自己写出降序排序</strong>（游戏没有 <code>sort()</code>）</label></li>
+      </ul>
+    </div>
+
+    <details class="fold">
+      <summary>🧠 换需求测试 · 真会了才过</summary>
+      <div class="fold-body">
+        <ul>
+          <li><strong>换田大小</strong>：<code>set_world_size(4)</code> 改成 <code>set_world_size(5)</code>（25 株）——产量怎么变？<strong>10 株门槛还卡得住吗</strong>？</li>
+          <li><strong>换顺序</strong>：把降序改成<strong>升序</strong>收——能量会少多少？<strong>为什么不是"少一点"而是"少很多"</strong>？</li>
+          <li><strong>换数量</strong>：只种 <strong>9 株</strong>再收最多的那朵——<strong>还有 8 倍吗</strong>？差一株差多少？</li>
+          <li><strong>口述题</strong>：<a href="stage-3.html">S3</a> 的"只收花瓣最多的那一朵"在规则上<strong>为什么是亏的</strong>？亏掉的是哪几朵？</li>
+          <li><strong>加餐 · 排行榜</strong>：<code>leaderboard_run(Leaderboards.Sunflowers_Single, "文件名", 加速倍数)</code> —— <strong>单机 8×8 攒 10000 能量</strong>。官方明说<strong>程序不结束挑战就不完成</strong>，正好练"让程序自己停下来"。</li>
+        </ul>
+      </div>
+    </details>
+
+    <div class="callout">
+      <p><span class="callout-label">📌 老师注记</span>这一单<strong>不教新语法</strong>，考的是<strong>"读懂规则 + 用实验裁决"</strong>，三个教学点：<br>
+      ① <strong>官方文档自己有两处矛盾</strong>——游戏内指南写 <strong>8 倍</strong>，代码编辑器里 <code>Entities.Sunflower</code> 的悬浮说明写 <strong>5x</strong>；指南说"全场花瓣<strong>最多</strong>的那株"，物品提示说"花瓣数量<strong>达到上限</strong>的向日葵"。<strong>订单 1 就是用来裁决的</strong>——让学生养成"文档不一致就实测"的习惯。<br>
+      ② <strong>10 株门槛的边界官方没写清</strong>（算不算正在收的那一株）——订单 2 骨架里故意留成"真问题"，<strong>让学生自己跑出来</strong>。<br>
+      ③ <strong>别让学生跳过订单 1 直接写订单 2</strong>：惩罚链和 10 株门槛不实测，订单 2 写出来<strong>也不知道自己为什么产量低</strong>。<br>
+      <strong>验收看两行</strong>：<code>quick_print</code> 的累计能量在涨；<strong>降序收的产量明显高于乱序收</strong>（最多差 8 倍）。如果产量一直上不去，先查排序方向和 10 株门槛。</p>
+    </div>
+
+  </article>
+
+  <nav class="ch-nav">
+    <a href="special-dino.html" class="prev"><span class="arrow">←</span><span class="text">特殊订单 4 · 恐龙帽</span></a>
+    <a href="index.html" class="mid"><span class="arrow">⌂</span><span class="text">路线首页</span></a>
+    <a href="index.html" class="next"><span class="text">回路线首页</span><span class="arrow">→</span></a>
+  </nav>
+
+  <div class="footer">
+    ≥10 株 + 收花瓣最多的那朵 = 8 倍 · 顺序收错会连累下一朵 · 未成熟也能量花瓣<br>
+    游戏没有 sort()，排序自己写 · 降序全收，每一朵都是 8 倍<br>
+    由 GitHub Pages 提供服务 · 进度存本机浏览器（换设备不保留）
+  </div>
+
+  <script src="js/main.js"></script>
+</body>
+</html>
