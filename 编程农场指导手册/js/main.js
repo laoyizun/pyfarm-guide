@@ -90,7 +90,7 @@
   }
 
   // key 规则：默认 farm_s<阶段>_k<i>；用 data-key-prefix + data-key-start 可自定义
-  // 特殊订单三个子页面共用 farm_sp 前缀，靠 data-key-start 各自错开（1 / 5 / 8）
+  // 特殊订单多个子页面共用 farm_sp 前缀，靠 data-key-start 各自错开（1 / 5 / 8 / 11 / 17 / 22）
   function keyOf(el, i) {
     var prefix = el.getAttribute('data-key-prefix');
     if (!prefix) {

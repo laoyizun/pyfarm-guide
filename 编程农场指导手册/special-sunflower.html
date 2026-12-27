@@ -242,7 +242,7 @@ quick_print("C 收之后", num_items(Items.Power))</pre>
         <span class="order-must-chip">必须按排好的顺序 goto + harvest</span>
         <span class="order-must-chip">必须 quick_print 累计 num_items(Items.Power)</span>
       </div>
-      <p class="tip-task"><strong>为什么必须降序</strong>：官方规则是"收获时它得是<strong>全场花瓣最多</strong>的"才有 8 倍。<strong>从大到小收，每一朵在被收的那一刻都是全场最多</strong>；乱序收，中途撞上一朵不是最多的，<strong>这一朵和下一朵都掉回普通产量</strong>。<br><strong>为什么必须 <code>clear()</code></strong>：<code>till()</code> 是开关——<strong>第二轮走到已经耕过的格子上再 <code>till()</code>，土壤会变回草地</strong>，向日葵就种不进去了。<br><strong>为什么必须边种边记</strong>：<strong>未成熟就能量花瓣</strong>，而且<strong>收完之后 <code>measure()</code> 返回 <code>None</code>——量花瓣只有种的时候这一次机会。</p>
+      <p class="tip-task"><strong>为什么必须降序</strong>：官方规则是"收获时它得是<strong>全场花瓣最多</strong>的"才有 8 倍。<strong>从大到小收，每一朵在被收的那一刻都是全场最多</strong>；乱序收，中途撞上一朵不是最多的，<strong>这一朵和下一朵都掉回普通产量</strong>。<br><strong>为什么必须 <code>clear()</code></strong>：<code>till()</code> 是开关——<strong>第二轮走到已经耕过的格子上再 <code>till()</code>，土壤会变回草地</strong>，向日葵就种不进去了。<br><strong>为什么必须边种边记</strong>：<strong>未成熟就能量花瓣</strong>，而且<strong>收完之后 <code>measure()</code> 返回 <code>None</code>——量花瓣只有种的时候这一次机会。</strong></p>
 
       <details class="fold">
         <summary>🧩 起步骨架（点开前先自己想）</summary>
