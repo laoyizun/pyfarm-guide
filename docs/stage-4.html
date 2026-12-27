@@ -302,7 +302,7 @@ quick_print("混种成功数量", ok)</pre>
           <div class="code-wrap"><pre><code>混种成功数量 6</code></pre></div>
           <p class="tip"><strong>两个细节</strong>：<br>
           ① 只打印<strong>一次</strong>，放在整行扫完之后——不要每株都打一行。<br>
-          ② 数字<strong>应该等于这一行的格数</strong>（每株灌木都会要到伴生）。如果比格数少，多半是某一格<strong>灌木没种进去</strong>或<strong>伴生没种上</strong>，回头查 ①②。</p>
+          ② 数字<strong>一般等于这一行的格数</strong>。如果比格数少：先查某一格<strong>灌木有没有种进去</strong>、<strong>伴生有没有种上</strong>；都正常的话，再看那一株的 <code>result</code> 是不是 <code>None</code>。</p>
         </div>
       </details>
 
