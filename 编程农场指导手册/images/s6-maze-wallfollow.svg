@@ -1,49 +1,20 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 460" font-family="-apple-system, 'Segoe UI', 'PingFang SC', 'Noto Sans CJK SC', sans-serif">
   <rect width="720" height="460" fill="#F9FAFB"/>
 
-  <!-- 标题 -->
   <text x="360" y="32" text-anchor="middle" font-size="20" font-weight="700" fill="#333">S6 订单 1 · 左手扶墙解迷宫（5×5 示例）</text>
-  <text x="360" y="54" text-anchor="middle" font-size="12" fill="#64748B">起点左下角（红圈）→ 沿墙走，红线是无人机实际走过的路径</text>
+  <text x="360" y="54" text-anchor="middle" font-size="12" fill="#64748B">起点左下角（红圈，facing=0 朝北）→ 沿墙走，红线是无人机实际走过的路径</text>
 
-  <!-- 迷宫：5×5，单元格 70×70，左上 (90, 90) -->
   <g transform="translate(90, 90)">
-    <!-- 草地底 -->
     <rect width="350" height="350" fill="#3a6b3a" rx="4"/>
-    <!-- 通道底色（浅色表示可走，深色表示墙） -->
+    <!-- 每格 70×70：深色 #3a6b3a = 灌木墙，浅色 #7a9c4a = 可走；行序自上而下对应游戏 y=4..0 -->
     <g>
-      <!-- 行 0 -->
-      <rect x="0"   y="0"   width="70" height="70" fill="#7a9c4a"/>
-      <rect x="70"  y="0"   width="70" height="70" fill="#7a9c4a"/>
-      <rect x="140" y="0"   width="70" height="70" fill="#3a6b3a"/>
-      <rect x="210" y="0"   width="70" height="70" fill="#7a9c4a"/>
-      <rect x="280" y="0"   width="70" height="70" fill="#7a9c4a"/>
-      <!-- 行 1 -->
-      <rect x="0"   y="70"  width="70" height="70" fill="#3a6b3a"/>
-      <rect x="70"  y="70"  width="70" height="70" fill="#7a9c4a"/>
-      <rect x="140" y="70"  width="70" height="70" fill="#3a6b3a"/>
-      <rect x="210" y="70"  width="70" height="70" fill="#7a9c4a"/>
-      <rect x="280" y="70"  width="70" height="70" fill="#7a9c4a"/>
-      <!-- 行 2 -->
-      <rect x="0"   y="140" width="70" height="70" fill="#7a9c4a"/>
-      <rect x="70"  y="140" width="70" height="70" fill="#3a6b3a"/>
-      <rect x="140" y="140" width="70" height="70" fill="#7a9c4a"/>
-      <rect x="210" y="140" width="70" height="70" fill="#7a9c4a"/>
-      <rect x="280" y="140" width="70" height="70" fill="#3a6b3a"/>
-      <!-- 行 3 -->
-      <rect x="0"   y="210" width="70" height="70" fill="#7a9c4a"/>
-      <rect x="70"  y="210" width="70" height="70" fill="#7a9c4a"/>
-      <rect x="140" y="210" width="70" height="70" fill="#3a6b3a"/>
-      <rect x="210" y="210" width="70" height="70" fill="#7a9c4a"/>
-      <rect x="280" y="210" width="70" height="70" fill="#3a6b3a"/>
-      <!-- 行 4 -->
-      <rect x="0"   y="280" width="70" height="70" fill="#7a9c4a"/>
-      <rect x="70"  y="280" width="70" height="70" fill="#3a6b3a"/>
-      <rect x="140" y="280" width="70" height="70" fill="#7a9c4a"/>
-      <rect x="210" y="280" width="70" height="70" fill="#7a9c4a"/>
-      <rect x="280" y="280" width="70" height="70" fill="#7a9c4a"/>
+      <rect x="0" y="0" width="70" height="70" fill="#3a6b3a"/><rect x="70" y="0" width="70" height="70" fill="#3a6b3a"/><rect x="140" y="0" width="70" height="70" fill="#3a6b3a"/><rect x="210" y="0" width="70" height="70" fill="#3a6b3a"/><rect x="280" y="0" width="70" height="70" fill="#3a6b3a"/>
+      <rect x="0" y="70" width="70" height="70" fill="#3a6b3a"/><rect x="70" y="70" width="70" height="70" fill="#7a9c4a"/><rect x="140" y="70" width="70" height="70" fill="#3a6b3a"/><rect x="210" y="70" width="70" height="70" fill="#7a9c4a"/><rect x="280" y="70" width="70" height="70" fill="#3a6b3a"/>
+      <rect x="0" y="140" width="70" height="70" fill="#3a6b3a"/><rect x="70" y="140" width="70" height="70" fill="#7a9c4a"/><rect x="140" y="140" width="70" height="70" fill="#3a6b3a"/><rect x="210" y="140" width="70" height="70" fill="#7a9c4a"/><rect x="280" y="140" width="70" height="70" fill="#3a6b3a"/>
+      <rect x="0" y="210" width="70" height="70" fill="#7a9c4a"/><rect x="70" y="210" width="70" height="70" fill="#7a9c4a"/><rect x="140" y="210" width="70" height="70" fill="#7a9c4a"/><rect x="210" y="210" width="70" height="70" fill="#7a9c4a"/><rect x="280" y="210" width="70" height="70" fill="#3a6b3a"/>
+      <rect x="0" y="280" width="70" height="70" fill="#7a9c4a"/><rect x="70" y="280" width="70" height="70" fill="#3a6b3a"/><rect x="140" y="280" width="70" height="70" fill="#3a6b3a"/><rect x="210" y="280" width="70" height="70" fill="#3a6b3a"/><rect x="280" y="280" width="70" height="70" fill="#3a6b3a"/>
     </g>
 
-    <!-- 网格线 -->
     <g stroke="#1f1f1f" stroke-width="0.5" fill="none" opacity="0.4">
       <line x1="70"  y1="0" x2="70"  y2="350"/>
       <line x1="140" y1="0" x2="140" y2="350"/>
@@ -56,41 +27,45 @@
       <rect x="0" y="0" width="350" height="350" stroke-width="1.5" opacity="0.7"/>
     </g>
 
-    <!-- 走过的路径（红线，虚线 + 圆点表示每格） -->
-    <!-- 起点 (0,4) → (1,4) → (1,3) → (1,2) [墙] 改为 (0,2) → (0,1) [墙] → ... 用一个粗略但能讲清扶墙的路径 -->
+    <!-- 红线：facing=0（朝北）起步，按「能左转就左转 / 否则直走 / 否则右转」逐格跑出的真实路径 -->
     <g stroke="#e74c3c" stroke-width="3.5" fill="none" stroke-linecap="round" stroke-linejoin="round">
-      <polyline points="35,315 105,315 105,245 105,175 35,175 35,105 105,105 105,35 245,35 245,105 175,105"/>
+      <polyline points="35,315 35,245 93,245 93,105 117,105 117,245 175,245 245,245 245,175 245,105"/>
     </g>
 
-    <!-- 起点 -->
     <circle cx="35" cy="315" r="13" fill="none" stroke="#e74c3c" stroke-width="2.5"/>
     <text x="35" y="320" text-anchor="middle" font-size="14" font-weight="700" fill="#e74c3c">起</text>
 
-    <!-- 终点（宝箱） -->
-    <g transform="translate(175, 105)">
+    <g transform="translate(245, 105)">
       <circle cx="0" cy="0" r="16" fill="#ffd700" stroke="#b8860b" stroke-width="2"/>
       <text x="0" y="5" text-anchor="middle" font-size="14">📦</text>
     </g>
 
-    <!-- 标注："左手贴墙"的方向箭头 -->
-    <g fill="#e74c3c" opacity="0.8">
-      <polygon points="100,290 100,310 90,300"/>
-      <polygon points="100,200 100,180 110,190"/>
+    <!-- 箭头：方向与所在路径段的走向一致 -->
+    <g fill="#e74c3c">
+      <polygon points="28,285 42,285 35,270"/>
+      <polygon points="86,215 100,215 93,200"/>
+      <polygon points="110,135 124,135 117,150"/>
+      <polygon points="140,238 140,252 155,245"/>
+      <polygon points="238,165 252,165 245,150"/>
     </g>
-    <text x="55" y="206" font-size="10" font-weight="700" fill="#e74c3c">左手</text>
-    <text x="55" y="220" font-size="10" font-weight="700" fill="#e74c3c">贴墙</text>
+    <text x="8" y="203" font-size="10" font-weight="700" fill="#e74c3c">左手</text>
+    <text x="8" y="217" font-size="10" font-weight="700" fill="#e74c3c">贴墙</text>
 
-    <!-- 坐标：原点在左下角，x 向右，y 向上 -->
-    <g font-size="9" fill="#fff" font-family="ui-monospace, Menlo, monospace" opacity="0.7">
-      <text x="8" y="345">(0,4)</text>
-      <text x="338" y="345">(4,4)</text>
-      <text x="8" y="14">(0,0)</text>
+    <!-- 坐标：左下角 (0,0)，x 向右，y 向上 -->
+    <g font-size="9" fill="#fff" font-family="ui-monospace, Menlo, monospace">
+      <g fill="#1f2937" opacity="0.6">
+        <rect x="9" y="331" width="35" height="13" rx="3"/>
+        <rect x="312" y="331" width="34" height="13" rx="3"/>
+        <rect x="3" y="3" width="35" height="13" rx="3"/>
+      </g>
+      <text x="14" y="342">(0,0)</text>
+      <text x="342" y="342" text-anchor="end">(4,0)</text>
+      <text x="8" y="14">(0,4)</text>
     </g>
-    <circle cx="0" cy="350" r="8" fill="#F3A21C" stroke="#fff" stroke-width="1.5" opacity="1"/>
-    <text x="14" y="347" font-size="9" font-weight="700" fill="#F3A21C" font-family="ui-monospace, Menlo, monospace" opacity="1">原点</text>
+    <circle cx="0" cy="350" r="8" fill="#F3A21C" stroke="#fff" stroke-width="1.5"/>
+    <text x="13" y="363" font-size="9" font-weight="700" fill="#F3A21C">原点</text>
   </g>
 
-  <!-- 右侧：左手扶墙三规则 -->
   <g transform="translate(470, 90)">
     <rect width="220" height="350" fill="#fff" stroke="#EDEDED" rx="10"/>
     <text x="20" y="30" font-size="14" font-weight="700" fill="#F3A21C">🟧 左手扶墙三规则</text>
