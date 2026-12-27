@@ -41,7 +41,7 @@
         <li>解锁 <strong>混种（Polyculture）</strong>——需要攒够胡萝卜才能解锁。</li>
         <li>在草、<strong>灌木、树、胡萝卜</strong>这 4 种作物旁边试种不同作物，看产量数字有什么变化。</li>
         <li>注意：<strong>南瓜、向日葵、仙人掌不吃伴生这套</strong>，只有草/灌木/树/胡萝卜参与。</li>
-        <li>解锁 <strong>水（Items.Water）</strong>——伴生加成基础上再浇水，产量还能再翻。</li>
+        <li>解锁 <strong>水（Items.Water）</strong>——浇水是<strong>让作物长快</strong>（<a href="stage-2.html">S2</a> 说过 5 倍速生长），和伴生加成是<strong>两回事</strong>，别混在一起算。</li>
         <li>记一条关键规则：<strong>伴生作物不需要长熟</strong>，只要收获时它在那儿就行。</li>
       </ul>
     </div>
@@ -80,7 +80,7 @@ else:
     <h3>③ 伴生三条规则 + 数一数</h3>
     <ul>
       <li><strong>只有 4 种作物参与</strong>：草、灌木、树、胡萝卜。南瓜、向日葵、仙人掌问出来只会是 <code>None</code>。</li>
-      <li><strong>伴生不用长熟</strong>：只要<strong>收获那一刻</strong>它在那一格就行。种下就能立刻收主作物，不用等。</li>
+      <li><strong>伴生不用长熟，主作物要熟</strong>：<strong>伴生</strong>只要在<strong>收获那一刻</strong>站在那一格就有效（它自己不用长熟）；但<strong>主作物必须成熟</strong>才能收——没熟就收，拿不到 5 倍。</li>
       <li><strong>收益是倍数</strong>：满足伴生再收，产量是原来的 5 倍；混种科技每升一级，倍率翻倍（5 → 10 → 20…）。</li>
     </ul>
     <p>要数"我成了几株"，用<strong>一个计数器变量</strong>就够了：先记 0，每成功一株加 1，最后打印一次。</p>
@@ -107,7 +107,7 @@ quick_print("混种成功数量", ok)</code></pre></div>
       </div>
       <div class="order-req">
         <b>📋 客户要求</b>
-        在田里找一株<strong>灌木</strong>，问她想要什么伴生、在哪一格。找到那格种上对的作物，然后回来收获这株灌木——看库存是不是<strong>多出 5 倍</strong>。
+        在田里找一株<strong>灌木</strong>，问她想要什么伴生、在哪一格。找到那格种上对的作物，然后<strong>回到灌木那里等它成熟</strong>再收——看库存是不是<strong>多出 5 倍</strong>。
       </div>
       <figure class="order-fig">
         <img src="images/s4-polyculture.svg" alt="混种伴生示意图：一株灌木请求在指定坐标种胡萝卜，虚线箭头标出伴生位置，右侧说明 get_companion 的读法和四个步骤" loading="lazy">
@@ -117,13 +117,13 @@ quick_print("混种成功数量", ok)</code></pre></div>
         <span class="order-must-chip">必须用 get_companion()</span>
         <span class="order-must-chip">必须判断 None</span>
         <span class="order-must-chip">必须两层解包</span>
-        <span class="order-must-chip">必须记住伴生不用长熟</span>
+        <span class="order-must-chip">必须知道伴生不用长熟、主作物要熟</span>
       </div>
 
       <details class="fold">
         <summary>🧩 起步骨架（点开前先自己想）</summary>
         <div class="fold-body">
-          <p><strong>只有下划线空位是要你填的</strong>。走路、翻土、种下、收获这些<strong>老套路已经写好了</strong>——真正要你动脑的是<strong>怎么把返回值拆开</strong>。</p>
+          <p><strong>只有下划线空位是要你填的</strong>。走路、翻土、种下、<strong>等成熟</strong>、收获这些<strong>老套路已经写好了</strong>——真正要你动脑的是<strong>怎么把返回值拆开</strong>。</p>
           <div class="scaffold">
             <span class="scaffold-label">从这段改起</span>
 <pre># ① 在田里找到一株灌木，站到它旁边
@@ -158,8 +158,7 @@ if <span class="blank">____________</span>:
         till()
     plant(want)
 
-    # ⑦ 走回灌木那里，收获 —— 这一步就有 5 倍加成
-    #    （伴生不用长熟，种下就能收）
+    # ⑦ 走回灌木那里 —— 伴生不用长熟，但主作物必须成熟才能收
     bx, by = bush_pos
     while get_pos_x() != bx:
         if get_pos_x() &lt; bx:
@@ -171,6 +170,10 @@ if <span class="blank">____________</span>:
             move(North)
         else:
             move(South)
+
+    # ⑧ 等它熟，熟了才收 —— 只有这样才有 5 倍加成
+    while not can_harvest():
+        pass
     harvest()</pre>
           </div>
           <p class="tip"><strong>填空提示</strong>：三处空都是<strong>本关的知识点</strong>。<br>
@@ -179,7 +182,7 @@ if <span class="blank">____________</span>:
         </div>
       </details>
 
-      <p class="tip-task">伴生作物<strong>不用等它长熟</strong>——种下去就能立刻收本株。这是很多人白等好几轮的原因。</p>
+      <p class="tip-task"><strong>伴生不用长熟，主作物要熟</strong>——伴生种下去就立刻有效，但主作物必须<strong>成熟</strong>才能收。所以回到灌木那儿先 <code>while not can_harvest(): pass</code> 等一下，再 <code>harvest()</code>；没熟就收，拿不到 5 倍。</p>
     </div>
 
     <div class="order-card">
@@ -191,10 +194,10 @@ if <span class="blank">____________</span>:
         <b>📋 客户要求</b>
         客户只在 <strong><code>y = 0</code> 这一行</strong>种灌木，要<strong>整行都吃到伴生加成</strong>，最后要一个数字。<br>
         从 <code>x = 0</code> 一路走到最右端，每格按四步走：<br>
-        <strong>① 种下一株灌木</strong>（这一格如果被上一株的伴生占了，先清掉再种）；<br>
+        <strong>① 种下一株灌木</strong>（这一格如果被上一株的伴生占了：它熟了就先收掉再种，没熟就跳过这一格）；<br>
         <strong>② 立刻问它</strong>要什么、种在哪格；<br>
-        <strong>③ 走过去把伴生种下</strong>（胡萝卜要先翻土），<strong>再走回来</strong>收掉这株；<br>
-        <strong>④ 收成功就记一笔</strong>。<br>
+        <strong>③ 走过去把伴生种下</strong>（胡萝卜要先翻土），<strong>再走回来，等这株成熟</strong>再收；<br>
+        <strong>④ 只有真的收成了才记一笔</strong>。<br>
         整行走完，<strong>打印这一行里混种成功的株数</strong>。
       </div>
       <div class="order-must">
@@ -230,10 +233,11 @@ while get_pos_y() != 0:
 for i in range(size):
     # ① 种一株灌木；种不进去 = 这格被上一株的伴生占了
     if not plant(Entities.Bush):
-        harvest()                                   # 收掉（没长熟的会被直接摧毁）
+        if can_harvest():
+            harvest()                               # 熟了的先收掉
         if get_ground_type() == Grounds.Soil:
             till()                                  # 土壤翻回草地
-        plant(Entities.Bush)
+        plant(Entities.Bush)                        # 再种一次（还不行就跳过这一格）
 
     # ② 立刻问它要什么、种在哪
     result = get_companion()
@@ -264,7 +268,7 @@ for i in range(size):
             till()
         plant(want)
 
-        # ⑦ 走回灌木那里，收获 —— 这一步才有 5 倍加成
+        # ⑦ 走回灌木那里 —— 伴生不用长熟，但主作物必须成熟才能收
         while get_pos_x() != bx:
             if get_pos_x() &lt; bx:
                 move(East)
@@ -275,12 +279,16 @@ for i in range(size):
                 move(North)
             else:
                 move(South)
+
+        # ⑧ 等它熟，熟了才收（没熟就收，拿不到 5 倍）
+        while not can_harvest():
+            pass
         harvest()
 
-        # ⑧ 这一株成了：让计数加一笔
+        # ⑨ 真的收成了，才让计数加一笔
         <span class="blank">________________</span>
 
-    # ⑨ 往右一格，换下一株
+    # ⑩ 往右一格，换下一株（走到最右端会绕回 x = 0，世界是环形的）
     move(East)
 
 quick_print("混种成功数量", ok)</pre>
@@ -288,10 +296,10 @@ quick_print("混种成功数量", ok)</pre>
           <p class="tip"><strong>填空提示</strong>：<br>
           ③ 下面的<strong>第一个空是判断</strong>——<code>get_companion()</code> 可能返回 <code>None</code>，也可能返回一个元组，所以判断要写成"<strong>它不是 None</strong>"。<br>
           紧接着的<strong>两个空都是解包</strong>：返回的是<strong>两层</strong>结构——第一层拆出"要种什么"和"在哪一格"，第二层才把坐标拆成 <code>x</code> 和 <code>y</code>。<br>
-          ⑧ 那个空是<strong>给计数器加一</strong>——别写成一个新变量，要写回 <code>ok</code>（提示：<code>ok = ok + 1</code> 的形状）。</p>
-          <p class="tip"><strong>为什么 ① 要先"种不进去就清掉再种"？</strong>因为<strong>上一株的伴生可能正好种在未来要用的这一行格子上</strong>。这样写不用字典、不用列表，也不用回头去记"哪格被占了"——<strong>种不进去自己会告诉你</strong>。<br>
-          <strong>单源，未实测</strong>：<code>plant()</code> 种不进去时返回 <code>False</code> 这一条站内只有向日葵页提过一句，没实测。万一你的版本是<strong>直接报错</strong>，就把这段改成"先 <code>harvest()</code> 再 <code>plant()</code>"，效果一样。</p>
-          <p class="tip"><strong>最后一步 <code>move(East)</code> 会撞墙</strong>：走到最右端那一格再往东走，<code>move()</code> 会返回 <code>False</code>、位置不变。这是<strong>无害的</strong>，循环反正也结束了，不用特意处理。</p>
+          ⑨ 那个空是<strong>给计数器加一</strong>——别写成一个新变量，要写回 <code>ok</code>（提示：<code>ok = ok + 1</code> 的形状）。</p>
+          <p class="tip"><strong>为什么 ① 要先"种不进去就清掉再种"？</strong>因为<strong>上一株的伴生可能正好种在未来要用的这一行格子上</strong>。这样写不用字典、不用列表，也不用回头去记"哪格被占了"——<strong>种不进去自己会告诉你</strong>：熟了就先收掉再种，没熟就跳过这一格（这一株这次数不到，下一轮再补）。<br>
+          <strong>单源，未实测</strong>：<code>plant()</code> 种不进去时返回 <code>False</code> 这一条站内只有向日葵页提过一句，没实测。万一你的版本是<strong>直接报错</strong>，就写成 <code>if can_harvest(): harvest()</code> 之后再种。</p>
+          <p class="tip"><strong>最后一步 <code>move(East)</code> 是绕回行首</strong>：世界的左右边界是<strong>相连的</strong>，最右端再往东走会<strong>绕回 <code>x = 0</code></strong>，不报错、也不会停在原地。循环反正结束了，所以这一步<strong>无害</strong>，不用特意处理。</p>
         </div>
       </details>
 
@@ -317,9 +325,9 @@ quick_print("混种成功数量", ok)</pre>
         <p><b>伴生种下了但没加成</b> → 两种可能：伴生种的位置不对（<strong>坐标要照它给的来</strong>）；或者<strong>先收后种</strong>——伴生必须在收获<strong>之前</strong>就在那格。</p>
         <p><b>胡萝卜伴生没生效</b> → 胡萝卜要种在<strong>翻过的土</strong>上。种之前先 <code>till()</code>。</p>
         <p><b>产量还是 5 倍没有叠加</b> → 混种等级没升。<strong>每升一级混种，倍率翻倍</strong>（5 → 10 → 20…），要拿胡萝卜去升级。</p>
-        <p><b>某几格灌木一直种不进去</b> → 那格被<strong>前面某株的伴生</strong>占了。先 <code>harvest()</code> 清掉（没长熟的会被直接摧毁）；还种不进就说明那格被耕成了土壤，<code>till()</code> 翻回草地。</p>
-        <p><b>计数量比格数少</b> → 有株<strong>没要到伴生</strong>（<code>result</code> 是 <code>None</code>），或者 <code>plant(want)</code> 失败了。先把每株的 <code>result</code> 打出来看。</p>
-        <p><b>走到边界外 / 多走了一步</b> → <code>move()</code> 失败会返回 <code>False</code> 并<strong>停在原地</strong>，不会报错。最后那一步撞墙是正常的。</p>
+        <p><b>某几格灌木一直种不进去</b> → 那格被<strong>前面某株的伴生</strong>占了。它熟了就先 <code>harvest()</code> 收掉；没熟就这一格先跳过（下一轮再补）；还种不进就说明那格被耕成了土壤，<code>till()</code> 翻回草地。</p>
+        <p><b>计数量比格数少</b> → 有株<strong>没要到伴生</strong>（<code>result</code> 是 <code>None</code>）、<code>plant(want)</code> 失败了，或者<strong>主作物还没熟就收了</strong>。先把每株的 <code>result</code> 打出来看。</p>
+        <p><b>走到边界外 / 多走了一步</b> → <strong>世界的左右边界是相连的</strong>：最右端再往东会<strong>绕回 <code>x = 0</code></strong>，不报错也不会停在原地。最后那一步绕回行首是正常的；只有<strong>被障碍挡住</strong>时 <code>move()</code> 才返回 <code>False</code> 并停在原地。</p>
       </div>
     </details>
 
@@ -330,7 +338,7 @@ quick_print("混种成功数量", ok)</pre>
         <li><label><input type="checkbox" data-key="farm_s4_k1"> 我能用元组 <code>(x, y)</code> 存坐标，并一次解包成两个变量</label></li>
         <li><label><input type="checkbox" data-key="farm_s4_k2"> 我知道 <code>get_companion()</code> 只会返回 <code>None</code> 或一个元组，并且<strong>先判断再拆</strong></label></li>
         <li><label><input type="checkbox" data-key="farm_s4_k3"> 我能完成<strong>两层</strong>解包：先 <code>want, target</code>，再 <code>x, y = target</code></label></li>
-        <li><label><input type="checkbox" data-key="farm_s4_k4"> 我知道伴生<strong>不用长熟</strong>，只要收获时它在那格就有加成</label></li>
+        <li><label><input type="checkbox" data-key="farm_s4_k4"> 我知道伴生<strong>不用长熟</strong>，但<strong>主作物必须成熟</strong>才能收，收之前要先 <code>can_harvest()</code></label></li>
         <li><label><input type="checkbox" data-key="farm_s4_k5"> 我能用计数器变量数"成了几株"，并用 <code>quick_print</code> 打印出来</label></li>
       </ul>
     </div>
@@ -342,7 +350,7 @@ quick_print("混种成功数量", ok)</pre>
           <li><strong>换方向</strong>：把"固定 <code>y = 0</code> 一行"改成"固定 <code>x = 0</code> 一列"，代码要改几处？</li>
           <li><strong>换主作物</strong>：把灌木换成树（或草、胡萝卜），要改几处？</li>
           <li><strong>报账升级</strong>：想同时打印"这一行几株、其中几株成了"，计数器要怎么加？</li>
-          <li><strong>口述题</strong>：为什么伴生不用长熟也能加收益？这件事在代码里体现在哪一行？</li>
+          <li><strong>口述题</strong>：为什么<strong>伴生</strong>不用长熟，<strong>主作物</strong>却必须成熟？这件事在代码里分别体现在哪一行？</li>
           <li><strong>口述题</strong>：这一单为什么<strong>不需要</strong>字典？换成整片田以后，为什么就需要了？</li>
         </ul>
       </div>
@@ -351,8 +359,9 @@ quick_print("混种成功数量", ok)</pre>
     <div class="callout">
       <p><span class="callout-label">📌 老师注记</span>混种是<strong>第一个"规则由程序告诉你"的关卡</strong>——偏好随机，学生没法推导，只能调 API 读。这一关只做<strong>机制理解</strong>：一株怎么问、怎么拆、种在哪、什么时候收。<br>
       <strong>字典已经整体搬到</strong><a href="special-dict.html">特殊订单 6</a>：那一单才讲"整田记账、遍历、计数器"。这一关<strong>明确规定不许用字典、不许写函数、不许用列表</strong>——把注意力全压在"问 + 拆 + 记一笔"上。<br>
-      <strong>骨架只挖判断、两层解包和计数</strong>：清格、走位、翻土、种下、收获都是 S1/S2/S3 的老套路，写成完整代码。学生真正要想的是"<strong>先判断还是先拆</strong>"和"<strong>加一加给谁</strong>"。<br>
-      <strong>知识卡 ③ 的「单源，未实测」必须留着</strong>：3 格以内、不能同种这两条站内只有旧版写过，没实测；别让学生拿它当判卷依据，代码只照 <code>get_companion()</code> 给的坐标走。</p>
+      <strong>骨架只挖判断、两层解包和计数</strong>：清格、走位、翻土、等成熟、收获都是 S1/S2/S3 的老套路，写成完整代码。学生真正要想的是"<strong>先判断还是先拆</strong>"和"<strong>加一加给谁</strong>"。<br>
+      <strong>"伴生不用长熟、主作物必须成熟"要讲清</strong>：两个订单都在收获前加了 <code>while not can_harvest(): pass</code>。没熟的作物收了既拿不到 5 倍，计数量还会虚高——这是本次复核抓出来的硬错误，别再写回"种下就能收"。<br>
+      <strong>知识卡 ② 的「单源，未实测」必须留着</strong>：3 格以内、不能同种这两条站内只有旧版写过，没实测；别让学生拿它当判卷依据，代码只照 <code>get_companion()</code> 给的坐标走。</p>
     </div>
 
   </article>

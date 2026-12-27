@@ -46,7 +46,7 @@
       <ul>
         <li>先空跑一次：<code>d = {}</code> → <code>quick_print(len(d))</code>，看它打印 <strong>0</strong>。</li>
         <li>往里塞一条：<code>d[(2, 1)] = Entities.Carrot</code>，再打印 <code>len(d)</code>，看它变成 <strong>1</strong>。</li>
-        <li>打印整本字典：<code>quick_print(d)</code>，看它长什么样（<code>{(2,1): Entities.Carrot}</code> 这种形状）。</li>
+        <li>打印整本字典：<code>quick_print(d)</code>，看它长什么样。<strong>待核</strong>：整本字典的显示格式站内没有实测（团队规范给的样例是 <code>{"k":v}</code> 这种写法），<strong>以你游戏里的实际输出为准</strong>，别照抄。</li>
         <li>试着写一次 <code>d.items()</code>——<strong>会报错</strong>。这个游戏没实现它，先记住这个坑。</li>
       </ul>
     </div>
@@ -337,7 +337,7 @@ Entities.Bush 1</code></pre></div>
             <li><strong>登记前先查重</strong>：<code>if target not in companions:</code>——两株可能点名同一格，不判断就会互相覆盖。</li>
             <li><strong>为什么不能"走过去种完再走回来"</strong>：你走过去的路上种伴生，会把那格原来作物的心愿弄丢。<strong>用字典记账就不会互相踩</strong>。</li>
             <li><strong>报账三行</strong>：本轮兑现数可以自己开个变量数；剩余条数用 <code>len(companions)</code>；每种作物被要几次，用计数器字典（订单 2-C 原样搬）。</li>
-            <li><strong>别忘了伴生不用长熟</strong>：种下就能收主作物，不用等。</li>
+            <li><strong>伴生不用长熟，主作物要熟</strong>：伴生种下就有效，但主作物必须成熟才能收，所以 <code>plant_tile</code> 开头那句 <code>if can_harvest(): harvest()</code> 收的是<strong>上一轮长熟的</strong>，不是刚种下的。</li>
           </ol>
         </div>
       </details>
