@@ -29,7 +29,7 @@
 
     <!-- 红线：facing=0（朝北）起步，按「能左转就左转 / 否则直走 / 否则右转」逐格跑出的真实路径 -->
     <g stroke="#e74c3c" stroke-width="3.5" fill="none" stroke-linecap="round" stroke-linejoin="round">
-      <polyline points="35,315 35,245 105,245 105,175 105,105 105,175 105,245 175,245 245,245 245,175 245,105"/>
+      <polyline points="35,315 35,245 93,245 93,105 117,105 117,245 175,245 245,245 245,175 245,105"/>
     </g>
 
     <circle cx="35" cy="315" r="13" fill="none" stroke="#e74c3c" stroke-width="2.5"/>
@@ -43,6 +43,8 @@
     <!-- 箭头：方向与所在路径段的走向一致 -->
     <g fill="#e74c3c">
       <polygon points="28,285 42,285 35,270"/>
+      <polygon points="86,215 100,215 93,200"/>
+      <polygon points="110,135 124,135 117,150"/>
       <polygon points="140,238 140,252 155,245"/>
       <polygon points="238,165 252,165 245,150"/>
     </g>
