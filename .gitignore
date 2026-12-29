@@ -10,10 +10,10 @@ Thumbs.db
 *.swp
 *.swo
 
-# Node.js（笔记站点本地依赖）
-笔记/node_modules/
-笔记/data/learning.db
-笔记/data/learning.db-journal
+# Node.js（归档的旧笔记站点本地依赖）
+archive/笔记/node_modules/
+archive/笔记/data/learning.db
+archive/笔记/data/learning.db-journal
 
 # 编程农场指导手册 · 本地预览页（不上 git page）
 编程农场指导手册/preview-figures.html
